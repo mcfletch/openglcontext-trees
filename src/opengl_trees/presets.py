@@ -49,8 +49,8 @@ PRESETS: dict[str, TreeParameters] = {
         apical_control=0.4, tropism=0.2, noise=0.15, light_seeking=0.5, shadow_depth=2,
         shadow_strength=0.15, shadow_decay=2.5, crown_base=0.12, grace_seasons=2, shed_threshold=0.15,
         internode_length=0.72, seasons=10, tip_radius=0.01, fall_tone=0.78, leaf_type='oak',
-        leaf_size=0.38, leaf_spray=16, leaves_per_node=24, foliage_reach=8.0, height_limit=24.0,
-        crown_limit=14.0, crown_roundness=1.0, limb_girth=0.7),
+        leaf_size=0.38, leaf_spray=16, leaves_per_node=24, foliage_reach=8.0, height_limit=30.0,
+        crown_limit=16.0, crown_roundness=1.0, limb_girth=0.7, foliage_light=0.15, clump_size=7.0, clump_gaps=0.3),
     # A dense, regular, egg-shaped crown of heart-shaped leaves.
     'linden': _species(
         shed_limit=60, phyllotaxis='spiral', divergence=137.5, branching_angle=46.0, apical_control=0.52,

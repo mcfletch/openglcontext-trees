@@ -26,6 +26,7 @@ from collections.abc import Callable
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
+from opengl_trees.exposure import clump_pattern, sky_exposure
 from opengl_trees.mesh import MeshArrays
 from opengl_trees.parameters import TreeParameters
 from opengl_trees.seasons import FoliageState
@@ -411,6 +412,35 @@ def _unit(vectors: np.ndarray) -> np.ndarray:
     return np.asarray(vectors / np.maximum(np.linalg.norm(vectors, axis=-1, keepdims=True), 1e-9))
 
 
+#: How far, metres, a twig looks through the leaves round it for the sky.
+SKY_REACH = 6.0
+#: The side of the cubes the leaf area is gathered in, metres.
+SKY_CELL = 0.6
+
+
+def _lit(ends: np.ndarray, parameters: TreeParameters) -> np.ndarray:
+    """The share of its leaves each twig at ``ends`` keeps, 0 to 1: none where the sky is hidden, all where
+    it shows through at least 1.5 times ``foliage_light``."""
+    area = parameters.leaves_per_node * parameters.leaf_size ** 2 * card_fill(parameters.leaf_type, parameters.leaf_spray)
+    exposure = sky_exposure(ends, area, reach=SKY_REACH, cell=SKY_CELL)
+    low = 0.5 * parameters.foliage_light
+    fraction = np.clip((exposure - low) / (parameters.foliage_light), 0.0, 1.0)
+    return np.asarray(fraction * fraction * (3.0 - 2.0 * fraction))
+
+
+def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarray | None:
+    """The share of its leaves each twig at ``ends`` carries, from the light and the pads; ``None`` for all of them.
+
+    With pads, the light says where a pad may stand (twigs open to the sky) and the pads say which twigs
+    carry leaves; without, the light alone sets the share.
+    """
+    lit = _lit(ends, parameters) if parameters.foliage_light > 0.0 else None
+    if parameters.clump_size <= 0.0:
+        return lit
+    eligible = None if lit is None else lit >= 0.5
+    return clump_pattern(ends, parameters.clump_size, parameters.clump_gaps, seed, eligible)
+
+
 def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters, seed: int = 0,
                state: FoliageState = FULL_LEAF) -> MeshArrays:
     """Cards on the thin live twigs: ``leaves_per_node`` on each, fanned round it.
@@ -446,6 +476,9 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     height = parameters.leaf_size * rng.uniform(0.8, 1.2, count)
     variant = rng.integers(0, VARIANTS, count)
     kept, staggered, shade = rng.random(count), rng.random(count), rng.uniform(-1.0, 1.0, count)
+    shown = _shown(skeleton['end'][twigs].astype(float), parameters, seed)
+    if shown is not None:
+        kept = kept / np.maximum(np.repeat(shown, per_node), 1e-6)
 
     height = height * state.size
     half = 0.5 * height * card_aspect(parameters.leaf_type, parameters.leaf_spray)

@@ -101,10 +101,10 @@ class TreeParameters:
 
     height_limit: float = _number(
         30.0, 'Height limit', 'Growth', 3.0, 150.0, 0.5, 'm',
-        'Growth stops at this height. It also sizes the light grid.')
+        'The height at which shoot vigor reaches nothing, falling from 0.8 of it; a tree grows toward it and is held to it. It also sizes the light grid.')
     crown_limit: float = _number(
         10.0, 'Crown limit', 'Growth', 1.0, 40.0, 0.5, 'm',
-        'Growth stops this far from the trunk. It also sizes the light grid.')
+        'The distance from the trunk at which shoot vigor reaches nothing, falling from 0.8 of it; a crown is held to it. It also sizes the light grid.')
 
     # -- Light ------------------------------------------------------------
     voxel_scale: float = _number(
@@ -220,6 +220,17 @@ class TreeParameters:
     foliage_reach: float = _number(
         2.5, 'Foliage reach', 'Foliage', 1.0, 8.0, 0.1, 'twig radii',
         'Leaves grow on branches no thicker than this many tip radii.')
+    foliage_light: float = _number(
+        0.0, 'Foliage light', 'Foliage', 0.0, 0.6, 0.01, '',
+        'Leaves grow only where at least about this share of the sky shows through the leaves round them: '
+        'the outside of the crown and the walls of the gaps between limbs, leaving the inside bare. '
+        '0 puts leaves on every twig.')
+    clump_size: float = _number(
+        0.0, 'Clump size', 'Foliage', 0.0, 10.0, 0.1, 'm',
+        'The width of the pads of foliage that separate lobes of the crown, as an oak\'s are. 0 leaves foliage even.')
+    clump_gaps: float = _number(
+        0.3, 'Clump gaps', 'Foliage', 0.0, 0.8, 0.05, '',
+        'The share of the foliage between pads that is open sky. Used where Clump size is above 0.')
     normal_blend: float = _number(
         0.6, 'Crown shading', 'Foliage', 0.0, 1.0, 0.05, '',
         'How far leaf normals are turned toward the crown ellipsoid, so foliage shades as a volume.')

@@ -514,7 +514,7 @@ def test_a_leader_that_a_limb_overtakes_is_not_shed_with_the_clear_trunk():
 
 
 def test_the_crown_limit_is_approached_and_not_a_wall_the_branches_pile_against():
-    """Branches turn in before the limit, so no flat edge of growth stops at it."""
+    """Shoots shorten toward the limit, so no flat edge of growth stops at it."""
     limit = preset('silver maple').crown_limit
     for seed in (1, 2, 3):
         document = TreeDocument(preset('silver maple'), seed=seed, species='silver maple')
@@ -551,3 +551,12 @@ def test_an_old_tree_grows_less_each_season_where_its_vigor_halves_with_age():
         return grove.step().grown
 
     assert added(20.0) < 0.5 * added(0.0)
+
+
+def test_an_oak_grows_as_tall_as_the_limit_asks_for_and_not_past_it():
+    height_of = {}
+    for limit in (12.0, 24.0):
+        grove = grown(preset('oak').changed(seasons=30, height_limit=limit, crown_limit=limit), seasons=30)
+        height_of[limit] = height(grove)
+        assert height_of[limit] <= limit
+    assert height_of[24.0] > 1.5 * height_of[12.0] * 0.9
