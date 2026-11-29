@@ -1,4 +1,9 @@
 """The octahedral impostor of a tree, baked by an offscreen engine context."""
+import os
+import subprocess
+import sys
+import textwrap
+
 import numpy as np
 import pytest
 from OpenGLContext.scenegraph import octahedral
@@ -79,3 +84,24 @@ def test_the_cards_top_edge_shows_the_pictures_first_row(baked):
     card = impostor_card(baked)
     top = card.positions[:, 1] > baked.rise
     assert np.all(card.texcoords[top][:, 1] == 0.0) and np.all(card.texcoords[~top][:, 1] == 1.0)
+
+
+BOUNDED = textwrap.dedent('''
+    from opengl_trees.build import grow
+    from opengl_trees.document import TreeDocument
+    from opengl_trees.impostor import bake_impostor
+    from opengl_trees.presets import preset
+
+    tree = grow(TreeDocument(preset('linden').changed(seasons=6, height_limit=6.0, crown_limit=3.0), seed=2))
+    baked = bake_impostor(tree, views=2, tile=16, supersample=4)
+    print('baked', baked.atlas.shape, flush=True)
+''')
+
+
+@needs_gl
+def test_a_bake_in_a_program_run_for_a_few_frames_still_draws_every_view(tmp_path):
+    environment = dict(os.environ, LIBGL_ALWAYS_SOFTWARE='1', OPENGLCONTEXT_AUTO_EXIT_FRAMES='2',
+                       OPENGLCONTEXT_AUTO_EXIT_CAPTURE_DIR=str(tmp_path), OPENGLCONTEXT_HIDDEN='1')
+    done = subprocess.run([sys.executable, '-c', BOUNDED], env=environment, capture_output=True, text=True,
+                          timeout=240, cwd=str(tmp_path))
+    assert 'baked (32, 32, 4)' in done.stdout, done.stderr[-1500:]

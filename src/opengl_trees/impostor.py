@@ -180,6 +180,11 @@ def bake_impostor(tree: GrownTree, views: int = DEFAULT_VIEWS, tile: int = DEFAU
         def getSceneGraph(self) -> object:
             return self.sg
 
+        def setupAutoExit(self) -> None:
+            # A bounded run of the program that bakes (OPENGLCONTEXT_AUTO_EXIT_FRAMES) is not a bound on the
+            # frames a bake draws: it draws one for each view and leaves when the views are taken.
+            return None
+
     try:
         context = Bake(size=(size, size))
     except Exception as error:  # the windowing libraries raise what they like
