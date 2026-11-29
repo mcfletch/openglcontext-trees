@@ -9,7 +9,6 @@ by changing its parameters.
 """
 from __future__ import annotations
 
-import functools
 import json
 import os
 import struct
@@ -19,58 +18,31 @@ from OpenGLContext.loaders.gltf.writer import GLTFWriter, SceneNode
 from OpenGLContext.scenegraph.appearance import Appearance
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.pbrmesh import PBRMesh
-from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
-from OpenGLContext.scenegraph.surfaces import pbr_material
+from OpenGLContext.scenegraph.unlitmaterial import UnlitMaterial
+from PIL import Image
 
 from opengl_trees.build import GrownTree
 from opengl_trees.document import FORMAT, DocumentError, TreeDocument
-from opengl_trees.foliage import leaf_atlas
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.textures import bark_maps
+from opengl_trees.drawables import LEAF_CUTOFF, level_meshes, mesh_of, tree_meshes
+from opengl_trees.impostor import (
+    DEFAULT_SUPERSAMPLE,
+    DEFAULT_TILE,
+    DEFAULT_VIEWS,
+    Impostor,
+    bake_impostor,
+    impostor_card,
+)
+from opengl_trees.lod import LodLevel, lod_levels
 
-__all__ = ['tree_meshes', 'write_tree', 'tree_bytes', 'read_document', 'EXTRAS_KEY']
+__all__ = ['tree_meshes', 'write_tree', 'tree_bytes', 'read_document', 'EXTRAS_KEY', 'LOD_KEY',
+           'tree_lod_bytes', 'write_tree_lod']
 
 #: The key in a glTF document's ``extras`` that holds the tree document.
 EXTRAS_KEY = 'opengl_trees'
-#: Alpha below this is cut out of a leaf card.
-LEAF_CUTOFF = 0.5
+#: The key in a node's ``extras`` that holds what a level of detail is made of.
+LOD_KEY = 'opengl_trees_lod'
 _GLB_MAGIC = 0x46546C67
 _JSON_CHUNK = 0x4E4F534A
-
-
-def _mesh(arrays: MeshArrays, appearance: Appearance) -> PBRMesh:
-    return PBRMesh(positions=arrays.positions, normals=arrays.normals, texcoords=arrays.texcoords,
-                   tangents=arrays.tangents, colors=arrays.colors, indices=arrays.indices,
-                   appearance=appearance)
-
-
-@functools.lru_cache(maxsize=8)
-def _bark_appearance(tone: float, seed: int) -> Appearance:
-    return Appearance(material=pbr_material(bark_maps(tone, seed=seed), relief=3.0))
-
-
-@functools.lru_cache(maxsize=16)
-def _leaf_appearance(kind: str, seed: int, spray: int) -> Appearance:
-    # The picture is neutral; each card's colour is its vertex colour.
-    atlas = leaf_atlas(kind, seed=seed, spray=spray)
-    leaf = PhysicalMaterial(baseTexture=ImageDataTexture(image=atlas), baseColor=(1.0, 1.0, 1.0),
-                            metallic=0.0, roughness=0.75)
-    return Appearance(material=leaf, alphaMode='MASK', alphaCutoff=LEAF_CUTOFF)
-
-
-def tree_meshes(tree: GrownTree) -> list[PBRMesh]:
-    """The tree's primitives with their materials: bark, then foliage where it has any.
-
-    The materials are made once for each look (bark tone, leaf kind, seed) and shared by every mesh that wears it, so regrowing a tree does not
-    redraw its textures.
-    """
-    parameters = tree.grove.parameters
-    seed = tree.document.seed
-    meshes = [_mesh(tree.bark, _bark_appearance(parameters.bark_tone, seed))]
-    if tree.foliage.triangles:
-        meshes.append(_mesh(tree.foliage,
-                            _leaf_appearance(parameters.leaf_type, seed, parameters.leaf_spray)))
-    return meshes
 
 
 def _writer(tree: GrownTree) -> GLTFWriter:
@@ -88,6 +60,62 @@ def tree_bytes(tree: GrownTree) -> bytes:
 def write_tree(tree: GrownTree, path: str) -> bytes:
     """Write the tree as a ``.glb`` at ``path``; the bytes written."""
     return _writer(tree).write(path)
+
+
+def _impostor_mesh(impostor: Impostor) -> PBRMesh:
+    """The card of an impostor, unlit and cut out, wearing its atlas."""
+    material = UnlitMaterial(
+        emissiveColor=(1.0, 1.0, 1.0), octahedralViews=impostor.views, octahedralHemi=impostor.hemi,
+        emissiveTexture=ImageDataTexture(image=Image.fromarray(impostor.atlas, 'RGBA')))
+    return mesh_of(impostor_card(impostor), Appearance(material=material, alphaMode='MASK', alphaCutoff=LEAF_CUTOFF))
+
+
+def _lod_writer(tree: GrownTree, levels: list[LodLevel], impostor: Impostor | None,
+                sidecar_stem: str | None) -> GLTFWriter:
+    nodes = [SceneNode(mesh=level_meshes(level.bark, level.foliage, tree), name='lod%d' % index,
+                       extras={LOD_KEY: {'triangles': level.triangles, 'share': level.share,
+                                         'bark_sides': level.bark_sides}})
+             for index, level in enumerate(levels)]
+    coverage = [level.coverage for level in levels]
+    if impostor is not None:
+        nodes.append(SceneNode(mesh=_impostor_mesh(impostor), name='impostor',
+                               extras={LOD_KEY: {'views': impostor.views, 'radius': impostor.radius}}))
+        coverage.append(0.0)
+    if sidecar_stem is not None:
+        # The two coarsest levels are the ones always wanted, so they stay in the glb; the others are read
+        # only when the tree is near enough to want them.
+        for index, node in enumerate(nodes[:-2]):
+            node.buffer = '%s.lod%d.bin' % (sidecar_stem, index)
+    writer = GLTFWriter(generator='opengl_trees')
+    writer.extras[EXTRAS_KEY] = tree.document.to_dict()
+    writer.add_lod(nodes, coverage)
+    return writer
+
+
+def tree_lod_bytes(tree: GrownTree, levels: list[LodLevel] | None = None, impostor: Impostor | None = None) -> bytes:
+    """The tree and its coarser levels as one ``.glb`` with every level inside it."""
+    return _lod_writer(tree, levels if levels is not None else lod_levels(tree), impostor, None).to_glb()
+
+
+def write_tree_lod(tree: GrownTree, path: str, levels: list[LodLevel] | None = None,
+                   views: int = DEFAULT_VIEWS, tile: int = DEFAULT_TILE,
+                   supersample: int = DEFAULT_SUPERSAMPLE, impostor: bool = True,
+                   sidecars: bool = False) -> list[str]:
+    """Write the tree as a chain of levels of detail ending in an octahedral impostor; the paths written.
+
+    ``levels`` default to :func:`~opengl_trees.lod.lod_levels`. The impostor is baked with ``views`` by
+    ``views`` pictures of ``tile`` pixels, or left out with ``impostor=False``. The file is read by
+    readers that know ``MSFT_lod`` as the chain and by the others as its finest level, and it carries
+    the tree's document as :func:`write_tree`'s does. With ``sidecars`` the levels but the two coarsest
+    go in files beside the ``.glb`` that a reader opens when it needs them.
+    """
+    levels = levels if levels is not None else lod_levels(tree)
+    baked = bake_impostor(tree, views=views, tile=tile, supersample=supersample) if impostor else None
+    stem = os.path.splitext(os.path.basename(path))[0] if sidecars else None
+    writer = _lod_writer(tree, levels, baked, stem)
+    writer.write(path)
+    directory = os.path.dirname(path) or '.'
+    return [path] + [os.path.join(directory, name) for name in writer.external_buffers()]
 
 
 def _json_of(source: bytes) -> dict[str, Any]:

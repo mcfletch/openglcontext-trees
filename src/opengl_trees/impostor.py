@@ -35,7 +35,7 @@ from OpenGLContext.scenegraph.basenodes import (
 from OpenGLContext.viewer import framing
 
 from opengl_trees.build import GrownTree
-from opengl_trees.export import tree_meshes
+from opengl_trees.drawables import tree_meshes
 from opengl_trees.mesh import MeshArrays
 
 __all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'impostor_card', 'view_frames',
@@ -221,5 +221,6 @@ def impostor_card(impostor: Impostor) -> MeshArrays:
         positions=np.array([(-reach, rise - reach, 0), (reach, rise - reach, 0),
                             (reach, rise + reach, 0), (-reach, rise + reach, 0)], np.float32),
         normals=np.tile(np.array([0, 0, 1], np.float32), (4, 1)),
-        texcoords=np.array([(0, 0), (1, 0), (1, 1), (0, 1)], np.float32),
+        # the picture's first row is v = 0, so the card's top edge is where v is 0
+        texcoords=np.array([(0, 1), (1, 1), (1, 0), (0, 0)], np.float32),
         indices=np.array([0, 1, 2, 0, 2, 3], np.uint32))

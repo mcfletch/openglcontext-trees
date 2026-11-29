@@ -203,8 +203,8 @@ class TreeEditorContext(MultiViewContext):  # pragma: no cover - needs a window
         self.controls.say('Opened %s%s' % (path, note))
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description='Grow trees and save them as glTF')
+def add_document_arguments(parser: argparse.ArgumentParser) -> None:
+    """The options that say which tree a program starts from; :func:`starting_document` reads them."""
     parser.add_argument('file', nargs='?', default=None,
                         help='a .glb saved by this editor to open')
     parser.add_argument('--species', choices=species_names(), default=None,
@@ -219,6 +219,11 @@ def build_parser() -> argparse.ArgumentParser:
                         help='the time of year to see the tree at (default summer)')
     parser.add_argument('--health', type=float, default=None,
                         help='how well the tree is, 0 (dying) to 1 (well, the default)')
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description='Grow trees and save them as glTF')
+    add_document_arguments(parser)
     parser.add_argument('--immediate', action='store_true',
                         help='grow the whole tree before the first frame instead of over several')
     parser.add_argument('--size', nargs=2, type=int, default=None, metavar=('WIDTH', 'HEIGHT'),

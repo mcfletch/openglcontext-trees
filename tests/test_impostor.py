@@ -73,3 +73,9 @@ def test_the_card_is_a_square_the_size_of_the_radius_standing_rise_up(baked):
 def test_an_atlas_that_does_not_divide_into_whole_views_is_refused(tree):
     with pytest.raises(ValueError, match='views'):
         bake_impostor(tree, views=8, tile=4)
+
+
+def test_the_cards_top_edge_shows_the_pictures_first_row(baked):
+    card = impostor_card(baked)
+    top = card.positions[:, 1] > baked.rise
+    assert np.all(card.texcoords[top][:, 1] == 0.0) and np.all(card.texcoords[~top][:, 1] == 1.0)

@@ -1,5 +1,6 @@
 """The glTF file: meshes any reader draws, and the document that grows them again."""
 import json
+import os
 import struct
 
 import numpy as np
@@ -91,3 +92,45 @@ def test_bark_maps_repeat_seamlessly_and_pale_bark_is_lighter():
         wrap = np.abs(maps.height[:, 0] - maps.height[:, -1]).mean()
         inside = np.abs(maps.height[:, 10] - maps.height[:, 11]).mean()
         assert wrap < inside * 4 + 0.05
+
+
+# -- the chain of levels of detail -----------------------------------------------------------------
+
+def test_a_level_of_detail_file_chains_the_levels_and_ends_in_the_impostor(tmp_path):
+    from opengl_trees.export import LOD_KEY, write_tree_lod
+    from opengl_trees.lod import lod_levels
+
+    tree = grow(TreeDocument(preset('linden').changed(seasons=8, height_limit=7.0, crown_limit=3.0), seed=2))
+    path = str(tmp_path / 'linden.glb')
+    written = write_tree_lod(tree, path, views=2, tile=16, supersample=8)
+    assert written == [path]
+    with open(path, 'rb') as handle:
+        document = gltf_json(handle.read())
+    head = document['nodes'][0]
+    assert head['extensions']['MSFT_lod']['ids'] == [1, 2, 3]
+    coverage = head['extras']['MSFT_screencoverage']
+    assert coverage == sorted(coverage, reverse=True) and coverage[-1] == 0.0 and len(coverage) == 4
+    levels = lod_levels(tree)
+    assert [node['extras'][LOD_KEY]['triangles'] for node in document['nodes'][:3]] == [
+        level.triangles for level in levels]
+    impostor = [material for material in document['materials'] if 'octahedralViews' in (material.get('extras') or {})]
+    assert impostor and impostor[0]['extras']['octahedralViews'] == 2
+
+
+def test_a_level_of_detail_file_still_carries_the_document_it_was_grown_from(tmp_path):
+    from opengl_trees.export import write_tree_lod
+
+    tree = grow(TreeDocument(preset('linden').changed(seasons=6, height_limit=6.0, crown_limit=3.0), seed=5))
+    path = str(tmp_path / 'linden.glb')
+    write_tree_lod(tree, path, impostor=False)
+    assert read_document(path).seed == 5
+
+
+def test_the_finer_levels_can_go_in_files_beside_the_glb(tmp_path):
+    from opengl_trees.export import write_tree_lod
+
+    tree = grow(TreeDocument(preset('linden').changed(seasons=8, height_limit=7.0, crown_limit=3.0), seed=2))
+    path = str(tmp_path / 'linden.glb')
+    written = write_tree_lod(tree, path, impostor=False, sidecars=True)
+    assert [os.path.basename(name) for name in written] == ['linden.glb', 'linden.lod0.bin']
+    assert all(os.path.exists(name) for name in written)
