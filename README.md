@@ -38,6 +38,10 @@ The maples draw each foliage card as a twig of leaves (Leaves per card), so a cr
 
 A species is a starting point. Every parameter stays editable after choosing it.
 
+## Validation
+
+`oglc-trees-validate` grows each species preset to a reference height and checks its crown width, crown base, branch angle and leaf length against bands taken from published sources, with the page and quotation printed beside each. Photographs to judge the look against are listed with their licences. Measures no source gave a number for are listed as not checked. [plans/VALIDATION.md](plans/VALIDATION.md) has the method and what it found.
+
 ## The site
 
 Region, biome, nutrients and wind change how a species grows. Poor ground lowers the resource per light, shortens internodes and shoots, and makes growth crookeder, which gives the stunted, twisted pines of the Canadian Shield. The species itself is not changed. [plans/TREE-GROWTH-EDITOR.md](plans/TREE-GROWTH-EDITOR.md) gives the numbers.

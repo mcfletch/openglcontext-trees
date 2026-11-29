@@ -1,0 +1,617 @@
+{
+ "pine": {
+  "status": "validated",
+  "represents": "eastern white pine (Pinus strobus)",
+  "height": 15.2,
+  "bands": {
+   "width_over_height": [
+    0.25,
+    0.8
+   ],
+   "branch_angle": [
+    55,
+    95
+   ],
+   "leaf_length": [
+    0.06,
+    0.13
+   ]
+  },
+  "sources": [
+   "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+   "https://en.wikipedia.org/wiki/Pinus_strobus",
+   "https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html"
+  ],
+  "evidence": {
+   "width_over_height": "spread 6.1 to 12.2 m over height 15.2 to 24.4 m, same source (https://plants.ces.ncsu.edu/plants/pinus-strobus/) [crown_spread_m] \"It may grow 50 to 80 feet tall and 20 to 40 feet wide.\"",
+   "branch_angle": "gently upward angled to nearly horizontal: 55 to 95 degrees from the trunk (https://en.wikipedia.org/wiki/Pinus_strobus) [branch_angle_or_habit] \"gently upward angled to nearly horizontal in well-separated annual tiers.\"",
+   "leaf_length": "needle length 6 to 13 cm (https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html) [needle_length_cm] \"Needles are 2.5 to 5.0 inches (6-13 cm) long\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "no source gives a diameter and a height for the same trees",
+   "crown_base_fraction": "no source gives the height of the lowest live branch"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Big_white_pine_(Pinus_strobus)_in_the_Estivant_Pines_Sanctuary.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "OlyScientist (Christopher J. Earle)",
+    "shows": "Big white pine in Estivant Pines Sanctuary, Michigan; stem curve noted as typical of the sanctuary; forest-grown; whole-tree framing not verified (image not viewed)",
+    "season": "autumn (2 October 2019)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Large_eastern_white_Pine_in_Southern_Ontario,_Canada.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Bay & Gables",
+    "shows": "A large eastern white pine in Southern Ontario; growth context and whole-tree framing not verified (image not viewed)",
+    "season": "early spring (8 April 2021)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Giant_white_pine,_Loyalsock_State_Forest_(8195601640).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+    "author": "Nicholas A. Tonelli",
+    "shows": "Giant white pine beside the Loyalsock Trail, Lycoming County, Pennsylvania; forest setting; whole-tree framing not verified (image not viewed)",
+    "season": "autumn (17 November 2012)"
+   }
+  ]
+ },
+ "spruce": {
+  "status": "validated",
+  "represents": "Norway spruce (Picea abies)",
+  "height": 15.0,
+  "bands": {
+   "branch_angle": [
+    50,
+    110
+   ]
+  },
+  "sources": [
+   "https://conifers.org/pi/Picea_abies.php"
+  ],
+  "evidence": {
+   "branch_angle": "upper branches level or ascending, lower drooping: 50 to 110 degrees from the trunk (https://conifers.org/pi/Picea_abies.php) [branch_angle_or_habit] \"Branches short and stout, the upper level or ascending, the lower drooping\""
+  },
+  "unchecked": {
+   "width_over_height": "spread 7.6 to 9.1 m is for landscape trees and the sources give height only for forest trees (35 to 55 m)",
+   "trunk_diameter_per_height": "no paired diameter and height",
+   "leaf_length": "the card draws a twig of needles, not one needle (needles are 1.5 to 2.5 cm)"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:375_year_old_norway_spruce_(Picea_abies)_(14379271907).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+    "author": "caspar s (Flickr)",
+    "shows": "375 year old Norway spruce, Sweden; growth context and whole-tree framing not verified (image not viewed)",
+    "season": "summer (15 June 2014)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Norway_Spruce_(Picea_abies)_-_Giske,_Norway_2022-07-01.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Ryan Hodnett",
+    "shows": "Norway spruce in Giske, Norway; growth context and whole-tree framing not verified (image not viewed)",
+    "season": "summer (1 July 2022)"
+   }
+  ]
+ },
+ "redwood": {
+  "status": "validated",
+  "represents": "coast redwood (Sequoia sempervirens)",
+  "height": 25.0,
+  "bands": {
+   "branch_angle": [
+    80,
+    110
+   ]
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Sequoia_sempervirens"
+  ],
+  "evidence": {
+   "branch_angle": "horizontal to slightly drooping: 80 to 110 degrees from the trunk (https://en.wikipedia.org/wiki/Sequoia_sempervirens) [branch_angle_or_habit] \"horizontal to slightly drooping branches\""
+  },
+  "unchecked": {
+   "width_over_height": "spread is a landscape value and height an old-growth one",
+   "trunk_diameter_per_height": "diameters are old-growth (3 to 4.6 m) and the preset is grown to 25 m",
+   "leaf_length": "the card draws a frond of needles"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Giant_Redwood_in_Mitteldorf_Preserve,_California.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Marty Aligata (Msact)",
+    "shows": "Giant redwood in Mitteldorf Preserve, Big Sur, California; old-growth forest tree; whole-tree framing not verified (image not viewed)",
+    "season": "summer (12 July 2023)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_(Bally-Park_Sch%C3%B6nenwerd).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 4.0 International license.",
+    "author": "Arkelin",
+    "shows": "Coast redwood in Bally-Park, Schonenwerd, Switzerland; planted park tree, probably open-grown; whole-tree framing not verified (image not viewed)",
+    "season": "autumn (20 November 2024)"
+   }
+  ]
+ },
+ "oak": {
+  "status": "validated",
+  "represents": "English oak (Quercus robur)",
+  "height": 12.2,
+  "bands": {
+   "width_over_height": [
+    0.7,
+    1.4
+   ],
+   "leaf_length": [
+    0.1,
+    0.12
+   ],
+   "branch_angle": [
+    35,
+    80
+   ]
+  },
+  "sources": [
+   "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+   "https://en.wikipedia.org/wiki/Quercus_robur",
+   "https://plantdatabase.uconn.edu/detail.php?pid=379"
+  ],
+  "evidence": {
+   "width_over_height": "open-grown US landscape trees, spread 12.2 to 21.3 m against height 12 to 21 m, spread equal to height (https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/) [crown_spread_m] \"grows 40 to 70 feet tall and equally as wide\"",
+   "leaf_length": "leaf length 10 to 12 cm (https://en.wikipedia.org/wiki/Quercus_robur) [leaf_length_cm] \"broadly oblong or ovate, 10\u201312 cm long by 7\u20138 cm wide\"",
+   "branch_angle": "upright and spreading branching: 35 to 80 degrees from the trunk (https://plantdatabase.uconn.edu/detail.php?pid=379) [branch_angle_or_habit] \"branching is upright and spreading\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "the sources give girth, not diameter at breast height, and no paired height"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:20250806Quercus_robur.jpg",
+    "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+    "author": "AnRo0002",
+    "shows": "Stieleiche on the Limbacher Sandd\u00fcne, Saarland; categorised Solitary Quercus robur",
+    "season": "summer (6 Aug 2025)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Eiche_bei_Graditz,_a.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Rainer Lippert",
+    "shows": "Oak standing free in a meadow beside a flood dike, Graditz, Saxony; page gives trunk girth 7.85 m",
+    "season": "early autumn (9 Sep 2016)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Oak_in_Durbuy.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Pierre-Jacques DESPA (PJDespa)",
+    "shows": "Old oak in Tohogne (Durbuy), Belgium, early autumn",
+    "season": "autumn (29 Oct 2017)"
+   }
+  ]
+ },
+ "linden": {
+  "status": "validated",
+  "represents": "small-leaved lime (Tilia cordata)",
+  "height": 15.2,
+  "bands": {
+   "width_over_height": [
+    0.58,
+    1.0
+   ],
+   "leaf_length": [
+    0.03,
+    0.08
+   ]
+  },
+  "sources": [
+   "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+   "https://en.wikipedia.org/wiki/Tilia_cordata"
+  ],
+  "evidence": {
+   "width_over_height": "open-grown spread 10.7 to 15.2 m over height 15.2 to 18.3 m, same source (https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/) [crown_spread_m] \"spreads to 50 feet\"",
+   "leaf_length": "leaf length 3 to 8 cm (https://en.wikipedia.org/wiki/Tilia_cordata) [leaf_length_cm] \"3\u20138 cm (1.2\u20133.1 in) long and broad\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "only an upper bound of 100 cm is given"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Alte_Linde_am_Aidlinger_Weg,_G%C3%A4rtringen,_von_S%C3%BCden.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Gunnar Arndt (Madenhacker)",
+    "shows": "Naturdenkmal 'Alte Linde am Aidlinger Weg' near G\u00e4rtringen, view from the south, categorised Tilia cordata",
+    "season": "spring (12 May 2018)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Lipa_drobnolistna.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Piotr Jagodzi\u0144ski (Fibius)",
+    "shows": "Natural-monument small-leaved lime between a palace and a courtyard wall, Kamieniec Z\u0105bkowicki, Poland",
+    "season": "autumn (24 Oct 2020)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Milcice_pamatny_strom_lipa_malolista_pohled_z_boku.jpg",
+    "licence": "Multi-licensed: GFDL; Creative Commons Attribution-Share Alike 3.0 Unported (also 2.5, 2.0, 1.0 Generic)",
+    "author": "Ludek",
+    "shows": "Havl\u00ed\u010dek's linden (protected tree), Mil\u010dice, Czech Republic, side view",
+    "season": "winter (16 Feb 2007, from EXIF; camera clock may be wrong)"
+   }
+  ]
+ },
+ "acacia": {
+  "status": "validated",
+  "represents": "umbrella thorn (Vachellia tortilis)",
+  "height": 5.0,
+  "bands": {
+   "width_over_height": [
+    0.8,
+    2.6
+   ]
+  },
+  "sources": [
+   "https://pza.sanbi.org/node/9642"
+  ],
+  "evidence": {
+   "width_over_height": "spread 8 to 13 m against height 5 to 20 m (flat-topped, umbrella-shaped) (https://pza.sanbi.org/node/9642) [crown_spread_m] \"spread of 8\u201313 m\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "no diameter given",
+   "leaf_length": "the card draws a clump of leaves; leaflets are 1.25 to 3.75 cm"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_(Vachellia_tortilis),_parque_nacional_de_Amboseli,_Kenia,_2024-05-22,_DD_98.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Diego Delso",
+    "shows": "Acacia tortilis, Amboseli National Park, Kenya",
+    "season": "May 2024 (22 May)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_tortilis_in_Sinai_desert.jpg",
+    "licence": "Multi-licensed: Creative Commons Attribution-Share Alike 3.0 Unported; GNU Free Documentation License 1.2 or later",
+    "author": "Florian Prischl",
+    "shows": "Tree in a wadi on the Sinai Peninsula; page says 'unidentified species of Acacia (possibly Acacia tortilis)'",
+    "season": "autumn (29 Oct 2007)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_tortilis_Umbrella_Thorn_Acacia_%E1%83%A1%E1%83%90%E1%83%95%E1%83%90%E1%83%9C%E1%83%90%E1%83%A1_%E1%83%90%E1%83%99%E1%83%90%E1%83%AA%E1%83%98%E1%83%90_(2).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Lazaregagnidze",
+    "shows": "Umbrella thorn acacia, Tel Aviv (planted outside its native savanna)",
+    "season": "winter (20 Dec 2015)"
+   }
+  ]
+ },
+ "birch": {
+  "status": "validated",
+  "represents": "silver birch (Betula pendula)",
+  "height": 15.0,
+  "bands": {
+   "width_over_height": [
+    0.12,
+    0.6
+   ],
+   "leaf_length": [
+    0.03,
+    0.07
+   ]
+  },
+  "sources": [
+   "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+   "https://en.wikipedia.org/wiki/Betula_pendula"
+  ],
+  "evidence": {
+   "width_over_height": "landscape spread 3 to 9.1 m over height 15 to 25 m (https://plants.ces.ncsu.edu/plants/betula-pendula/) [crown_spread_m] \"Width: 10 ft. 0 in. - 30 ft. 0 in.\"",
+   "leaf_length": "leaf length 3 to 7 cm (https://en.wikipedia.org/wiki/Betula_pendula) [leaf_length_cm] \"are 3 to 7 cm (1+1\u20448 to 2+3\u20444 in) long\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "only an upper bound of 40 cm is given"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:20160407Betula_pendula1.jpg",
+    "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+    "author": "AnRo0002",
+    "shows": "Birch near Reilingen, Germany",
+    "season": "early spring (7 Apr 2016)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:20160816Betula_pendula1.jpg",
+    "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+    "author": "AnRo0002",
+    "shows": "Birch near Reilingen, Germany; categorised Solitary Betula pendula",
+    "season": "summer (16 Aug 2016)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Betula_pendula_NewForest.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.0 Generic license.",
+    "author": "Jim Champion (Flickr: Treehouse1977)",
+    "shows": "Betula pendula in winter, New Forest, Hampshire",
+    "season": "winter (6 Dec 2008)"
+   }
+  ]
+ },
+ "sugar maple": {
+  "status": "validated",
+  "represents": "sugar maple (Acer saccharum)",
+  "height": 10.5,
+  "bands": {
+   "width_over_height": [
+    0.8,
+    1.2
+   ],
+   "crown_base_fraction": [
+    0.05,
+    0.3
+   ],
+   "leaf_length": [
+    0.076,
+    0.152
+   ]
+  },
+  "sources": [
+   "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2"
+  ],
+  "evidence": {
+   "width_over_height": "photograph supplied by the user, crown width 365 px over tree height 390 px in the open-grown sugar maple photograph supplied for this project (ratio 0.94); Silvics and NC State describe a dense oval to elliptical crown, wider in the open",
+   "crown_base_fraction": "photograph supplied by the user, foliage reaches to about a tenth of the tree height in the same photograph (lowest leaves at 0.10); the band allows the lowest twentieth of the leaves up to 0.30",
+   "leaf_length": "leaf blade length 7.6 to 15.2 cm (https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2) [leaf_length_cm] \"Opposite, simple and palmately veined, 3 to 6 inches long, 5 delicately rounded lobes\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "Silvics gives 76 to 91 cm diameter for 27 to 37 m forest trees, a different size and stand from the preset",
+   "branch_angle": "no source states a branch angle"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Comfort_Maple_01.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 3.0 Unported license.",
+    "author": "Osenoa at English Wikipedia (taken by Miklos Bacso)",
+    "shows": "the Comfort Maple, a very old sugar maple standing near Fenwick, Ontario (from the file page text; image not opened)",
+    "season": "autumn (taken 15 October 2008)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_saccharum.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+    "author": "Bruce Marlin",
+    "shows": "sugar maple specimen at Morton Arboretum, Lisle, Illinois (from the file page text; image not opened)",
+    "season": "May 31, 2007 (late spring)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_saccharum_(sugar_maple)_6_(45605844394).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+    "author": "James St. John",
+    "shows": "sugar maple tree at Dawes Arboretum, Licking County, Ohio (from the file page text; image not opened)",
+    "season": "summer (taken 5 July 2008)"
+   }
+  ]
+ },
+ "red maple": {
+  "status": "validated",
+  "represents": "red maple (Acer rubrum)",
+  "height": 9.0,
+  "bands": {
+   "leaf_length": [
+    0.09,
+    0.11
+   ]
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Acer_rubrum"
+  ],
+  "evidence": {
+   "leaf_length": "leaf length 9 to 11 cm (https://en.wikipedia.org/wiki/Acer_rubrum) [leaf_length_cm] \"The leaves are usually 9 to 11 cm (3+1/2 to 4+1/4 in) long on a full-grown tree.\""
+  },
+  "unchecked": {
+   "width_over_height": "spread 9.1 to 15.2 m is a landscape value and heights are forest values (18 to 27 m)",
+   "crown_base_fraction": "sources say only that the trunk is clear for some distance in a forest and the crown shorter and rounded in the open",
+   "branch_angle": "no source states a branch angle (ascending branches)"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_rubrum.jpg",
+    "licence": "Public domain",
+    "author": "No machine-readable author provided (uploader Noles1984~commonswiki)",
+    "shows": "red maple, Acer rubrum (file text gives only the species name) (from the file page text; image not opened)",
+    "season": "not stated (uploaded 17 August 2006)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_rubrum_21zz.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "David J. Stang",
+    "shows": "Acer rubrum at Bayard Cutting Arboretum, Oakdale, New York (from the file page text; image not opened)",
+    "season": "summer (taken 19 July 2006)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Bushy_House_(gardens)_06.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+    "author": "Jonathan Cardy",
+    "shows": "Acer rubrum in the Bushy House gardens, London (from the file page text; image not opened)",
+    "season": "September (taken 17 September 2016)"
+   }
+  ]
+ },
+ "silver maple": {
+  "status": "validated",
+  "represents": "silver maple (Acer saccharinum)",
+  "height": 11.0,
+  "bands": {
+   "leaf_length": [
+    0.063,
+    0.127
+   ]
+  },
+  "sources": [
+   "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5"
+  ],
+  "evidence": {
+   "leaf_length": "leaf blade length 6.3 to 12.7 cm (https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5) [leaf_length_cm] \"Opposite, simple with 5 deeply palmate sinuses, lobe margins coarsely serrate, 2 1/2 to 5 inches long;\""
+  },
+  "unchecked": {
+   "width_over_height": "spread 11 to 15 m is not paired with a height",
+   "crown_base_fraction": "sources say a short bole and a quickly branching crown, with no number",
+   "branch_angle": "long slender branches sweep downward then curve upward, with no angle given"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Silver_Maple_in_Toronto.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Deinocheirus",
+    "shows": "silver maple (Acer saccharinum) in Toronto (from the file page text; image not opened)",
+    "season": "May (taken 22 May 2016)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Silber-Ahorn_(Acer_saccharinum).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+    "author": "Darkone",
+    "shows": "Silber-Ahorn (Acer saccharinum), photographed 5 September 2005 (from the file page text; image not opened)",
+    "season": "early September (taken 6 September 2005 per metadata)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Albin-Zollinger-Platz_02.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+    "author": "Balise42",
+    "shows": "a large silver maple dominating a small town square in Zurich (from the file page text; image not opened)",
+    "season": "September (taken 17 September 2023)"
+   }
+  ]
+ },
+ "bigleaf maple": {
+  "status": "validated",
+  "represents": "bigleaf maple (Acer macrophyllum)",
+  "height": 12.2,
+  "bands": {
+   "leaf_length": [
+    0.152,
+    0.305
+   ]
+  },
+  "sources": [
+   "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187"
+  ],
+  "evidence": {
+   "leaf_length": "leaf diameter 15.2 to 30.5 cm (https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187) [leaf_length_cm] \"Opposite, simple, deciduous, 6 to 12 inches in diameter, but sometimes larger;\""
+  },
+  "unchecked": {
+   "width_over_height": "spread 12.2 to 22.9 m is a cultivated value, heights 12.2 to 30.5 m are forest and open mixed",
+   "crown_base_fraction": "open-grown trees are branched low to the ground, and trees in dense stands are clear for half to two thirds of their height; no number for an open tree"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:\"WORLD'S_LARGEST_BIGLEAF_MAPLE\"_IN_ENGLISH_CAMP_-_NARA_-_545275.jpg",
+    "licence": "Public domain",
+    "author": "Gene Daniels (National Archives and Records Administration)",
+    "shows": "a tree titled 'World's largest bigleaf maple' at English Camp, San Juan Island National Historical Park, Washington (from the file page text; image not opened)",
+    "season": "August 1972 (summer)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Armitage_Park_Tree_(Lane_County,_Oregon).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+    "author": "Visitor7",
+    "shows": "a bigleaf maple at Armitage Park, Lane County, Oregon (from the file page text; image not opened)",
+    "season": "autumn (taken 24 October 2011)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Big_Leaf_Maple_(437351049).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+    "author": "The Marmot",
+    "shows": "a bigleaf maple (title and description: 'Big Leaf Maple') (from the file page text; image not opened)",
+    "season": "March (taken 25 March 2007)"
+   }
+  ]
+ },
+ "Norway maple": {
+  "status": "validated",
+  "represents": "Norway maple (Acer platanoides)",
+  "height": 12.0,
+  "bands": {
+   "leaf_length": [
+    0.07,
+    0.14
+   ]
+  },
+  "sources": [
+   "https://en.wikipedia.org/wiki/Acer_platanoides"
+  ],
+  "evidence": {
+   "leaf_length": "leaf length and width 7 to 14 cm (https://en.wikipedia.org/wiki/Acer_platanoides) [leaf_length_cm] \"palmately lobed with five lobes, 7\u201314 cm (2+3/4\u20135+1/2 in) long.\""
+  },
+  "unchecked": {
+   "width_over_height": "spread 9.1 to 15.2 m is a cultivated value and no height is paired with it",
+   "crown_base_fraction": "sources say a dense, rounded, symmetrical canopy, with no number"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Norway_Maple_in_South_Puget_Sound_Wildlife_Area.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 4.0 International license.",
+    "author": "PinchyCC",
+    "shows": "a Norway maple rising from a hill of natural prairie in the South Puget Sound Wildlife Area, Lakewood, Washington (from the file page text; image not opened)",
+    "season": "May (taken 18 May 2024)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_platanoides_habitus.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Serbia license.",
+    "author": "Gmihail at Serbian Wikipedia",
+    "shows": "Acer platanoides habit (file title and description: 'habitus') (from the file page text; image not opened)",
+    "season": "March (taken 22 March 2014)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Spitz-Ahorn(mbo).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+    "author": "Martin Bobka (Martin120)",
+    "shows": "Spitz-Ahorn (Acer platanoides) (from the file page text; image not opened)",
+    "season": "May (taken 25 May 2006)"
+   }
+  ]
+ },
+ "Japanese maple": {
+  "status": "validated",
+  "represents": "Japanese maple (Acer palmatum)",
+  "height": 4.0,
+  "bands": {
+   "width_over_height": [
+    0.5,
+    2.0
+   ],
+   "leaf_length": [
+    0.04,
+    0.12
+   ]
+  },
+  "sources": [
+   "https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details",
+   "https://en.wikipedia.org/wiki/Acer_palmatum"
+  ],
+  "evidence": {
+   "width_over_height": "height 4 to 8 m and spread 4 to 8 m in the same source, so spread over height runs 0.5 to 2 (https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details) [crown_spread_m] \"4-8 metres\"",
+   "leaf_length": "leaf length and width 4 to 12 cm (https://en.wikipedia.org/wiki/Acer_palmatum) [leaf_length_cm] \"The leaves are 4\u201312 cm (1+1/2\u20134+3/4 in) long and wide\""
+  },
+  "unchecked": {
+   "trunk_diameter_per_height": "no source gives a diameter",
+   "branch_angle": "a layered look of spreading branches, with no angle given"
+  },
+  "photos": [
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum_(Japanese_maple_tree)_(Newark,_Ohio,_USA)_1_(17170501100).jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+    "author": "James St. John",
+    "shows": "a Japanese maple tree backlit by the evening sun, Ohio (from the file page text; image not opened)",
+    "season": "spring (taken 1 May 2015)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum_BotGartenMuenster_Faecherahorn_6691.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+    "author": "R\u00fcdiger W\u00f6lk",
+    "shows": "a cut-leaf Japanese maple in the botanical garden of the University of M\u00fcnster (from the file page text; image not opened)",
+    "season": "May (taken 14 May 2006)"
+   },
+   {
+    "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum0.jpg",
+    "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+    "author": "Kurt St\u00fcber",
+    "shows": "Acer palmatum, 'Image No. 1' (file text gives only the species) (from the file page text; image not opened)",
+    "season": "not stated (year 2004)"
+   }
+  ]
+ },
+ "maple": {
+  "status": "unvalidated",
+  "reason": "a generic maple that stands for no one species; the six named maples are validated instead"
+ }
+}

@@ -50,6 +50,7 @@ dev = [
 
 [project.scripts]
 oglc-trees = "opengl_trees.editor.app:main"
+oglc-trees-validate = "opengl_trees.validate_cli:main"
 
 [project.urls]
 Homepage = "https://github.com/mcfletch/opengl_trees"
@@ -62,7 +63,7 @@ version = { attr = "opengl_trees.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-opengl_trees = ["py.typed"]
+opengl_trees = ["py.typed", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

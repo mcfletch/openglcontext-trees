@@ -1,0 +1,987 @@
+{
+ "notes": [
+  "Every value and quote was taken from a page fetched in this session; quotes passed through the fetch tool's text extractor and are short extracts, so punctuation may differ slightly from the page.",
+  "Wikipedia values are marked by a en.wikipedia.org source URL. Missouri Botanical Garden and University of Florida pages could not be fetched (certificate failure, redirect loops), so no values come from them.",
+  "No source gave an open-grown value separate from forest-grown except where 'context' says so; every other range is stated as typical or landscape values.",
+  "m_per_year ranges marked 'derivation' are computed here from a quoted feet-over-years figure; the quote holds the original.",
+  "branch_angle_deg is null for every species: no fetched page states a branch angle in degrees.",
+  "Photo 'shows' text comes from file page text and file names; images were not downloaded or opened, so 'whole tree' is not confirmed visually. Licence texts are the sentences printed on the File: pages.",
+  "Commons metadata (author, date) was read through the Commons API for the same files; 'season' is derived from the camera date where the page gives one."
+ ],
+ "species": [
+  {
+   "species": "sugar maple",
+   "scientific_name": "Acer saccharum",
+   "measurements": {
+    "mature_height_m": {
+     "min": 27,
+     "max": 37,
+     "context": "forest-grown mature trees; Silvics does not separate open-grown height",
+     "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+     "quote": "27 to 37 m (90 to 120 ft) in height, and 76- to 91-cm (30- to 36-in) in d.b.h.",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/feis/species-reviews/ACESAC",
+       "quote": "reaches 90 to 120 feet (27-37 m) in height"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 9.1,
+     "max": 18.3,
+     "context": "landscape-planted trees (NC State Extension); source does not label open-grown",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-saccharum/",
+     "quote": "Width: 30 ft. 0 in. - 60 ft. 0 in.",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+       "quote": "has a d.b.h. of 209 cm (82.1 in), is 23.8 m (78 ft) tall, and has a crown spread of 20.1 m (66 ft)"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 76,
+     "max": 91,
+     "context": "typical mature forest trees",
+     "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+     "quote": "27 to 37 m (90 to 120 ft) in height, and 76- to 91-cm (30- to 36-in) in d.b.h."
+    },
+    "crown_form": {
+     "text": "forest-grown: tall trunk, narrow canopy; open-grown: wider canopy. Dense oval/elliptical crown.",
+     "source": "https://en.wikipedia.org/wiki/Acer_saccharum",
+     "quote": "forest-grown sugar maples form a much taller trunk and narrower canopy than open-growth ones.",
+     "context": "Wikipedia",
+     "also": [
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2",
+       "quote": "Medium to tall tree (to 100 feet) with very dense elliptical crown."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite",
+     "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+     "quote": "this opposite-branched species"
+    },
+    "branch_angle_or_habit": {
+     "text": "Forks at the terminal bud, most often in overstory trees (no branch angle stated).",
+     "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+     "quote": "Forking at the terminal bud occurs in trees of all ages but is especially pronounced in overstory trees.",
+     "branch_angle_deg": null
+    },
+    "leaf_length_cm": {
+     "min": 7.6,
+     "max": 15.2,
+     "context": null,
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2",
+     "quote": "Opposite, simple and palmately veined, 3 to 6 inches long, 5 delicately rounded lobes",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_saccharum",
+       "quote": "The leaves are up to 20 centimetres (8 in) long and wide"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "five lobes, delicately rounded",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2",
+     "quote": "5 delicately rounded lobes"
+    },
+    "fall_colour": {
+     "text": "yellow to orange or deep red",
+     "source": "https://research.fs.usda.gov/feis/species-reviews/ACESAC",
+     "quote": "Leaves turn yellow to orange or deep red in the fall."
+    },
+    "growth_rate": {
+     "text": "about 30 cm a year in height for the first 30 to 40 years; Clemson calls it slow (about 1 ft a year)",
+     "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+     "quote": "For the first 30 to 40 years, sugar maples average about 30 cm (12 in) a year in height growth.",
+     "m_per_year": 0.3,
+     "also": [
+      {
+       "source": "https://hgic.clemson.edu/factsheet/maple/",
+       "quote": "It is a slow grower (1 foot per year), growing slightly faster when young."
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 50,
+      "height_m": 17,
+      "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+      "quote": "site index 17 and 20 m (55 and 65 ft) for sugar maple at base age 50 years",
+      "note": "lower bound of site index range, good-quality second-growth forest stands"
+     },
+     {
+      "age_years": 50,
+      "height_m": 20,
+      "source": "https://research.fs.usda.gov/silvics/sugar-maple",
+      "quote": "site index 17 and 20 m (55 and 65 ft) for sugar maple at base age 50 years",
+      "note": "upper bound of the same range"
+     },
+     {
+      "age_years": 10,
+      "height_m": 5,
+      "source": "https://en.wikipedia.org/wiki/Acer_saccharum",
+      "quote": "A 10-year-old tree is typically about 5 m (20 ft) tall.",
+      "note": "Wikipedia; cultivated"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Comfort_Maple_01.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 3.0 Unported license.",
+     "author": "Osenoa at English Wikipedia (taken by Miklos Bacso)",
+     "shows": "the Comfort Maple, a very old sugar maple standing near Fenwick, Ontario (from the file page text; image not opened)",
+     "open_grown": "likely (isolated old tree; not stated on page)",
+     "season": "autumn (taken 15 October 2008)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_saccharum.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+     "author": "Bruce Marlin",
+     "shows": "sugar maple specimen at Morton Arboretum, Lisle, Illinois (from the file page text; image not opened)",
+     "open_grown": "arboretum specimen",
+     "season": "May 31, 2007 (late spring)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_saccharum_(sugar_maple)_6_(45605844394).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+     "author": "James St. John",
+     "shows": "sugar maple tree at Dawes Arboretum, Licking County, Ohio (from the file page text; image not opened)",
+     "open_grown": "arboretum specimen",
+     "season": "summer (taken 5 July 2008)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "red maple",
+   "scientific_name": "Acer rubrum",
+   "measurements": {
+    "mature_height_m": {
+     "min": 18,
+     "max": 27,
+     "context": "average mature forest trees; Silvics does not separate open-grown height",
+     "source": "https://research.fs.usda.gov/silvics/red-maple",
+     "quote": "Average mature trees are 18 to 27 m (60 to 90 ft) in height and 46 to 76 cm (18 to 30 in) in diameter",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+       "quote": "reaching heights of 27 to 38 m (90 to 120 ft) and exceptionally over 41 m (135 ft)"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 9.1,
+     "max": 15.2,
+     "context": "landscape-planted trees (NC State Extension); source does not label open-grown",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-rubrum/",
+     "quote": "a 30- to 50-foot spread",
+     "also": [
+      {
+       "source": "https://hgic.clemson.edu/factsheet/maple/",
+       "quote": "Red maple grows 40 to 60 feet tall, 25 to 35 feet wide."
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 46,
+     "max": 76,
+     "context": "average mature forest trees; Wikipedia gives open-grown trees up to 153 cm",
+     "source": "https://research.fs.usda.gov/silvics/red-maple",
+     "quote": "Average mature trees are 18 to 27 m (60 to 90 ft) in height and 46 to 76 cm (18 to 30 in) in diameter",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+       "quote": "Open-grown trees can be wider, up to 153 cm (60 in)."
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "forest: trunk clear for some distance; in the open: shorter trunk, rounded crown. Irregularly ovoid.",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=1",
+     "quote": "In forest, trunk usually clear for some distance, in the open the trunk is shorter and the crown rounded.",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+       "quote": "Generally the crown is irregularly ovoid with ascending whip-like curved shoots."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite (the page states it for leaves; no separate branch statement)",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=1",
+     "quote": "Opposite, simple, 3 to 5 palmate lobes with serrated margin"
+    },
+    "branch_angle_or_habit": {
+     "text": "ascending branches; ascending, whip-like curved shoots",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-rubrum/",
+     "quote": "ascending branches",
+     "branch_angle_deg": null,
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+       "quote": "Generally the crown is irregularly ovoid with ascending whip-like curved shoots."
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 9,
+     "max": 11,
+     "context": null,
+     "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+     "quote": "The leaves are usually 9 to 11 cm (3+1/2 to 4+1/4 in) long on a full-grown tree.",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-rubrum/",
+       "quote": "Leaves are 3 to 6 inches long and wide"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "three to five palmate lobes, serrated margin",
+     "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+     "quote": "with three to five palmate lobes and a serrated margin"
+    },
+    "fall_colour": {
+     "text": "brilliant red, orange and yellow",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-rubrum/",
+     "quote": "Brilliant red, orange, and yellow colors show during fall.",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/red-maple",
+       "quote": "Brilliant fall coloring is one of the outstanding features of red maple."
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "medium to fast; 10 to 12 ft in five to seven years",
+     "source": "https://hgic.clemson.edu/factsheet/maple/",
+     "quote": "This tree grows at a medium to fast rate (10 to 12 feet in five to seven years).",
+     "m_per_year": 0.58,
+     "m_per_year_range": [
+      0.44,
+      0.73
+     ],
+     "derivation": "3.05 m / 7 y to 3.66 m / 5 y; midpoint 0.58 (computed here from the quoted figure)",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_rubrum",
+       "quote": "In good light and moisture conditions, the seedlings can grow 30 cm (0.98 ft) in their first year and up to 60 cm (2.0 ft) each year"
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 7,
+      "height_m": 3.1,
+      "source": "https://hgic.clemson.edu/factsheet/maple/",
+      "quote": "10 to 12 feet in five to seven years",
+      "note": "10 ft in up to 7 years (lower bound of the quoted range)"
+     },
+     {
+      "age_years": 5,
+      "height_m": 3.7,
+      "source": "https://hgic.clemson.edu/factsheet/maple/",
+      "quote": "10 to 12 feet in five to seven years",
+      "note": "12 ft in 5 years (upper bound of the quoted range)"
+     },
+     {
+      "age_years": 1,
+      "height_m": 0.3,
+      "source": "https://research.fs.usda.gov/silvics/red-maple",
+      "quote": "red maple seedlings can grow 0.3 m (1 ft) the first year",
+      "note": "seedling under favourable light and moisture"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_rubrum.jpg",
+     "licence": "Public domain",
+     "author": "No machine-readable author provided (uploader Noles1984~commonswiki)",
+     "shows": "red maple, Acer rubrum (file text gives only the species name) (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "not stated (uploaded 17 August 2006)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_rubrum_21zz.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "David J. Stang",
+     "shows": "Acer rubrum at Bayard Cutting Arboretum, Oakdale, New York (from the file page text; image not opened)",
+     "open_grown": "arboretum specimen",
+     "season": "summer (taken 19 July 2006)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Bushy_House_(gardens)_06.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+     "author": "Jonathan Cardy",
+     "shows": "Acer rubrum in the Bushy House gardens, London (from the file page text; image not opened)",
+     "open_grown": "garden specimen",
+     "season": "September (taken 17 September 2016)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "silver maple",
+   "scientific_name": "Acer saccharinum",
+   "measurements": {
+    "mature_height_m": {
+     "min": 26,
+     "max": 37,
+     "context": "mature trees; Silvics does not separate open-grown height",
+     "source": "https://research.fs.usda.gov/silvics/silver-maple",
+     "quote": "Mature trees have reached a height of 26 to 37 m (90 to 120 ft)",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_saccharinum",
+       "quote": "commonly reaching a height of 15–25 m (49–82 ft), exceptionally 35 m (115 ft)."
+      },
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5",
+       "quote": "reaching over 100 feet tall"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 11,
+     "max": 15,
+     "context": "Wikipedia; source does not label open-grown",
+     "source": "https://en.wikipedia.org/wiki/Acer_saccharinum",
+     "quote": "Its spread will generally be 11–15 m (36–49 ft) wide.",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-saccharinum/",
+       "quote": "Width: 40 ft. 0 in. - 60 ft. 0 in."
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 91,
+     "max": 122,
+     "context": "mature trees; Silvics prints the unit as 'm' but gives 36 to 48 in, so cm",
+     "source": "https://research.fs.usda.gov/silvics/silver-maple",
+     "quote": "trunk diameter of 91 to 122 m (36 to 48 in)"
+    },
+    "crown_form": {
+     "text": "short bole and quickly branching crown; rounded, spreading",
+     "source": "https://research.fs.usda.gov/silvics/silver-maple",
+     "quote": "Silver maple is a medium-sized tree of short bole and quickly branching crown",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-saccharinum/",
+       "quote": "rounded spreading crown"
+      },
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5",
+       "quote": "trunk usually short, dividing into several subtrunks."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite (the page states it for leaves; no separate branch statement)",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5",
+     "quote": "Opposite, simple with 5 deeply palmate sinuses"
+    },
+    "branch_angle_or_habit": {
+     "text": "long slender branches sweep downward then curve upward at the ends",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5",
+     "quote": "Long slender branches sweep downward and then curve gracefully upwards.",
+     "branch_angle_deg": null
+    },
+    "leaf_length_cm": {
+     "min": 6.3,
+     "max": 12.7,
+     "context": null,
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=5",
+     "quote": "Opposite, simple with 5 deeply palmate sinuses, lobe margins coarsely serrate, 2 1/2 to 5 inches long;",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_saccharinum",
+       "quote": "8–16 cm (3+1/4–6+1/4 in) long"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "five lobes with deep angular notches",
+     "source": "https://en.wikipedia.org/wiki/Acer_saccharinum",
+     "quote": "deep angular notches between the five lobes"
+    },
+    "fall_colour": {
+     "text": "soft or pale yellow; not showy",
+     "source": "https://research.fs.usda.gov/silvics/silver-maple",
+     "quote": "In the fall of the year the leaves of silver maple change to a soft yellow.",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-saccharinum/",
+       "quote": "not very showy"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "fastest-growing American maple; 10 to 12 ft in four to five years",
+     "source": "https://hgic.clemson.edu/factsheet/maple/",
+     "quote": "This is the fastest growing of all American maple species (10 to 12 feet in four to five years).",
+     "m_per_year": 0.76,
+     "m_per_year_range": [
+      0.61,
+      0.91
+     ],
+     "derivation": "3.05 m / 5 y to 3.66 m / 4 y; midpoint 0.76 (computed here from the quoted figure)"
+    },
+    "height_at_age": [
+     {
+      "age_years": 5,
+      "height_m": 3.8,
+      "source": "https://research.fs.usda.gov/silvics/silver-maple",
+      "quote": "Height growth averaged 3.8 m (12.5 ft) after five growing seasons.",
+      "note": "managed plantation"
+     },
+     {
+      "age_years": 43,
+      "height_m": 25,
+      "source": "https://research.fs.usda.gov/silvics/silver-maple",
+      "quote": "averaged 25 m (81 ft) in height and 29.7 cm (11.7 in) in d.b.h. at 43 years of age",
+      "note": "southern Ontario plantation"
+     },
+     {
+      "age_years": 10,
+      "height_m": 8,
+      "source": "https://en.wikipedia.org/wiki/Acer_saccharinum",
+      "quote": "A 10-year-old sapling will stand about 8 m (26 ft) tall.",
+      "note": "Wikipedia"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Silver_Maple_in_Toronto.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Deinocheirus",
+     "shows": "silver maple (Acer saccharinum) in Toronto (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "May (taken 22 May 2016)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Silber-Ahorn_(Acer_saccharinum).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+     "author": "Darkone",
+     "shows": "Silber-Ahorn (Acer saccharinum), photographed 5 September 2005 (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "early September (taken 6 September 2005 per metadata)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Albin-Zollinger-Platz_02.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Balise42",
+     "shows": "a large silver maple dominating a small town square in Zurich (from the file page text; image not opened)",
+     "open_grown": "urban square tree",
+     "season": "September (taken 17 September 2023)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "bigleaf maple",
+   "scientific_name": "Acer macrophyllum",
+   "measurements": {
+    "mature_height_m": {
+     "min": 12.2,
+     "max": 30.5,
+     "context": "forest and open; no open-grown height split",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "A large tree, commonly 40 to 100 feet tall and 2 to 4 feet in diameter.",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+       "quote": "Most mature bigleaf maples are about 15 m (50 ft) tall and 50 cm (20 in) in d.b.h."
+      },
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_macrophyllum",
+       "quote": "Bigleaf maple can grow up to 48 metres (158 feet) tall"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 12.2,
+     "max": 22.9,
+     "context": "cultivated trees (NC State Extension); source does not label open-grown",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-macrophyllum/",
+     "quote": "Width: 40 ft. 0 in. - 75 ft. 0 in.",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_macrophyllum",
+       "quote": "with a crown spread of 28 m (91 ft)"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 61.0,
+     "max": 121.9,
+     "context": "commonly; typical forest trunk about 50 cm per Silvics",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "commonly 40 to 100 feet tall and 2 to 4 feet in diameter.",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+       "quote": "Most mature bigleaf maples are about 15 m (50 ft) tall and 50 cm (20 in) in d.b.h."
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "rounded crown on a short, branching bole when open-grown; tall straight bole in dense stands",
+     "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+     "quote": "rounded crowns supported by short, branching boles if open-grown",
+     "context": "open-grown",
+     "also": [
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+       "quote": "In the open, it branches low to the ground and forms a rounded crown; in dense stands it grows taller and straighter."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "Opposite, simple, deciduous, 6 to 12 inches in diameter, but sometimes larger;",
+     "also": [
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+       "quote": "buds opposite, terminal bud large, stout"
+      }
+     ]
+    },
+    "branch_angle_or_habit": {
+     "text": "open-grown: branches low to the ground; dense stands: free of branches for half to two-thirds of height",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "In the open, it branches low to the ground and forms a rounded crown;",
+     "branch_angle_deg": null,
+     "context": "open-grown",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+       "quote": "free of branches for half to two-thirds of their height"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 15.2,
+     "max": 30.5,
+     "context": "leaf diameter, 'sometimes larger'",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "Opposite, simple, deciduous, 6 to 12 inches in diameter, but sometimes larger;",
+     "also": [
+      {
+       "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+       "quote": "usually bears leaves up to 30.5 cm (12 in) across"
+      },
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_macrophyllum",
+       "quote": "typically 15–30 cm (6–12 in) across"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "five deep lobes; terminal lobe has a distinct waist",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=187",
+     "quote": "palmately lobed with 5 deep lobes, terminal lobe has a distinct waist"
+    },
+    "fall_colour": {
+     "text": "yellow to yellow-orange",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-macrophyllum/",
+     "quote": "turn yellow to yellow-orange in fall",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_macrophyllum",
+       "quote": "In autumn, the leaves turn gold and yellow"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "rapid height growth through the sapling stage; open-grown seedlings 1 to 2 m in the first season",
+     "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+     "quote": "Rapid height growth of bigleaf maple continues through the sapling stage.",
+     "m_per_year": null
+    },
+    "height_at_age": [
+     {
+      "age_years": 1,
+      "height_m": 1.5,
+      "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+      "quote": "seedlings reach heights of 1 to 2 m (3.3 to 6.6 ft) in one growing season",
+      "note": "open-grown seedlings with adequate moisture and nutrients; 1.5 m is the midpoint of 1 to 2 m"
+     },
+     {
+      "age_years": 3,
+      "height_m": 5,
+      "source": "https://research.fs.usda.gov/silvics/bigleaf-maple",
+      "quote": "heights of 5 m (17 ft) in 3 years",
+      "note": "sprout clumps from stumps"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:\"WORLD'S_LARGEST_BIGLEAF_MAPLE\"_IN_ENGLISH_CAMP_-_NARA_-_545275.jpg",
+     "licence": "Public domain",
+     "author": "Gene Daniels (National Archives and Records Administration)",
+     "shows": "a tree titled 'World's largest bigleaf maple' at English Camp, San Juan Island National Historical Park, Washington (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "August 1972 (summer)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Armitage_Park_Tree_(Lane_County,_Oregon).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+     "author": "Visitor7",
+     "shows": "a bigleaf maple at Armitage Park, Lane County, Oregon (from the file page text; image not opened)",
+     "open_grown": "park tree",
+     "season": "autumn (taken 24 October 2011)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Big_Leaf_Maple_(437351049).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+     "author": "The Marmot",
+     "shows": "a bigleaf maple (title and description: 'Big Leaf Maple') (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "March (taken 25 March 2007)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "Norway maple",
+   "scientific_name": "Acer platanoides",
+   "measurements": {
+    "mature_height_m": {
+     "min": 12,
+     "max": 30,
+     "context": "usual height range; FEIS does not separate open-grown",
+     "source": "https://research.fs.usda.gov/feis/species-reviews/ACEPLA",
+     "quote": "usually 40 to 98 feet (12-30 m) in height",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_platanoides",
+       "quote": "growing to 20–30 m (65–100 ft) tall"
+      },
+      {
+       "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=6",
+       "quote": "Medium sized tree to 80 feet tall, usually with a dense rounded crown."
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 9.1,
+     "max": 15.2,
+     "context": "cultivated trees (NC State Extension); source does not label open-grown",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-platanoides/",
+     "quote": "Width: 30 ft. 0 in. - 50 ft. 0 in."
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": 190,
+     "context": "maximum, European trees; no minimum stated",
+     "source": "https://research.fs.usda.gov/feis/species-reviews/ACEPLA",
+     "quote": "typically grow to a maximum diameter at breast height of 76 inches (190 cm).",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_platanoides",
+       "quote": "with a trunk up to 1.5 m (5 ft) in diameter"
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "dense, rounded, symmetrical canopy",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=6",
+     "quote": "Medium sized tree to 80 feet tall, usually with a dense rounded crown.",
+     "also": [
+      {
+       "source": "https://extension.uconn.edu/?p=21255",
+       "quote": "dense, rounded and symmetrical canopy"
+      },
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_platanoides",
+       "quote": "a broad, rounded crown"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite (the page states it for leaves; no separate branch statement)",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=6",
+     "quote": "Opposite, simple, palmately-veined, 5 to 7 lobed with long pointed teeth"
+    },
+    "branch_angle_or_habit": {
+     "text": "widely spreading, ascending branches",
+     "source": "https://research.fs.usda.gov/feis/species-reviews/ACEPLA",
+     "quote": "widely spreading, ascending branches",
+     "branch_angle_deg": null,
+     "also": [
+      {
+       "source": "https://extension.uconn.edu/?p=21255",
+       "quote": "upward spreading branches"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 7,
+     "max": 14,
+     "context": "leaf length and width",
+     "source": "https://en.wikipedia.org/wiki/Acer_platanoides",
+     "quote": "palmately lobed with five lobes, 7–14 cm (2+3/4–5+1/2 in) long.",
+     "also": [
+      {
+       "source": "https://extension.uconn.edu/?p=21255",
+       "quote": "usually four to seven inches across, with five to seven lobes"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "five to seven lobes with long pointed teeth",
+     "source": "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=6",
+     "quote": "5 to 7 lobed with long pointed teeth"
+    },
+    "fall_colour": {
+     "text": "yellow, occasionally orange-red",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-platanoides/",
+     "quote": "Fall color is an unremarkable yellow.",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_platanoides",
+       "quote": "The autumn colour is usually yellow, occasionally orange-red."
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "rapid (FEIS, no figure); medium (NC State)",
+     "source": "https://research.fs.usda.gov/feis/species-reviews/ACEPLA",
+     "quote": "rapid growth",
+     "m_per_year": null,
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-platanoides/",
+       "quote": "Medium"
+      }
+     ]
+    },
+    "height_at_age": []
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Norway_Maple_in_South_Puget_Sound_Wildlife_Area.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 4.0 International license.",
+     "author": "PinchyCC",
+     "shows": "a Norway maple rising from a hill of natural prairie in the South Puget Sound Wildlife Area, Lakewood, Washington (from the file page text; image not opened)",
+     "open_grown": "yes (stands alone on prairie hill per description)",
+     "season": "May (taken 18 May 2024)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_platanoides_habitus.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Serbia license.",
+     "author": "Gmihail at Serbian Wikipedia",
+     "shows": "Acer platanoides habit (file title and description: 'habitus') (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "March (taken 22 March 2014)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Spitz-Ahorn(mbo).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+     "author": "Martin Bobka (Martin120)",
+     "shows": "Spitz-Ahorn (Acer platanoides) (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "May (taken 25 May 2006)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "Japanese maple",
+   "scientific_name": "Acer palmatum",
+   "measurements": {
+    "mature_height_m": {
+     "min": 4,
+     "max": 8,
+     "context": "garden trees, species; sizes vary strongly by cultivar",
+     "source": "https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details",
+     "quote": "4-8 metres",
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_palmatum",
+       "quote": "reaching heights of 6 to 10 m (20 to 33 ft)"
+      },
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "Height: 15 ft. 0 in. - 25 ft. 0 in."
+      },
+      {
+       "source": "https://hgic.clemson.edu/factsheet/maple/",
+       "quote": "others may reach 40 to 50 feet in the wild."
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 4,
+     "max": 8,
+     "context": "garden trees, species",
+     "source": "https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details",
+     "quote": "4-8 metres",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "Width: 10 ft. 0 in. - 25 ft. 0 in."
+      },
+      {
+       "source": "https://hgic.clemson.edu/factsheet/maple/",
+       "quote": "They may be broader than tall."
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": null,
+     "context": null,
+     "source": null,
+     "quote": null,
+     "status": "not found"
+    },
+    "crown_form": {
+     "text": "dome-like canopy when mature; low, dense, rounded top",
+     "source": "https://en.wikipedia.org/wiki/Acer_palmatum",
+     "quote": "its canopy often takes on a dome-like form, especially when mature.",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "low, dense, rounded top and spreading branches"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "opposite (the page states it for leaves; no separate branch statement)",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+     "quote": "Leaves are 2 to 5 inches, opposite, and simple with five to nine lobes."
+    },
+    "branch_angle_or_habit": {
+     "text": "spreading branches, layered look; may have multiple trunks joining close to the ground",
+     "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+     "quote": "low, dense, rounded top and spreading branches",
+     "branch_angle_deg": null,
+     "also": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Acer_palmatum",
+       "quote": "It may have multiple trunks joining close to the ground."
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 4,
+     "max": 12,
+     "context": "length and width",
+     "source": "https://en.wikipedia.org/wiki/Acer_palmatum",
+     "quote": "The leaves are 4–12 cm (1+1/2–4+3/4 in) long and wide",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "Leaves are 2 to 5 inches"
+      }
+     ]
+    },
+    "leaf_lobes": {
+     "text": "five, seven or nine acutely pointed lobes",
+     "source": "https://en.wikipedia.org/wiki/Acer_palmatum",
+     "quote": "palmately lobed with five, seven, or nine acutely pointed lobes."
+    },
+    "fall_colour": {
+     "text": "orange, red (species); yellow, bronze, purple and red by cultivar",
+     "source": "https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details",
+     "quote": "Orange, Red",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "varies from green during summer to yellow, bronze, purple, and red in fall"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "slow; 10 to 15 ft in 15 years",
+     "source": "https://hgic.clemson.edu/factsheet/maple/",
+     "quote": "The growth rate is slow (10 to 15 feet in 15 years)",
+     "m_per_year": 0.25,
+     "m_per_year_range": [
+      0.2,
+      0.3
+     ],
+     "derivation": "3.05 m / 15 y to 4.57 m / 15 y; midpoint 0.25 (computed here from the quoted figure)",
+     "also": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+       "quote": "slow to moderate"
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 15,
+      "height_m": 3.1,
+      "source": "https://hgic.clemson.edu/factsheet/maple/",
+      "quote": "10 to 15 feet in 15 years",
+      "note": "10 ft lower bound"
+     },
+     {
+      "age_years": 15,
+      "height_m": 4.6,
+      "source": "https://hgic.clemson.edu/factsheet/maple/",
+      "quote": "10 to 15 feet in 15 years",
+      "note": "15 ft upper bound"
+     },
+     {
+      "age_years": 20,
+      "height_m": 8,
+      "source": "https://www.rhs.org.uk/plants/225/i-acer-palmatum-i/details",
+      "quote": "10–20 years",
+      "note": "ultimate height 4-8 m reached in 10 to 20 years; 8 m is the upper bound at 20 y"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum_(Japanese_maple_tree)_(Newark,_Ohio,_USA)_1_(17170501100).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+     "author": "James St. John",
+     "shows": "a Japanese maple tree backlit by the evening sun, Ohio (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "spring (taken 1 May 2015)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum_BotGartenMuenster_Faecherahorn_6691.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.5 Generic license.",
+     "author": "Rüdiger Wölk",
+     "shows": "a cut-leaf Japanese maple in the botanical garden of the University of Münster (from the file page text; image not opened)",
+     "open_grown": "garden specimen",
+     "season": "May (taken 14 May 2006)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acer_palmatum0.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+     "author": "Kurt Stüber",
+     "shows": "Acer palmatum, 'Image No. 1' (file text gives only the species) (from the file page text; image not opened)",
+     "open_grown": "not stated",
+     "season": "not stated (year 2004)",
+     "stated_height_m": null
+    }
+   ]
+  }
+ ]
+}

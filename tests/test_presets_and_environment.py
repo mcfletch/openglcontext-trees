@@ -89,7 +89,9 @@ def test_the_major_maples_are_there_each_with_its_own_leaf_habit_and_autumn_colo
     kinds = {PRESETS[name].leaf_type for name in MAPLES}
     assert kinds == {'maple', 'maple_red', 'maple_silver', 'maple_japanese'}
     assert PRESETS['red maple'].fall_tone > PRESETS['sugar maple'].fall_tone > PRESETS['silver maple'].fall_tone
-    assert PRESETS['bigleaf maple'].leaf_size > 1.8 * PRESETS['sugar maple'].leaf_size
+    from opengl_trees.validation import effective_leaf_length
+
+    assert effective_leaf_length(PRESETS['bigleaf maple']) > 1.4 * effective_leaf_length(PRESETS['sugar maple'])
     assert PRESETS['Japanese maple'].height_limit < 10.0 < PRESETS['sugar maple'].height_limit
 
 

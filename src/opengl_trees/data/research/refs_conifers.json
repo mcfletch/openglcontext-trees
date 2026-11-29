@@ -1,0 +1,831 @@
+{
+ "species": [
+  {
+   "species": "pine",
+   "scientific_name": "Pinus strobus",
+   "measurements": {
+    "mature_height_m": {
+     "min": 15.2,
+     "max": 24.4,
+     "context": "landscape/cultivated trees; source does not separate open-grown from forest-grown",
+     "source": "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+     "quote": "It may grow 50 to 80 feet tall and 20 to 40 feet wide.",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 30,
+       "context": "mature open-grown form described; 'occasionally larger'",
+       "source": "https://tidcf.nrcan.gc.ca/en/trees/factsheet/50",
+       "quote": "To 30 m, occasionally larger"
+      },
+      {
+       "min": null,
+       "max": 30.5,
+       "context": "field guide maximum",
+       "source": "https://mdc.mo.gov/discover-nature/field-guide/eastern-white-pine",
+       "quote": "Height: to 100 feet; spread to 65 feet."
+      },
+      {
+       "min": null,
+       "max": 46,
+       "context": "forest-grown, virgin forest, common",
+       "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+       "quote": "Trees 102 cm (40 in) in d.b.h. and 46 m (150 ft) tall were common in the virgin forests"
+      },
+      {
+       "min": null,
+       "max": 48.2,
+       "context": "forest-grown champion, Michigan",
+       "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+       "quote": "one in Michigan is 168 cm (66 in) in diameter and 48.2 m (158 ft) tall"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 6.1,
+     "max": 12.2,
+     "context": "landscape/cultivated trees; 20 to 40 feet wide",
+     "source": "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+     "quote": "It may grow 50 to 80 feet tall and 20 to 40 feet wide.",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 19.8,
+       "context": "field guide maximum, 65 feet",
+       "source": "https://mdc.mo.gov/discover-nature/field-guide/eastern-white-pine",
+       "quote": "Height: to 100 feet; spread to 65 feet."
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": 102,
+     "context": "forest-grown, virgin forest, common size; Silvics gives no minimum",
+     "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+     "quote": "Trees 102 cm (40 in) in d.b.h. and 46 m (150 ft) tall were common in the virgin forests",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 100,
+       "context": "factsheet maximum, 'To 100 cm'",
+       "source": "https://tidcf.nrcan.gc.ca/en/trees/factsheet/50",
+       "quote": "To 100 cm"
+      },
+      {
+       "min": null,
+       "max": 168,
+       "context": "champion, Michigan",
+       "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+       "quote": "one in Michigan is 168 cm (66 in) in diameter and 48.2 m (158 ft) tall"
+      },
+      {
+       "min": 100,
+       "max": 160,
+       "context": "larger pines, Wikipedia (1.0-1.6 m)",
+       "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+       "quote": "Diameters of the larger pines range from 1.0–1.6 m (3 ft 3 in – 5 ft 3 in)."
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "Pyramidal when young, flattened or broadly rounded with age; open-grown young trees conical, mature open-grown broad flat-topped oval, often one-sided from wind; forest-grown crown columnar",
+     "source": "https://mdc.mo.gov/discover-nature/field-guide/eastern-white-pine",
+     "quote": "pyramidal crown when young, becoming flattened or broadly rounded with age.",
+     "alternatives": [
+      {
+       "source": "https://tidcf.nrcan.gc.ca/en/trees/factsheet/50",
+       "quote": "Often becomes one-sided because of the prevailing wind."
+      },
+      {
+       "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+       "quote": "a deep, asymmetrically cylindrical crown of outstretched thin branches."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "Whorled; one whorl added per year, spaced about 18 inches (46 cm) on the trunk",
+     "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+     "quote": "branches are spaced about every 18 inches on the trunk in whorls.",
+     "alternatives": [
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+       "quote": "Gymnosperm tree with branches and twigs whorled."
+      },
+      {
+       "source": "https://mdc.mo.gov/discover-nature/field-guide/eastern-white-pine",
+       "quote": "One row of branches is added each year."
+      },
+      {
+       "source": "https://conifers.org/pi/Pinus_strobus.php",
+       "quote": "Branches whorled, spreading-upswept"
+      }
+     ]
+    },
+    "branch_angle_or_habit": {
+     "text": "Gently upward-angled to nearly horizontal, in well-separated annual tiers; mature open-grown trees have a few thick branches near right angles to the trunk",
+     "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+     "quote": "gently upward angled to nearly horizontal in well-separated annual tiers.",
+     "alternatives": [
+      {
+       "source": "https://tidcf.nrcan.gc.ca/en/trees/factsheet/50",
+       "quote": "set roughly at right angles to the trunk."
+      }
+     ]
+    },
+    "branches_per_whorl": {
+     "min": 5,
+     "max": 6,
+     "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+     "quote": "with five or six branches appearing like spokes on a wagon wheel."
+    },
+    "needle_length_cm": {
+     "min": 6,
+     "max": 13,
+     "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html",
+     "quote": "Needles are 2.5 to 5.0 inches (6-13 cm) long",
+     "alternatives": [
+      {
+       "min": 5,
+       "max": 13,
+       "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+       "quote": "5–13 cm (2–5 in) long"
+      },
+      {
+       "min": 7.6,
+       "max": 12.7,
+       "source": "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+       "quote": "Bluish-green needles (3\" to 5\" long)"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "Rapid; height growth peaks near 1 m per year at ages 10 to 15 on a good site",
+     "m_per_year": 1.0,
+     "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+     "quote": "peaking at an average annual rate of 1 m (3 ft) between 10 and 15 years on site index 80",
+     "alternatives": [
+      {
+       "m_per_year": 0.4,
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html",
+       "quote": "the average annual height growth is about 16 inches (40 cm) per year",
+       "context": "ages 10 to 20"
+      },
+      {
+       "m_per_year": 1.0,
+       "source": "https://en.wikipedia.org/wiki/Pinus_strobus",
+       "quote": "grows about 1 m (3.3 ft) annually between the ages of 15 and 45 years",
+       "context": "Wikipedia"
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 40,
+      "height_m": 18.3,
+      "context": "general botanical characteristics",
+      "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html",
+      "quote": "in 40 years can be 60 feet (18.3 m) tall and 8 to 10 inches (20-25 cm) in d.b.h."
+     },
+     {
+      "age_years": 30,
+      "height_m": 8.2,
+      "context": "planted on Pennsylvania coal mine spoils, a poor site",
+      "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinstr/all.html",
+      "quote": "averaged 6.1 inches (15.5 cm) d.b.h. and 27 feet (8.2 m) in height after 30 years"
+     },
+     {
+      "age_years": 3,
+      "height_m": 0.13,
+      "context": "open-grown seedlings",
+      "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+      "quote": "Open-grown trees are about 13 cm (5 in) high when 3 years old; 30 cm (12 in) high when 5 years old"
+     },
+     {
+      "age_years": 5,
+      "height_m": 0.3,
+      "context": "open-grown seedlings",
+      "source": "https://research.fs.usda.gov/silvics/eastern-white-pine",
+      "quote": "Open-grown trees are about 13 cm (5 in) high when 3 years old; 30 cm (12 in) high when 5 years old"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Big_white_pine_(Pinus_strobus)_in_the_Estivant_Pines_Sanctuary.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "OlyScientist (Christopher J. Earle)",
+     "shows": "Big white pine in Estivant Pines Sanctuary, Michigan; stem curve noted as typical of the sanctuary; forest-grown; whole-tree framing not verified (image not viewed)",
+     "season": "autumn (2 October 2019)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Large_eastern_white_Pine_in_Southern_Ontario,_Canada.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Bay & Gables",
+     "shows": "A large eastern white pine in Southern Ontario; growth context and whole-tree framing not verified (image not viewed)",
+     "season": "early spring (8 April 2021)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Giant_white_pine,_Loyalsock_State_Forest_(8195601640).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+     "author": "Nicholas A. Tonelli",
+     "shows": "Giant white pine beside the Loyalsock Trail, Lycoming County, Pennsylvania; forest setting; whole-tree framing not verified (image not viewed)",
+     "season": "autumn (17 November 2012)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "pine (Scots)",
+   "scientific_name": "Pinus sylvestris",
+   "measurements": {
+    "mature_height_m": {
+     "min": 30,
+     "max": 35,
+     "context": "native range, forest trees; source does not separate open-grown",
+     "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/",
+     "quote": "reaching 30-35 m in height",
+     "alternatives": [
+      {
+       "min": 15,
+       "max": 30,
+       "context": "North America, 'height at maturity'",
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinsyl/all.html",
+       "quote": "Height at maturity usually ranges from 50 to 100 feet (15-30 m)."
+      },
+      {
+       "min": 13.7,
+       "max": 16.8,
+       "context": "150-year-old trees in Scotland",
+       "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+       "quote": "The average height of 150-year-old trees in Scotland is from 13.7 to 16.8 m (45 to 55 ft)."
+      },
+      {
+       "min": null,
+       "max": 45,
+       "context": "Wikipedia, exceptional",
+       "source": "https://en.wikipedia.org/wiki/Scots_pine",
+       "quote": "exceptionally over 45 m (148 ft) tall"
+      },
+      {
+       "min": 9.1,
+       "max": 18.3,
+       "context": "landscape trees, 30 to 60 feet",
+       "source": "https://plants.ces.ncsu.edu/plants/pinus-sylvestris/",
+       "quote": "usually grows to 30 to 60 feet in height"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 9.1,
+     "max": 12.2,
+     "context": "landscape trees, 30 to 40 feet wide",
+     "source": "https://plants.ces.ncsu.edu/plants/pinus-sylvestris/",
+     "quote": "30 to 40 feet in width."
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 50,
+     "max": 130,
+     "context": "native range trees",
+     "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/",
+     "quote": "50-130 cm in diameter.",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 100,
+       "context": "Wikipedia, typical mature",
+       "source": "https://en.wikipedia.org/wiki/Scots_pine",
+       "quote": "1 m (3 ft 3 in) in trunk diameter when mature"
+      },
+      {
+       "min": null,
+       "max": 169,
+       "context": "stoutest in the UK",
+       "source": "https://conifers.org/pi/Pinus_sylvestris.php",
+       "quote": "The stoutest in the UK is 169 cm dbh, at Belladrum, Scottish Highlands"
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "Open and spreading; young trees conical to columnar, older trees open, rounded, irregular, in stands a rounded or flat-topped mass on a long bare trunk",
+     "source": "https://plants.ces.ncsu.edu/plants/pinus-sylvestris/",
+     "quote": "develops an open rounded irregular crown",
+     "alternatives": [
+      {
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinsyl/all.html",
+       "quote": "The crown is open and spreading."
+      },
+      {
+       "source": "https://en.wikipedia.org/wiki/Scots_pine",
+       "quote": "a rounded or flat-topped mass of foliage"
+      },
+      {
+       "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+       "quote": "Many open-grown trees in poorly stocked stands are bushy and crooked with large-diameter branches."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "One whorl of branches per year",
+     "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+     "quote": "Scotch pine produces one whorl of branches per year.",
+     "alternatives": [
+      {
+       "source": "https://conifers.org/pi/Pinus_sylvestris.php",
+       "quote": "Branching uninodal."
+      }
+     ]
+    },
+    "branch_angle_or_habit": {
+     "text": "Open-grown trees in poorly stocked stands are bushy with large-diameter branches; crown variable from level branches to near-fastigiate; no angle in degrees stated",
+     "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+     "quote": "Many open-grown trees in poorly stocked stands are bushy and crooked with large-diameter branches.",
+     "alternatives": [
+      {
+       "source": "https://conifers.org/pi/Pinus_sylvestris.php",
+       "quote": "The crown is variable, with a variety of shapes common in wild populations from level branches to near-fastigiate"
+      }
+     ]
+    },
+    "branches_per_whorl": {
+     "min": null,
+     "max": null,
+     "source": null,
+     "quote": "not found; sources state only that it has more branches per whorl than red or white pine",
+     "note": "FEIS and Silvics: 'Scots pine has more branches per whorl than red pine (Pinus resinosa).' White pine is 5 to 6 (Wikipedia), so Scots pine is above that. No count found."
+    },
+    "needle_length_cm": {
+     "min": 4.5,
+     "max": 9.0,
+     "source": "https://www.fs.usda.gov/database/feis/plants/tree/pinsyl/all.html",
+     "quote": "Needles range from 1.8 to 3.6 inches (4.5-9.0 cm) in length.",
+     "alternatives": [
+      {
+       "min": 5,
+       "max": 7,
+       "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/scots-pine/",
+       "quote": "5-7 cm long and set in pairs"
+      },
+      {
+       "min": 2.5,
+       "max": 9,
+       "source": "https://conifers.org/pi/Pinus_sylvestris.php",
+       "quote": "(2.5-)4-6(-9) cm long; longest on vigorous young trees (5-9 cm), short on old trees (2.5-5 cm)"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "Fast-growing varieties on good sites; no peak-age stated",
+     "m_per_year": 0.8,
+     "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+     "quote": "trees of the fast-growing varieties can grow 0.8 m (2.5 ft) per year."
+    },
+    "height_at_age": [
+     {
+      "age_years": 75,
+      "height_m": 26.0,
+      "context": "northern New York plantation, age given as 74 to 77 years",
+      "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+      "quote": "averaged 26.0 m (85.5 ft) tall and 48 cm (19 in) d.b.h. at age 74 to 77 years."
+     },
+     {
+      "age_years": 150,
+      "height_m": null,
+      "height_m_min": 13.7,
+      "height_m_max": 16.8,
+      "context": "Scotland, average",
+      "source": "https://research.fs.usda.gov/silvics/scotch-pine",
+      "quote": "The average height of 150-year-old trees in Scotland is from 13.7 to 16.8 m (45 to 55 ft)."
+     },
+     {
+      "age_years": 210,
+      "height_m": 46.6,
+      "context": "single tree in Estonia, 'over 210 years old'",
+      "source": "https://en.wikipedia.org/wiki/Scots_pine",
+      "quote": "a tree over 210 years old growing in Estonia which stands at 46.6 m (153 ft)"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Solitaire_vliegden._Locatie,_Kroondomein_Het_Loo._25-12-2020_(d.j.b.)_02.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Dominicus Johannes Bergsma (Famberhorst)",
+     "shows": "Solitary Scots pine on rough heathland, Kroondomein Het Loo, Netherlands; open-grown; whole-tree framing not verified (image not viewed)",
+     "season": "winter (25 December 2020)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:20250806Pinus_sylvestris1.jpg",
+     "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+     "author": "AnRo0002",
+     "shows": "Solitary Scots pine on the Limbacher Sanddune, Saarland, Germany; open-grown; whole-tree framing not verified (image not viewed)",
+     "season": "summer (6 August 2025)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Baum_Boberger_Niederung.JPG",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license.",
+     "author": "AnneChrist Simon",
+     "shows": "Single Scots pine alone at the gliding airfield, Boberger Niederung, Hamburg; category Solitary Pinus sylvestris; whole-tree framing not verified (image not viewed)",
+     "season": "spring (23 March 2014)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "spruce",
+   "scientific_name": "Picea abies",
+   "measurements": {
+    "mature_height_m": {
+     "min": 35,
+     "max": 55,
+     "context": "native range, forest trees; source does not separate open-grown",
+     "source": "https://en.wikipedia.org/wiki/Picea_abies",
+     "quote": "growing 35–55 m (115–180 ft) tall",
+     "alternatives": [
+      {
+       "min": 40,
+       "max": 50,
+       "context": "typical range",
+       "source": "https://conifers.org/pi/Picea_abies.php",
+       "quote": "Trees to 40–50 m tall"
+      },
+      {
+       "min": null,
+       "max": 62.7,
+       "context": "tallest known tree, 2019",
+       "source": "https://conifers.org/pi/Picea_abies.php",
+       "quote": "The tallest known tree is the \"Sgerm Spruce,\" 126 cm dbh and 62.7 m tall in 2019"
+      },
+      {
+       "min": 12.2,
+       "max": 18.3,
+       "context": "landscape trees in the US, 40 to 60 feet",
+       "source": "https://plants.ces.ncsu.edu/plants/picea-abies/",
+       "quote": "It is a 40 to 60 feet tall needled evergreen"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 7.6,
+     "max": 9.1,
+     "context": "landscape trees, 25 to 30 feet wide",
+     "source": "https://plants.ces.ncsu.edu/plants/picea-abies/",
+     "quote": "Width: 25 ft. 0 in. - 30 ft. 0 in.",
+     "alternatives": [
+      {
+       "min": 8,
+       "max": null,
+       "context": "RHS 'wider than 8 metres' ultimate spread, cultivated",
+       "source": "https://www.rhs.org.uk/plants/12899/i-picea-abies-i/details",
+       "quote": "wider than 8 metres"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 100,
+     "max": 150,
+     "context": "native range trees",
+     "source": "https://conifers.org/pi/Picea_abies.php",
+     "quote": "100–150 cm dbh",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 150,
+       "context": "factsheet maximum",
+       "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/norway-spruce",
+       "quote": "develop a trunk of 150 cm in diameter"
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "Conical (cone- or column-shaped), narrowly conical when young, broader with age",
+     "source": "https://plants.ces.ncsu.edu/plants/picea-abies/",
+     "quote": "conical with upright branches when young and pendulous branches as it matures.",
+     "alternatives": [
+      {
+       "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/norway-spruce",
+       "quote": "The crown is cone- or column-shaped."
+      },
+      {
+       "source": "https://conifers.org/pi/Picea_abies.php",
+       "quote": "crown conic"
+      },
+      {
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/picabi/all.html",
+       "quote": "The crown of young trees is narrowly conic, that of older trees becoming broadly columnar"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": null,
+     "source": null,
+     "quote": "not found; none of the fetched pages states whorled or tiered arrangement for the species"
+    },
+    "branch_angle_or_habit": {
+     "text": "Upper branches level or ascending, lower drooping; secondary branchlets hang down; no angle in degrees stated",
+     "source": "https://conifers.org/pi/Picea_abies.php",
+     "quote": "Branches short and stout, the upper level or ascending, the lower drooping",
+     "alternatives": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Picea_abies",
+       "quote": "branchlets that typically hang downwards"
+      },
+      {
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/picabi/all.html",
+       "quote": "Secondary branchlets are characteristically drooping or pendulous."
+      },
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/picea-abies/",
+       "quote": "The primary branches are mostly upturned, but the secondary branches rarely appear pendulous as the tree matures."
+      }
+     ]
+    },
+    "branches_per_whorl": {
+     "min": null,
+     "max": null,
+     "source": null,
+     "quote": "not found",
+     "note": "A cultivar patent (Dougart12, not the species) states 4-5 main branches per whorl on a 50-60 cm plant; the page was not fetched, so it is not recorded as a value."
+    },
+    "needle_length_cm": {
+     "min": 1.5,
+     "max": 2.5,
+     "source": "https://en.wikipedia.org/wiki/Picea_abies",
+     "quote": "needle-like with blunt tips, 15–25 mm long",
+     "alternatives": [
+      {
+       "min": 1,
+       "max": 2.5,
+       "source": "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/norway-spruce",
+       "quote": "They are 1-2.5 cm long"
+      },
+      {
+       "min": 1,
+       "max": 2.5,
+       "source": "https://conifers.org/pi/Picea_abies.php",
+       "quote": "Leaves 1–2.5 cm"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "Fast; up to 1 m per year for the first 25 years under good conditions",
+     "m_per_year": 1.0,
+     "source": "https://en.wikipedia.org/wiki/Picea_abies",
+     "quote": "up to 1 m per year for the first 25 years under good conditions"
+    },
+    "height_at_age": [
+     {
+      "age_years": 250,
+      "height_m": 62.7,
+      "context": "tallest known tree ('Sgerm Spruce'); age is an estimate; height measured 2019",
+      "source": "https://conifers.org/pi/Picea_abies.php",
+      "quote": "It is estimated to be 250 years old"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:375_year_old_norway_spruce_(Picea_abies)_(14379271907).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 2.0 Generic license.",
+     "author": "caspar s (Flickr)",
+     "shows": "375 year old Norway spruce, Sweden; growth context and whole-tree framing not verified (image not viewed)",
+     "season": "summer (15 June 2014)",
+     "stated_height_m": null
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Norway_Spruce_(Picea_abies)_-_Giske,_Norway_2022-07-01.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Ryan Hodnett",
+     "shows": "Norway spruce in Giske, Norway; growth context and whole-tree framing not verified (image not viewed)",
+     "season": "summer (1 July 2022)",
+     "stated_height_m": null
+    }
+   ]
+  },
+  {
+   "species": "redwood",
+   "scientific_name": "Sequoia sempervirens",
+   "measurements": {
+    "mature_height_m": {
+     "min": 60,
+     "max": 100,
+     "context": "old-growth forest trees; sources do not separate open-grown",
+     "source": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+     "quote": "normally reaches a height of 60 to 100 m (200 to 330 ft)",
+     "alternatives": [
+      {
+       "min": 61,
+       "max": null,
+       "context": "forest, 'common'",
+       "source": "https://research.fs.usda.gov/silvics/redwood",
+       "quote": "Redwoods more than 61 m (200 ft) tall are common"
+      },
+      {
+       "min": null,
+       "max": 112.1,
+       "context": "tallest measured, 1964",
+       "source": "https://research.fs.usda.gov/silvics/redwood",
+       "quote": "The tallest measured redwood was 112.1 m (367.8 ft) in 1964"
+      },
+      {
+       "min": 60,
+       "max": 110,
+       "context": "gymnosperm database range",
+       "source": "https://conifers.org/cu/Sequoia.php",
+       "quote": "Tree to 60–100(–110) m tall"
+      },
+      {
+       "min": 18.3,
+       "max": 61.0,
+       "context": "landscape/cultivated, 60 to 200 feet",
+       "source": "https://plants.ces.ncsu.edu/plants/sequoia-sempervirens/common-name/redwood/",
+       "quote": "Height: 60 ft. 0 in. - 200 ft. 0 in."
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 4.6,
+     "max": 7.6,
+     "context": "landscape/cultivated, width 15 to 25 feet",
+     "source": "https://plants.ces.ncsu.edu/plants/sequoia-sempervirens/common-name/redwood/",
+     "quote": "Width: 15 ft. 0 in. - 25 ft. 0 in.",
+     "alternatives": [
+      {
+       "min": 4,
+       "max": 8,
+       "context": "RHS 'ultimate spread', cultivated",
+       "source": "https://www.rhs.org.uk/plants/17252/wd/details",
+       "quote": "4-8 metres"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 300,
+     "max": 460,
+     "context": "old-growth; upper outliers to 900 cm",
+     "source": "https://conifers.org/cu/Sequoia.php",
+     "quote": "300–460(–900) cm dbh",
+     "alternatives": [
+      {
+       "min": 366,
+       "max": 488,
+       "context": "'considered large'",
+       "source": "https://research.fs.usda.gov/silvics/redwood",
+       "quote": "Redwoods 366 to 488 cm. (144 to 192 in) in d.b.h., found scattered over the entire range, are considered large."
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "Conical when young, narrowed conic in age, irregular and open; live crown may be limited to the upper third of the trunk",
+     "source": "https://conifers.org/cu/Sequoia.php",
+     "quote": "crown conic and monopodial when young, narrowed conic in age, irregular and open",
+     "alternatives": [
+      {
+       "source": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+       "quote": "Coast redwoods have a conical crown"
+      },
+      {
+       "source": "https://research.fs.usda.gov/silvics/redwood",
+       "quote": "Although live crowns may be limited to the upper third of the trunk, dead limbs are persistent."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": null,
+     "source": null,
+     "quote": "not found; pages give leaf arrangement (spiral) and twigs forking in a plane, not branch arrangement on the trunk"
+    },
+    "branch_angle_or_habit": {
+     "text": "Horizontal to slightly drooping; downward sweeping to slightly ascending; no angle in degrees stated",
+     "source": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+     "quote": "horizontal to slightly drooping branches",
+     "alternatives": [
+      {
+       "source": "https://conifers.org/cu/Sequoia.php",
+       "quote": "Branches downward sweeping to slightly ascending."
+      },
+      {
+       "source": "https://plants.ces.ncsu.edu/plants/sequoia-sempervirens/common-name/redwood/",
+       "quote": "It has a pyramidal shape with horizontal branches when young."
+      }
+     ]
+    },
+    "branches_per_whorl": {
+     "min": null,
+     "max": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "needle_length_cm": {
+     "min": 1.5,
+     "max": 2.5,
+     "source": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+     "quote": "The leaves are variable, being 15–25 mm (5⁄8–1 in) long",
+     "alternatives": [
+      {
+       "min": 0.1,
+       "max": 3.0,
+       "source": "https://conifers.org/cu/Sequoia.php",
+       "quote": "Leaves 1–30 mm"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "Fast; trees 4 to 10 years old sometimes grow 0.6 to 2.0 m in a year",
+     "m_per_year": 2.0,
+     "source": "https://research.fs.usda.gov/silvics/redwood",
+     "quote": "trees 4 to 10 years old sometimes grow 0.6 to 2.0 m (2 to 6.5 ft) in a year.",
+     "alternatives": [
+      {
+       "m_per_year": 1.0,
+       "source": "https://conifers.org/cu/Sequoia.php",
+       "quote": "young trees sometimes growing more than 1 m per year",
+       "context": "lower bound, 'more than'"
+      },
+      {
+       "m_per_year": 0.9,
+       "source": "https://plants.ces.ncsu.edu/plants/sequoia-sempervirens/common-name/redwood/",
+       "quote": "averages 3 feet per year",
+       "context": "cultivated, landscape"
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 50,
+      "height_m": null,
+      "height_m_min": 30.5,
+      "height_m_max": 45.7,
+      "context": "dominant young-growth trees on good sites",
+      "source": "https://research.fs.usda.gov/silvics/redwood",
+      "quote": "Dominant young-growth trees on good sites are 30.5 to 45.7 m (100 to 150 ft) tall at 50 years,"
+     },
+     {
+      "age_years": 100,
+      "height_m": null,
+      "height_m_min": 50.3,
+      "height_m_max": 67.1,
+      "context": "dominant young-growth trees on good sites",
+      "source": "https://research.fs.usda.gov/silvics/redwood",
+      "quote": "50.3 to 67.1 m (165 to 220 ft) at 100 years."
+     },
+     {
+      "age_years": 20,
+      "height_m": 20,
+      "context": "young trees, 'known to reach'",
+      "source": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+      "quote": "young trees known to reach 20 m (66 ft) tall in 20 years"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Giant_Redwood_in_Mitteldorf_Preserve,_California.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Marty Aligata (Msact)",
+     "shows": "Giant redwood in Mitteldorf Preserve, Big Sur, California; old-growth forest tree; whole-tree framing not verified (image not viewed)",
+     "season": "summer (12 July 2023)",
+     "stated_height_m": 68.3,
+     "stated_height_text": "page cites Big Sur Land Trust: measured in 2019 at 224 feet tall (68.3 m)"
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_(Bally-Park_Sch%C3%B6nenwerd).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 4.0 International license.",
+     "author": "Arkelin",
+     "shows": "Coast redwood in Bally-Park, Schonenwerd, Switzerland; planted park tree, probably open-grown; whole-tree framing not verified (image not viewed)",
+     "season": "autumn (20 November 2024)",
+     "stated_height_m": null
+    }
+   ]
+  }
+ ],
+ "notes": "Quotes were returned by the page-fetch tool's extraction step, not read from raw HTML; they should be re-checked against the page before being cited in print. Pages that returned 403 or errors (UMN, Maine DACF, Silvics ag_654 on srs.fs.usda.gov, UF IFAS PDFs, MBG) were not used. Photos: the images themselves were not viewed; 'shows' comes from the Commons description. 'alternatives' lists additional sourced values; 'min'/'max' null with a 'note' means the source states one bound only.",
+ "counts": {
+  "values_found": 35,
+  "values_missing": 5,
+  "missing_by_species": {
+   "pine": [],
+   "pine (Scots)": [
+    "branches_per_whorl"
+   ],
+   "spruce": [
+    "branching_arrangement",
+    "branches_per_whorl"
+   ],
+   "redwood": [
+    "branching_arrangement",
+    "branches_per_whorl"
+   ]
+  },
+  "fields_per_species": 10,
+  "photos": {
+   "pine": 3,
+   "pine (Scots)": 3,
+   "spruce": 2,
+   "redwood": 2
+  }
+ }
+}

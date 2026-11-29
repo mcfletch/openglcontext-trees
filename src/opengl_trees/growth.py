@@ -314,12 +314,27 @@ class Grove:
             sk['lateral'][:old] & alive[:old]
             & (self.season + 1 - sk['born'][:old] > p.grace_seasons)
             & (q_sub[:old] < p.shed_threshold * np.maximum(metamers[:old], 1.0)))
+        if p.crown_base > 0.0:
+            eligible |= self._below_the_crown(old)
         if not eligible.any():
             return 0
         dead = inherit(sk['parent'], eligible) & alive
         alive[dead] = False
         bd['alive'][~alive[bd['node']]] = False
         return int(dead.sum())
+
+    def _below_the_crown(self, old: int) -> np.ndarray:
+        """The side branches, past their grace period, that start lower than ``crown_base`` of their tree's height."""
+        p = self.parameters
+        sk = self.skeleton
+        alive = sk['alive']
+        top = np.zeros(len(self.positions))
+        np.maximum.at(top, sk['tree'][alive], sk['end'][alive][:, 1])
+        below = np.zeros(sk.n, bool)
+        low = sk['base'][:old, 1] < p.crown_base * top[sk['tree'][:old]]
+        below[:old] = (sk['lateral'][:old] & alive[:old] & low
+                       & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
+        return below
 
     def compact(self) -> None:
         """Remove shed metamers and dead buds from the arrays.

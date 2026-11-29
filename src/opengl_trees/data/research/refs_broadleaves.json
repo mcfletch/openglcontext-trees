@@ -1,0 +1,973 @@
+{
+ "caveats": [
+  "Pages were read through a page-reading tool that returns extracts; quotes were copied from its output and not byte-compared with the page.",
+  "Quotes marked 'reading tool's paraphrase' were not returned as exact sentences.",
+  "Commons file pages were read as text only; no image was viewed or downloaded, so 'whole tree' and 'open-grown' are not confirmed from the images.",
+  "Where a source separates context, 'alternatives' holds the other stated values. Feet and inches are converted to metres and centimetres; the original text is in each quote.",
+  "Silvics and FEIS pages describe forest stands; FEIS describes paper birch in openings."
+ ],
+ "species": [
+  {
+   "species": "oak",
+   "scientific_name": "Quercus robur",
+   "measurements": {
+    "mature_height_m": {
+     "min": 20,
+     "max": 40,
+     "context": "mature tree, not split into open-grown and forest-grown; RHS description",
+     "source": "https://www.rhs.org.uk/plants/14294/wd/details",
+     "quote": "potentially reaching a mature height of between 20 to 40m",
+     "alternatives": [
+      {
+       "min": 12.2,
+       "max": 21.3,
+       "context": "landscape (open-grown) trees, US",
+       "source": "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+       "quote": "grows 40 to 70 feet tall and equally as wide"
+      },
+      {
+       "min": 15.2,
+       "max": 21.3,
+       "context": "most trees, US landscape",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=379",
+       "quote": "most trees reach a maximum of 50' to 70' tall"
+      },
+      {
+       "min": 22.9,
+       "max": 30.5,
+       "context": "US arboretum",
+       "source": "https://mortonarb.org/plant-and-protect/trees-and-plants/english-oak/",
+       "quote": "Mature height is 75-100 feet"
+      },
+      {
+       "min": null,
+       "max": 40,
+       "context": "Wikipedia, species",
+       "source": "https://en.wikipedia.org/wiki/Quercus_robur",
+       "quote": "sometimes up to 40 metres (130 ft)"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 12.2,
+     "max": 21.3,
+     "context": "landscape (open-grown) trees, US; spread equal to height",
+     "source": "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+     "quote": "grows 40 to 70 feet tall and equally as wide",
+     "alternatives": [
+      {
+       "min": 22.9,
+       "max": 30.5,
+       "context": "US arboretum",
+       "source": "https://mortonarb.org/plant-and-protect/trees-and-plants/english-oak/",
+       "quote": "Mature width is 75-100 feet"
+      },
+      {
+       "min": 15.2,
+       "max": 18.3,
+       "context": "Cornell woody plants, equal spread",
+       "source": "https://woodyplants.cals.cornell.edu/plant/208",
+       "quote": "Height: 50' - 60' (equal spread)"
+      },
+      {
+       "min": 8,
+       "max": null,
+       "context": "RHS minimum band",
+       "source": "https://www.rhs.org.uk/plants/14294/wd/details",
+       "quote": "wider than 8 metres"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": null,
+     "context": null,
+     "source": null,
+     "quote": "not found",
+     "note": "No diameter found. Woodland Trust gives girth only: oak 'Up to 10m plus in girth' and ancient oak 'greater than 6m in girth' (https://ati.woodlandtrust.org.uk/how-to-record/species-guides/oak). Wikipedia: 'sometimes exceeding 10 m (33 ft) in girth'."
+    },
+    "crown_form": {
+     "text": "broad, spreading crown with sturdy lower branches; open-grown trees tend bushy",
+     "source": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak/",
+     "quote": "a broad and spreading crown with sturdy branches beneath",
+     "alternatives": [
+      {
+       "text": "rounded and broad",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=379",
+       "quote": "develops a rounded and broad crown"
+      },
+      {
+       "text": "open-grown form is bushy; lacks apical dominance",
+       "source": "https://www.forestresearch.gov.uk/tools-and-resources/tree-species-database/131559-pedunculate-oak-pok-2",
+       "quote": "lacks apical dominance and will tend towards a bushy appearance if open grown"
+      },
+      {
+       "text": "crown spreading and unevenly domed",
+       "source": "https://en.wikipedia.org/wiki/Quercus_robur",
+       "quote": "The crown is spreading and unevenly domed"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "alternate (stated for leaves)",
+     "source": "https://plantdatabase.uconn.edu/detail.php?pid=379",
+     "quote": "alternate leaf arrangement",
+     "alternatives": [
+      {
+       "text": "alternate; simple (leaves)",
+       "source": "https://extension.usu.edu/treebrowser/catalog/oak-english",
+       "quote": "Alternate; simple"
+      }
+     ]
+    },
+    "branch_angle_or_habit": {
+     "text": "upright and spreading branching",
+     "source": "https://plantdatabase.uconn.edu/detail.php?pid=379",
+     "quote": "branching is upright and spreading",
+     "alternatives": [
+      {
+       "text": "spreading branched; massive lower branches",
+       "source": "https://www.rhs.org.uk/plants/14294/wd/details",
+       "quote": "Spreading branched"
+      },
+      {
+       "text": "massive lower branches",
+       "source": "https://en.wikipedia.org/wiki/Quercus_robur",
+       "quote": "trees often have massive lower branches"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 10,
+     "max": 12,
+     "source": "https://en.wikipedia.org/wiki/Quercus_robur",
+     "quote": "broadly oblong or ovate, 10–12 cm long by 7–8 cm wide",
+     "alternatives": [
+      {
+       "min": 7.6,
+       "max": 12.7,
+       "context": "NC State, 3 to 5 in",
+       "source": "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+       "quote": "measure only 3 to 5 inches long"
+      },
+      {
+       "min": 6.4,
+       "max": 12.7,
+       "context": "USU, 2.5 to 5 in",
+       "source": "https://extension.usu.edu/treebrowser/catalog/oak-english",
+       "quote": "2-1/2\" to 5\" long"
+      }
+     ]
+    },
+    "fall_colour": {
+     "text": "reddish-brown to yellow-brown; poor autumn effect",
+     "source": "https://www.rhs.org.uk/plants/14294/wd/details",
+     "quote": "turns reddish-brown in autumn",
+     "alternatives": [
+      {
+       "text": "yellow and brown",
+       "source": "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+       "quote": "turn yellow and brown"
+      },
+      {
+       "text": "poor",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=379",
+       "quote": "autumn effect is poor"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "medium; slow-to-medium",
+     "m_per_year": null,
+     "source": "https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/",
+     "quote": "Medium (Growth Rate field)",
+     "alternatives": [
+      {
+       "text": "slow to medium",
+       "source": "https://woodyplants.cals.cornell.edu/plant/208",
+       "quote": "slow to medium growth rate"
+      },
+      {
+       "text": "slow",
+       "source": "https://mortonarb.org/plant-and-protect/trees-and-plants/english-oak/",
+       "quote": "Growth rate: slow"
+      }
+     ],
+     "note": "No m per year figure in a fetched source."
+    },
+    "height_at_age": [],
+    "height_at_age_note": "not found. RHS gives 'Time to maturity 20-50 years' only (https://www.rhs.org.uk/plants/14294/wd/details)."
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:20250806Quercus_robur.jpg",
+     "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+     "author": "AnRo0002",
+     "shows": "Stieleiche on the Limbacher Sanddüne, Saarland; categorised Solitary Quercus robur",
+     "season": "summer (6 Aug 2025)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Eiche_bei_Graditz,_a.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Rainer Lippert",
+     "shows": "Oak standing free in a meadow beside a flood dike, Graditz, Saxony; page gives trunk girth 7.85 m",
+     "season": "early autumn (9 Sep 2016)",
+     "stated_height_m": 21,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Oak_in_Durbuy.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Pierre-Jacques DESPA (PJDespa)",
+     "shows": "Old oak in Tohogne (Durbuy), Belgium, early autumn",
+     "season": "autumn (29 Oct 2017)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    }
+   ]
+  },
+  {
+   "species": "linden",
+   "scientific_name": "Tilia cordata",
+   "measurements": {
+    "mature_height_m": {
+     "min": 15.2,
+     "max": 18.3,
+     "context": "landscape (open-grown) trees, US; NC State 50-60 ft",
+     "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+     "quote": "grows to a height of 50-60 feet",
+     "alternatives": [
+      {
+       "min": 20,
+       "max": 40,
+       "context": "species, native range (Wikipedia)",
+       "source": "https://en.wikipedia.org/wiki/Tilia_cordata",
+       "quote": "growing to 20–40 m (66–131 ft) tall"
+      },
+      {
+       "min": 15.2,
+       "max": 18.3,
+       "context": "typical landscape; can reach 80 to 90 ft (24.4-27.4 m)",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=505",
+       "quote": "typically 50' to 60' tall"
+      },
+      {
+       "min": 18.3,
+       "max": 21.3,
+       "context": "landscape, USU",
+       "source": "https://extension.usu.edu/treebrowser/catalog/linden-littleaf-european",
+       "quote": "growing to 60' or 70' tall"
+      },
+      {
+       "min": 18.3,
+       "max": 21.3,
+       "context": "Northwest Missouri State arboretum, mature height",
+       "source": "https://nwmissouri.edu/arboretum/tree/tiliacordata.htm",
+       "quote": "60 to 70 feet"
+      },
+      {
+       "min": 20,
+       "max": null,
+       "context": "Woodland Trust",
+       "source": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/small-leaved-lime/",
+       "quote": "can grow to more than 20m high"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 10.7,
+     "max": 15.2,
+     "context": "landscape (open-grown) trees, US; NC State width 35-50 ft",
+     "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+     "quote": "spreads to 50 feet",
+     "alternatives": [
+      {
+       "min": 9.1,
+       "max": 18.3,
+       "context": "Northwest Missouri State arboretum, mature width",
+       "source": "https://nwmissouri.edu/arboretum/tree/tiliacordata.htm",
+       "quote": "30 to 60 feet"
+      },
+      {
+       "min": 8,
+       "max": null,
+       "context": "RHS minimum band",
+       "source": "https://www.rhs.org.uk/plants/18225/wd/details",
+       "quote": "wider than 8 metres"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": 100,
+     "context": "species, upper bound; no minimum or typical value given",
+     "source": "https://en.wikipedia.org/wiki/Tilia_cordata",
+     "quote": "with a trunk up to 1 m (3 ft) diameter",
+     "note": "Woodland Trust girth: lime 'can reach 6m+ in girth' (https://ati.woodlandtrust.org.uk/how-to-record/species-guides/lime/)."
+    },
+    "crown_form": {
+     "text": "rounded, formal oval to pyramidal; dense",
+     "source": "https://en.wikipedia.org/wiki/Tilia_cordata",
+     "quote": "The crown is rounded in a formal oval to pyramidal shape.",
+     "alternatives": [
+      {
+       "text": "pyramidal to oval",
+       "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+       "quote": "pyramidal to an oval shape"
+      },
+      {
+       "text": "pyramidal when young, ovate to gum-drop shaped mature",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=505",
+       "quote": "ovate to gum-drop shaped when mature"
+      },
+      {
+       "text": "pyramidal in youth; upright-oval to pyramidal-rounded in old age",
+       "source": "https://nwmissouri.edu/arboretum/tree/tiliacordata.htm",
+       "quote": "Pyramidal in youth; upright-oval to pyramidal-rounded and densely branched in old age"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": "alternate (stated for leaves)",
+     "source": "https://extension.usu.edu/treebrowser/catalog/linden-littleaf-european",
+     "quote": "alternate; simple"
+    },
+    "branch_angle_or_habit": {
+     "text": "upright branching, denser with age",
+     "source": "https://en.wikipedia.org/wiki/Tilia_cordata",
+     "quote": "Branching is upright and increases in density with age.",
+     "alternatives": [
+      {
+       "text": "dense, compact, upright and spreading branches",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=505",
+       "quote": "dense and compact branching"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 3,
+     "max": 8,
+     "source": "https://en.wikipedia.org/wiki/Tilia_cordata",
+     "quote": "3–8 cm (1.2–3.1 in) long and broad",
+     "alternatives": [
+      {
+       "min": 3.8,
+       "max": 7.6,
+       "context": "NC State, 1.5 to 3 in",
+       "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+       "quote": "leaf measures 1.5 to 3 inches long and wide"
+      },
+      {
+       "min": 3,
+       "max": 8,
+       "context": "Woodland Trust",
+       "source": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/small-leaved-lime/",
+       "quote": "3–8cm in length"
+      }
+     ]
+    },
+    "fall_colour": {
+     "text": "chartreuse to yellow; not showy",
+     "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+     "quote": "The fall color is chartreuse",
+     "alternatives": [
+      {
+       "text": "yellow or yellow-green",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=505",
+       "quote": "yellow or yellow-green"
+      },
+      {
+       "text": "yellow",
+       "source": "https://nwmissouri.edu/arboretum/tree/tiliacordata.htm",
+       "quote": "changing to yellow in fall"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "medium",
+     "m_per_year": {
+      "min": 0.3,
+      "max": 0.9,
+      "derivation": "10 to 15 ft over 5 to 10 years: 10 ft/10 yr = 0.30 m, 15 ft/5 yr = 0.91 m"
+     },
+     "source": "https://nwmissouri.edu/arboretum/tree/tiliacordata.htm",
+     "quote": "Medium, 10 to 15' over a 5 to 10 year period",
+     "alternatives": [
+      {
+       "text": "medium",
+       "source": "https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/",
+       "quote": "The tree has a medium growth rate."
+      },
+      {
+       "text": "medium",
+       "source": "https://extension.usu.edu/treebrowser/catalog/linden-littleaf-european",
+       "quote": "Growth Rate | Medium"
+      }
+     ]
+    },
+    "height_at_age": [],
+    "height_at_age_note": "not found in any fetched page."
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Alte_Linde_am_Aidlinger_Weg,_G%C3%A4rtringen,_von_S%C3%BCden.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Gunnar Arndt (Madenhacker)",
+     "shows": "Naturdenkmal 'Alte Linde am Aidlinger Weg' near Gärtringen, view from the south, categorised Tilia cordata",
+     "season": "spring (12 May 2018)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Lipa_drobnolistna.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Piotr Jagodziński (Fibius)",
+     "shows": "Natural-monument small-leaved lime between a palace and a courtyard wall, Kamieniec Ząbkowicki, Poland",
+     "season": "autumn (24 Oct 2020)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Milcice_pamatny_strom_lipa_malolista_pohled_z_boku.jpg",
+     "licence": "Multi-licensed: GFDL; Creative Commons Attribution-Share Alike 3.0 Unported (also 2.5, 2.0, 1.0 Generic)",
+     "author": "Ludek",
+     "shows": "Havlíček's linden (protected tree), Milčice, Czech Republic, side view",
+     "season": "winter (16 Feb 2007, from EXIF; camera clock may be wrong)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    }
+   ]
+  },
+  {
+   "species": "acacia",
+   "scientific_name": "Vachellia tortilis (syn. Acacia tortilis)",
+   "measurements": {
+    "mature_height_m": {
+     "min": 5,
+     "max": 20,
+     "context": "in nature (SANBI, subsp. tortilis)",
+     "source": "https://pza.sanbi.org/node/9642",
+     "quote": "reaches heights of between 5 and 20 m in nature",
+     "alternatives": [
+      {
+       "min": 1.5,
+       "max": 21,
+       "context": "species; shrub to tree (FAO)",
+       "source": "http://www.fao.org/4/Q2934E/Q2934E05.htm",
+       "quote": "Usually a tree, sometimes a shrub or bush 1.5–18 m high, occasionally to 21m."
+      },
+      {
+       "min": null,
+       "max": 21,
+       "context": "good conditions (Wikipedia)",
+       "source": "https://en.wikipedia.org/wiki/Vachellia_tortilis",
+       "quote": "In good conditions, it grows up to 21 m (70 ft) in height."
+      },
+      {
+       "min": 3,
+       "max": 5,
+       "context": "SANBI, stated for cultivation",
+       "source": "https://pza.sanbi.org/node/9642",
+       "quote": "a final height of between 3 and 5 m"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 8,
+     "max": 13,
+     "context": "SANBI states this spread alongside a cultivated height of 3-5 m; whether it applies to wild trees is not stated",
+     "source": "https://pza.sanbi.org/node/9642",
+     "quote": "spread of 8–13 m"
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": null,
+     "context": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "crown_form": {
+     "text": "umbrella-shaped, flat-topped and spreading; rounded in subsp. raddiana",
+     "source": "https://pza.sanbi.org/node/9642",
+     "quote": "classic, umbrella-shaped canopy",
+     "alternatives": [
+      {
+       "text": "usually flat and spreading, sometimes rounded",
+       "source": "http://www.fao.org/4/Q2934E/Q2934E05.htm",
+       "quote": "Crown usually flat and spreading but sometimes (especially in subsp. raddiana) rounded."
+      },
+      {
+       "text": "flat-topped or rounded, spreading",
+       "source": "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=118",
+       "quote": "a flat-topped or rounded, spreading crown"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "branch_angle_or_habit": {
+     "text": "spreading crown on well-developed multiple boles; shrubby when widely spaced",
+     "source": "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=118",
+     "quote": "well-developed multiple boles",
+     "alternatives": [
+      {
+       "text": "small wiry bush in extremely arid conditions",
+       "source": "https://en.wikipedia.org/wiki/Vachellia_tortilis",
+       "quote": "In extremely arid conditions, it may occur as a small, wiry bush."
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 1.25,
+     "max": 3.75,
+     "source": "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=118",
+     "quote": "short at 1.25-3.75 cm long",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 2.5,
+       "context": "Wikipedia",
+       "source": "https://en.wikipedia.org/wiki/Vachellia_tortilis",
+       "quote": "leaves that grow to approx. 2.5 cm (1 in) in length"
+      }
+     ]
+    },
+    "fall_colour": {
+     "text": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "growth_rate": {
+     "text": "fairly slow (SANBI); fast (ICRAF)",
+     "m_per_year": null,
+     "source": "https://pza.sanbi.org/node/9642",
+     "quote": "fairly slow-growing",
+     "alternatives": [
+      {
+       "text": "fast-growing, about 1.5 m in two years",
+       "source": "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=118",
+       "quote": "The fast-growing tree"
+      }
+     ],
+     "note": "The two sources disagree. Per-year values are in height_at_age."
+    },
+    "height_at_age": [
+     {
+      "age_years": 4,
+      "height_m": 0.8,
+      "source": "https://pza.sanbi.org/node/9642",
+      "quote": "0,8 m in four years (seedlings; page text as returned: Seedlings reached 0.8 m in four years)"
+     },
+     {
+      "age_years": 2,
+      "height_m": 1.5,
+      "source": "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=118",
+      "quote": "about 1.5 m in two years (reading tool's paraphrase of the profile)"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_(Vachellia_tortilis),_parque_nacional_de_Amboseli,_Kenia,_2024-05-22,_DD_98.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Diego Delso",
+     "shows": "Acacia tortilis, Amboseli National Park, Kenya",
+     "season": "May 2024 (22 May)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_tortilis_in_Sinai_desert.jpg",
+     "licence": "Multi-licensed: Creative Commons Attribution-Share Alike 3.0 Unported; GNU Free Documentation License 1.2 or later",
+     "author": "Florian Prischl",
+     "shows": "Tree in a wadi on the Sinai Peninsula; page says 'unidentified species of Acacia (possibly Acacia tortilis)'",
+     "season": "autumn (29 Oct 2007)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed. Identification is tentative on the page."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Acacia_tortilis_Umbrella_Thorn_Acacia_%E1%83%A1%E1%83%90%E1%83%95%E1%83%90%E1%83%9C%E1%83%90%E1%83%A1_%E1%83%90%E1%83%99%E1%83%90%E1%83%AA%E1%83%98%E1%83%90_(2).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Lazaregagnidze",
+     "shows": "Umbrella thorn acacia, Tel Aviv (planted outside its native savanna)",
+     "season": "winter (20 Dec 2015)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    }
+   ]
+  },
+  {
+   "species": "birch",
+   "scientific_name": "Betula pendula",
+   "measurements": {
+    "mature_height_m": {
+     "min": 15,
+     "max": 25,
+     "context": "species, mature (Wikipedia); exceptionally 31 m",
+     "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+     "quote": "typically reaches 15 to 25 m (49 to 82 ft) tall, exceptionally up to 31 m",
+     "alternatives": [
+      {
+       "min": 9.1,
+       "max": 15.2,
+       "context": "landscape trees, US (NC State)",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+       "quote": "Height: 30 ft. 0 in. - 50 ft. 0 in."
+      },
+      {
+       "min": null,
+       "max": 30,
+       "context": "tallest trees, forestry (Forest Research)",
+       "source": "https://forestresearch.gov.uk/tools-and-resources/tree-species-database/131561-silver-birch-sbi-2",
+       "quote": "tallest trees reach around 30 m"
+      },
+      {
+       "min": 12,
+       "max": null,
+       "context": "RHS minimum band",
+       "source": "https://www.rhs.org.uk/plants/2261/betula-pendula/details",
+       "quote": "Higher than 12 metres"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 3.0,
+     "max": 9.1,
+     "context": "landscape trees, US (NC State width 10-30 ft)",
+     "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+     "quote": "Width: 10 ft. 0 in. - 30 ft. 0 in.",
+     "alternatives": [
+      {
+       "min": 8,
+       "max": null,
+       "context": "RHS minimum band",
+       "source": "https://www.rhs.org.uk/plants/2261/betula-pendula/details",
+       "quote": "wider than 8 metres"
+      }
+     ]
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": null,
+     "max": 40,
+     "context": "usual upper bound, species",
+     "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+     "quote": "slender trunk usually under 40 cm (1 ft 4 in) in diameter"
+    },
+    "crown_form": {
+     "text": "narrowly conical when young, becoming oval; light open canopy",
+     "source": "https://www.rhs.org.uk/plants/2261/betula-pendula/details",
+     "quote": "narrowly conical",
+     "alternatives": [
+      {
+       "text": "pyramidal when young, more oval as it matures",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+       "quote": "pyramidal form when young, more oval as it matures"
+      },
+      {
+       "text": "light canopy with drooping branches",
+       "source": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch/",
+       "quote": "forming a light canopy with elegant, drooping branches"
+      },
+      {
+       "text": "open canopy",
+       "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+       "quote": "The silver birch has an open canopy which allows plenty of light to reach the ground."
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "branch_angle_or_habit": {
+     "text": "slender, often pendulous twigs; drooping branchlets",
+     "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+     "quote": "The twigs are slender and often pendulous",
+     "alternatives": [
+      {
+       "text": "pendulous weeping habit; slender drooping twigs",
+       "source": "https://www.rhs.org.uk/plants/2261/betula-pendula/details",
+       "quote": "slender drooping twigs"
+      },
+      {
+       "text": "drooping or pendulous branches",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+       "quote": "drooping or pendulous branches"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 3,
+     "max": 7,
+     "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+     "quote": "are 3 to 7 cm (1+1⁄8 to 2+3⁄4 in) long",
+     "alternatives": [
+      {
+       "min": 2.5,
+       "max": 7.6,
+       "context": "NC State, 1-3 in",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+       "quote": "Leaf Length: 1-3 inches"
+      }
+     ]
+    },
+    "fall_colour": {
+     "text": "yellow",
+     "source": "https://en.wikipedia.org/wiki/Betula_pendula",
+     "quote": "turns yellow early in the autumn before the leaves fall.",
+     "alternatives": [
+      {
+       "text": "gold/yellow, undistinguished",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+       "quote": "Greenish-yellow fall color is usually undistinguished."
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "rapid; canopy closure by 15-20 years in plantations",
+     "m_per_year": null,
+     "source": "https://plants.ces.ncsu.edu/plants/betula-pendula/",
+     "quote": "Growth Rate: Rapid",
+     "alternatives": [
+      {
+       "text": "fast early growth, light-demanding pioneer",
+       "source": "https://forestresearch.gov.uk/tools-and-resources/tree-species-database/131561-silver-birch-sbi-2",
+       "quote": "rapid height growth should result in canopy closure by 15-20 years"
+      }
+     ]
+    },
+    "height_at_age": [],
+    "height_at_age_note": "not found in a fetched page."
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:20160407Betula_pendula1.jpg",
+     "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+     "author": "AnRo0002",
+     "shows": "Birch near Reilingen, Germany",
+     "season": "early spring (7 Apr 2016)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:20160816Betula_pendula1.jpg",
+     "licence": "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication.",
+     "author": "AnRo0002",
+     "shows": "Birch near Reilingen, Germany; categorised Solitary Betula pendula",
+     "season": "summer (16 Aug 2016)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Betula_pendula_NewForest.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 2.0 Generic license.",
+     "author": "Jim Champion (Flickr: Treehouse1977)",
+     "shows": "Betula pendula in winter, New Forest, Hampshire",
+     "season": "winter (6 Dec 2008)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    }
+   ]
+  },
+  {
+   "species": "birch (paper)",
+   "scientific_name": "Betula papyrifera",
+   "measurements": {
+    "mature_height_m": {
+     "min": 21,
+     "max": 30,
+     "context": "forest-grown stands: stand average 21 m; occasional tree in old stands exceeds 30 m (Silvics)",
+     "source": "https://research.fs.usda.gov/silvics/paper-birch",
+     "quote": "average 25 to 30 cm (10 to 12 in) in d.b.h. and 21 m (70 ft) in height",
+     "alternatives": [
+      {
+       "min": 15.2,
+       "max": 21.3,
+       "context": "landscape trees, US (NC State 50-70 ft)",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+       "quote": "Height: 50 ft. 0 in. - 70 ft. 0 in."
+      },
+      {
+       "min": 21,
+       "max": 24,
+       "context": "range-wide mature trees (FEIS)",
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/betpap/all.html",
+       "quote": "mature trees are 70 to 80 feet (21-24 m) tall"
+      },
+      {
+       "min": null,
+       "max": 40,
+       "context": "Wikipedia",
+       "source": "https://en.wikipedia.org/wiki/Betula_papyrifera",
+       "quote": "typically reaching 20 metres (66 feet) tall, exceptionally to 40 m"
+      }
+     ]
+    },
+    "crown_spread_m": {
+     "min": 7.6,
+     "max": 13.7,
+     "context": "landscape trees, US; NC State width 25-45 ft",
+     "source": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+     "quote": "Width: 25 ft. 0 in. - 45 ft. 0 in."
+    },
+    "trunk_diameter_cm_dbh": {
+     "min": 25,
+     "max": 76,
+     "context": "forest-grown: stand average 25-30 cm; occasional old tree exceeds 76 cm (30 in)",
+     "source": "https://research.fs.usda.gov/silvics/paper-birch",
+     "quote": "average 25 to 30 cm (10 to 12 in) in d.b.h.",
+     "alternatives": [
+      {
+       "min": null,
+       "max": 75,
+       "context": "Wikipedia",
+       "source": "https://en.wikipedia.org/wiki/Betula_papyrifera",
+       "quote": "a trunk up to 75 centimetres (30 inches) in diameter"
+      },
+      {
+       "min": null,
+       "max": 102,
+       "context": "var. cordifolia (Silvics)",
+       "source": "https://research.fs.usda.gov/silvics/paper-birch",
+       "quote": "102 cm (40 in) in d.b.h."
+      }
+     ]
+    },
+    "crown_form": {
+     "text": "loosely pyramidal when young, irregular oval to rounded with age; wider crown spreading from near the base in openings",
+     "source": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+     "quote": "loosely pyramidal tree when young changing to irregular oval to rounded with age",
+     "alternatives": [
+      {
+       "text": "open-grown: wider crown from near the base",
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/betpap/all.html",
+       "quote": "it has a wider crown spreading out from near the base"
+      },
+      {
+       "text": "pyramidal young; oval to rounded, increasingly irregular",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=66",
+       "quote": "oval to rounded, with increasing irregularity in shape"
+      }
+     ]
+    },
+    "branching_arrangement": {
+     "text": null,
+     "source": null,
+     "quote": "not found"
+    },
+    "branch_angle_or_habit": {
+     "text": "retains low branches; single or multi-stemmed",
+     "source": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+     "quote": "It usually retains low branches and can be single or multi-stemmed.",
+     "alternatives": [
+      {
+       "text": "branched to a few feet above the ground in open exposures",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=66",
+       "quote": "typically branched to a few feet above the ground in open exposures"
+      },
+      {
+       "text": "often a single trunk, may branch near the ground",
+       "source": "https://en.wikipedia.org/wiki/Betula_papyrifera",
+       "quote": "it often grows with a single trunk"
+      }
+     ]
+    },
+    "leaf_length_cm": {
+     "min": 4,
+     "max": 10,
+     "source": "https://en.wikipedia.org/wiki/Betula_papyrifera",
+     "quote": "4–10 cm (2–4 in) long and about two-thirds as wide",
+     "alternatives": [
+      {
+       "min": 5.1,
+       "max": 10.2,
+       "context": "UConn, 2 to 4 in",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=66",
+       "quote": "2\" to 4\" long"
+      }
+     ]
+    },
+    "fall_colour": {
+     "text": "bright yellow",
+     "source": "https://en.wikipedia.org/wiki/Betula_papyrifera",
+     "quote": "The fall color is a bright yellow color",
+     "alternatives": [
+      {
+       "text": "clear bright yellow",
+       "source": "https://plantdatabase.uconn.edu/detail.php?pid=66",
+       "quote": "clear bright yellow"
+      }
+     ]
+    },
+    "growth_rate": {
+     "text": "rapid when young; declines with age",
+     "m_per_year": 0.6,
+     "m_per_year_derivation": "3.0 m in 5 years, Quebec (Silvics)",
+     "source": "https://research.fs.usda.gov/silvics/paper-birch",
+     "quote": "Young paper birch grows rapidly.",
+     "alternatives": [
+      {
+       "text": "rapid",
+       "source": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+       "quote": "Growth Rate: Rapid"
+      },
+      {
+       "text": "sprout growth up to 60 cm in the first season",
+       "source": "https://www.fs.usda.gov/database/feis/plants/tree/betpap/all.html",
+       "quote": "Sprout growth is rapid, sometimes up to 24 inches (60 cm) in the first growing season"
+      }
+     ]
+    },
+    "height_at_age": [
+     {
+      "age_years": 5,
+      "height_m": 3.0,
+      "source": "https://research.fs.usda.gov/silvics/paper-birch",
+      "quote": "typical paper birch grew to a height of 3.0 m (9.8 ft) in 5 years"
+     },
+     {
+      "age_years": 5,
+      "height_m": 3.0,
+      "source": "https://www.fs.usda.gov/database/feis/plants/tree/betpap/all.html",
+      "quote": "5-year-old postfire paper birch sprouts averaged 10 feet (3 m) in height (Minnesota, post-fire sprouts)"
+     }
+    ]
+   },
+   "photos": [
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Papier-Birke_im_Nordamerika-Quartier_des_Forstbotanischen_Gartens_Tharandt_(1).jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution 4.0 International license.",
+     "author": "Aagnverglaser",
+     "shows": "Paper birch in the North America section of the Forest Botanical Garden, Tharandt",
+     "season": "autumn (10 Oct 2024)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Paper_Birch_9231.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Chris Light",
+     "shows": "Paper birch at Winamac Town Park, Indiana; categorised Betula papyrifera in autumn",
+     "season": "late autumn (1 Dec 2021)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    },
+    {
+     "file_page": "https://commons.wikimedia.org/wiki/File:Betula_papyrifera_-_Cape_George_Point,_Nova_Scotia_2022-07-31.jpg",
+     "licence": "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.",
+     "author": "Ryan Hodnett",
+     "shows": "Betula papyrifera at Cape George Point, Nova Scotia",
+     "season": "summer (31 Jul 2022)",
+     "stated_height_m": null,
+     "note": "Whole-tree framing not verifiable from the page text; the page was read as text, the image was not viewed."
+    }
+   ]
+  }
+ ]
+}

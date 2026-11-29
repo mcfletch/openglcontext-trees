@@ -245,3 +245,19 @@ def test_a_card_with_a_spray_is_as_wide_as_a_spray_is():
     assert card_aspect('oak', 1) < card_aspect('oak', 6)
     assert card_aspect('maple', 6) == pytest.approx(1.0)
     assert card_aspect('needle_pine', 6) == card_aspect('needle_pine', 1)
+
+
+def test_a_twig_with_more_leaves_has_smaller_ones():
+    from opengl_trees.foliage import spray_leaf_share
+
+    assert spray_leaf_share(1) == pytest.approx(0.5) and spray_leaf_share(6) == pytest.approx(0.49, abs=0.01)
+    assert spray_leaf_share(16) < spray_leaf_share(9) < spray_leaf_share(4) + 1e-9
+    assert spray_leaf_share(25) == pytest.approx(0.24)
+
+
+def test_the_leaves_of_a_larger_spray_are_drawn_smaller_in_the_same_card():
+    def biggest_leaf(count):
+        tile = np.asarray(leaf_atlas('broadleaf', 96, seed=2, spray=count))[:, :96, 3] > 127
+        return float((tile.sum(axis=1)).max())
+
+    assert biggest_leaf(16) < biggest_leaf(4)

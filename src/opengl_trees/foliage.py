@@ -19,6 +19,7 @@ normal of a back face over and that would undo the blend.
 """
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Callable
 
@@ -30,7 +31,8 @@ from opengl_trees.parameters import TreeParameters
 from opengl_trees.seasons import FoliageState
 from opengl_trees.skeleton import Skeleton
 
-__all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'SPRAYED', 'card_aspect', 'leaf_atlas', 'leaf_cards', 'tone_colour',
+__all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'SPRAYED', 'card_aspect', 'card_fill',
+           'spray_leaf_share', 'leaf_atlas', 'leaf_cards', 'tone_colour',
            'tone_colours']
 
 #: Variants of a leaf drawn side by side in an atlas.
@@ -309,6 +311,11 @@ def _with_veins(leaf: Image.Image, veins: Veins) -> Image.Image:
     return Image.alpha_composite(leaf, layer)
 
 
+def spray_leaf_share(count: int) -> float:
+    """The length of one leaf in a spray of ``count`` as a share of the card: a twig with more leaves has smaller ones."""
+    return min(0.5, 1.2 / math.sqrt(max(count, 1)))
+
+
 #: The kinds of leaf a spray is made of: a single leaf, as opposed to needles or fronds that are already a spray.
 SPRAYED = ('broadleaf', 'heart', 'maple', 'maple_red', 'maple_silver', 'maple_japanese', 'oak')
 
@@ -316,6 +323,12 @@ SPRAYED = ('broadleaf', 'heart', 'maple', 'maple_red', 'maple_silver', 'maple_ja
 def card_aspect(kind: str, spray: int = 1) -> float:
     """Width over height of a card: that of its leaf, or 1 for a twig of leaves, whose picture is square."""
     return 1.0 if spray > 1 and kind in SPRAYED else LEAF_ASPECT[kind]
+
+
+@functools.lru_cache(maxsize=64)
+def card_fill(kind: str, spray: int = 1) -> float:
+    """The share of a card's picture that is leaf, 0 to 1."""
+    return float((np.asarray(leaf_atlas(kind, 48, seed=0, spray=spray))[..., 3] > 127).mean())
 
 
 def _sprayed(kind: str, count: int, size: int, rng: np.random.Generator) -> Image.Image:
@@ -328,6 +341,7 @@ def _sprayed(kind: str, count: int, size: int, rng: np.random.Generator) -> Imag
     _line(draw, [(size / 2, size * 0.98), (size / 2 + bend, size * 0.5), (size / 2 + 2 * bend, size * 0.06)],
           size * 0.016, stem)
     steps = max(1, (count + 1) // 2)
+    share = spray_leaf_share(count) / 0.5
     placed = 0
     for step in reversed(range(steps)):
         t = (step + 0.5) / steps
@@ -335,7 +349,7 @@ def _sprayed(kind: str, count: int, size: int, rng: np.random.Generator) -> Imag
             if placed >= count:
                 break
             placed += 1
-            leaf_size = int(size * (0.50 - 0.18 * t) * rng.uniform(0.9, 1.1))
+            leaf_size = int(size * (0.50 - 0.18 * t) * share * rng.uniform(0.9, 1.1))
             leaf = Image.new('RGBA', (leaf_size, leaf_size), _rgb(NEUTRAL) + (0,))
             veins = paint(ImageDraw.Draw(leaf), leaf_size, rng, NEUTRAL)
             if veins is not None:

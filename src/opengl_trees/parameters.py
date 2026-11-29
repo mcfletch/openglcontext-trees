@@ -151,6 +151,10 @@ class TreeParameters:
     shed_threshold: float = _number(
         0.12, 'Shed below', 'Shedding', 0.0, 1.0, 0.01, 'light/metamer',
         'A side branch whose light per metamer falls below this is dropped.')
+    crown_base: float = _number(
+        0.0, 'Clear trunk', 'Shedding', 0.0, 0.8, 0.01, 'of height',
+        'Side branches that start below this share of the tree\'s height are shed once they are past '
+        'their grace period, which leaves a bare trunk under the crown.')
     grace_seasons: int = _number(
         3, 'Grace period', 'Shedding', 0, 12, 1, 'seasons',
         'Seasons a new branch is safe from shedding.')
@@ -183,8 +187,8 @@ class TreeParameters:
         0.85, 'Autumn colour', 'Foliage', 0.0, 1.0, 0.01, '',
         'The colour the leaves turn to in autumn, on the same scale as the leaf colour.')
     leaf_spray: int = _number(
-        1, 'Leaves per card', 'Foliage', 1, 9, 1, '',
-        'Leaves drawn on one card. Above 1 a card shows a twig of leaves and stands for a clump, '
+        1, 'Leaves per card', 'Foliage', 1, 30, 1, '',
+        'Leaves drawn on one card. Above 1 a card shows a twig of leaves and stands for a clump; more leaves are smaller, '
         'so fewer, larger cards make a dense crown.')
     leaves_per_node: int = _number(
         2, 'Leaves per twig', 'Foliage', 0, 8, 1, '',
