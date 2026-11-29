@@ -155,6 +155,10 @@ class TreeParameters:
         0.0, 'Clear trunk', 'Shedding', 0.0, 0.8, 0.01, 'of height',
         'Side branches that start below this share of the tree\'s height are shed once they are past '
         'their grace period, which leaves a bare trunk under the crown.')
+    shed_limit: int = _number(
+        5000, 'Largest shed branch', 'Shedding', 1, 5000, 1, 'metamers',
+        'Shading sheds only branches with no more metamers than this. A limit keeps the limbs of the '
+        'crown, and sheds the fine twigs inside it.')
     grace_seasons: int = _number(
         3, 'Grace period', 'Shedding', 0, 12, 1, 'seasons',
         'Seasons a new branch is safe from shedding.')
@@ -191,7 +195,7 @@ class TreeParameters:
         'Leaves drawn on one card. Above 1 a card shows a twig of leaves and stands for a clump; more leaves are smaller, '
         'so fewer, larger cards make a dense crown.')
     leaves_per_node: int = _number(
-        2, 'Leaves per twig', 'Foliage', 0, 8, 1, '',
+        2, 'Leaves per twig', 'Foliage', 0, 24, 1, '',
         'Cards put on each twig node.')
     foliage_reach: float = _number(
         2.5, 'Foliage reach', 'Foliage', 1.0, 8.0, 0.1, 'twig radii',
@@ -207,6 +211,9 @@ class TreeParameters:
     bark_tone: float = _number(
         0.25, 'Bark colour', 'Mesh', 0.0, 1.0, 0.01, '',
         'From dark furrowed brown (0) to pale grey-white (1).')
+    twig_darkening: float = _number(
+        0.0, 'Twig darkening', 'Mesh', 0.0, 1.0, 0.05, '',
+        'How far branches thinner than 1 cm are shaded dark brown, so a pale-barked trunk carries dark twigs.')
     bark_tile: float = _number(
         0.5, 'Bark repeat', 'Mesh', 0.1, 4.0, 0.1, 'm',
         'The length of branch one repeat of the bark texture covers.')

@@ -103,3 +103,20 @@ def test_a_deciduous_tree_has_no_leaves_in_winter_and_an_evergreen_keeps_them():
     assert np.array_equal(bare.bark.positions, leaved.bark.positions)
     pine = preset('pine').changed(seasons=4)
     assert grow(TreeDocument(pine, seed=3, time_of_year=0.0)).foliage.triangles > 0
+
+
+def test_the_health_of_a_tree_travels_with_the_document_and_defaults_to_well():
+    document = TreeDocument(SMALL, health=0.4)
+    assert TreeDocument.from_dict(document.to_dict()).health == 0.4
+    older = document.to_dict()
+    del older['health']
+    assert TreeDocument.from_dict(older).health == 1.0
+    with pytest.raises(DocumentError, match='health'):
+        TreeDocument(SMALL, health=1.5)
+
+
+def test_a_sick_tree_has_sparser_foliage_and_the_same_wood():
+    well = grow(TreeDocument(SMALL, seed=3))
+    sick = grow(TreeDocument(SMALL, seed=3, health=0.3))
+    assert sick.foliage.triangles < well.foliage.triangles
+    assert np.array_equal(sick.bark.positions, well.bark.positions)

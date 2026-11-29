@@ -100,3 +100,18 @@ def test_conifers_keep_their_needles_and_broadleaves_drop_their_leaves():
         assert PRESETS[name].leaf_habit == 'evergreen', name
     for name in ('oak', 'maple', 'birch', 'linden', *MAPLES):
         assert PRESETS[name].leaf_habit == 'deciduous', name
+
+
+@pytest.mark.parametrize('species', ['pine', 'spruce', 'redwood'])
+def test_a_conifer_leader_stands_straight(species):
+    """The tip of the trunk is no more than a tenth of its height off the plumb line from the foot."""
+    import numpy as np
+
+    from opengl_trees.build import grow
+    from opengl_trees.document import TreeDocument
+
+    for seed in (1, 2, 3):
+        skeleton = grow(TreeDocument(preset(species), seed=seed)).grove.skeleton
+        live = np.flatnonzero(skeleton['alive'] & (skeleton['order'] == 0))
+        tip = skeleton['end'][live[np.argmax(skeleton['end'][live][:, 1])]]
+        assert np.hypot(tip[0], tip[2]) / tip[1] < 0.1, (species, seed)

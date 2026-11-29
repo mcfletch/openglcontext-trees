@@ -15,7 +15,7 @@ oglc-trees --species pine --seed 4 --trees 5 --region "Canadian Shield" --soil "
 oglc-trees mytree.glb                        # open a tree saved by the editor
 ```
 
-Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
+Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
 
 ## The window
 
@@ -24,7 +24,7 @@ Four views fill the left of the window: plan, front and left (orthographic, rule
 - Right drag turns the perspective view. Middle drag pans. The wheel zooms the view under the pointer.
 - `v` steps through the view arrangements. `x` gives the last clicked view the whole window.
 - Grid and Scale figures switch the grid and the ruler and person off, for judging the tree alone.
-- Time of year and Season show the tree in leaf, turning, bare or leafing out. Changing them does not regrow the tree.
+- Time of year and Season show the tree in leaf, turning, bare or leafing out. Health makes a tree keep fewer, smaller, yellower leaves. Changing them does not regrow the tree.
 - Animate growth adds one season every 0.4 s. + Season adds one.
 - Save glTF writes the tree to the file named in the File field. Open reads one.
 

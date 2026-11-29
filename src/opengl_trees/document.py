@@ -46,7 +46,8 @@ class TreeDocument:
     changes nothing. ``trees`` trees grow together, ``spacing`` metres apart on
     average, sharing light. ``time_of_year`` (0 to 1, wrapping; see
     :mod:`opengl_trees.seasons`) is when the tree is seen: it changes the
-    foliage and not the growth.
+    foliage and not the growth, and so is ``health`` (0 to 1: sick trees keep
+    fewer, smaller, yellower leaves).
     """
 
     parameters: TreeParameters = field(default_factory=TreeParameters)
@@ -56,12 +57,15 @@ class TreeDocument:
     spacing: float = 4.0
     species: str = ''
     time_of_year: float = SEASON_TIMES['summer']
+    health: float = 1.0
 
     def __post_init__(self) -> None:
         if not 1 <= self.trees <= 64:
             raise DocumentError('trees is %r, outside 1 to 64' % (self.trees,))
         if not self.spacing > 0.0:
             raise DocumentError('spacing must be positive, not %r' % (self.spacing,))
+        if not 0.0 <= self.health <= 1.0:
+            raise DocumentError('health is %r, outside 0 to 1' % (self.health,))
         if not math.isfinite(self.time_of_year):
             raise DocumentError('time_of_year must be a number, not %r' % (self.time_of_year,))
 
@@ -74,7 +78,7 @@ class TreeDocument:
         return {
             'format': FORMAT, 'version': VERSION, 'generator': __version__,
             'species': self.species, 'seed': self.seed, 'trees': self.trees,
-            'spacing': self.spacing, 'time_of_year': self.time_of_year, 'environment': self.environment.to_dict(),
+            'spacing': self.spacing, 'time_of_year': self.time_of_year, 'health': self.health, 'environment': self.environment.to_dict(),
             'parameters': self.parameters.to_dict(),
         }
 
@@ -98,4 +102,5 @@ class TreeDocument:
                    environment=Environment.from_dict(data.get('environment', {})),
                    seed=int(data.get('seed', 1)), trees=int(data.get('trees', 1)),
                    spacing=float(data.get('spacing', 4.0)), species=str(data.get('species', '')),
-                   time_of_year=float(data.get('time_of_year', SEASON_TIMES['summer'])))
+                   time_of_year=float(data.get('time_of_year', SEASON_TIMES['summer'])),
+                   health=float(data.get('health', 1.0)))

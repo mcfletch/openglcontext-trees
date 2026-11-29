@@ -9,7 +9,7 @@ from opengl_trees.document import TreeDocument, planting
 from opengl_trees.foliage import leaf_cards
 from opengl_trees.growth import Grove
 from opengl_trees.mesh import MeshArrays, bark_mesh
-from opengl_trees.seasons import foliage_state
+from opengl_trees.seasons import foliage_state, with_health
 
 __all__ = ['GrownTree', 'new_grove', 'build_meshes', 'grow']
 
@@ -35,8 +35,9 @@ def build_meshes(document: TreeDocument, grove: Grove) -> GrownTree:
     """Bark and leaf cards for the grove as it now is."""
     parameters = grove.parameters
     radii = grove.radii()
-    bark = bark_mesh(grove.skeleton, radii, parameters.bark_sides, parameters.bark_tile)
-    state = foliage_state(document.time_of_year, parameters.leaf_habit)
+    bark = bark_mesh(grove.skeleton, radii, parameters.bark_sides, parameters.bark_tile,
+                     parameters.twig_darkening)
+    state = with_health(foliage_state(document.time_of_year, parameters.leaf_habit), document.health)
     foliage = leaf_cards(grove.skeleton, grove.pipe_radii(), parameters, seed=document.seed, state=state)
     return GrownTree(document, grove, radii, bark, foliage)
 

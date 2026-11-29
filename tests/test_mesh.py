@@ -100,3 +100,16 @@ def test_an_empty_selection_makes_an_empty_mesh():
     grove.skeleton['alive'][:] = False
     mesh = bark_mesh(grove.skeleton, grove.radii(), sides=6, tile=0.5)
     assert len(mesh.positions) == 0 and len(mesh.indices) == 0
+
+
+def test_without_twig_darkening_the_bark_carries_no_vertex_colours(grove):
+    assert bark_mesh(grove.skeleton, grove.radii(), sides=6, tile=0.5).colors is None
+
+
+def test_twig_darkening_tints_thin_branches_and_leaves_the_trunk_alone(grove):
+    mesh = bark_mesh(grove.skeleton, grove.radii(), sides=6, tile=0.5, twig_darkening=0.8)
+    assert mesh.colors.shape == (len(mesh.positions), 4)
+    brightness = mesh.colors[:, :3].mean(axis=1)
+    assert brightness.min() < 0.5, 'the thinnest branches are tinted dark'
+    assert brightness.max() == pytest.approx(1.0), 'the thickest wood keeps the texture as it is'
+    assert np.all(mesh.colors[:, 3] == 1.0)

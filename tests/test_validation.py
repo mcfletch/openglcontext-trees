@@ -120,3 +120,25 @@ def test_each_validated_preset_grows_a_tree_that_real_trees_of_its_species_could
     findings = validate(name)
     failed = [str(f) for f in findings if not f.ok]
     assert findings and not failed, failed
+
+
+def test_a_bare_crown_with_more_branches_covers_more_of_the_sky_behind_it():
+    from opengl_trees.validation import branch_cover
+
+    # the same tree, with and without the shedding that thins a crown
+    thin = grow_to_height(TreeDocument(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seed=1), 6.0)
+    dense = grow_to_height(TreeDocument(SMALL.changed(shed_threshold=0.0), seed=1), 6.0)
+    assert 0.0 < branch_cover(thin) < branch_cover(dense) <= 1.0
+
+
+def test_the_branch_cover_of_a_tree_is_the_same_for_the_same_tree_and_is_measured_at_the_photographs_scale():
+    from opengl_trees.validation import PHOTOGRAPH_ROWS, branch_cover
+
+    tree = grow_to_height(TreeDocument(SMALL, seed=2), 6.0)
+    assert branch_cover(tree) == branch_cover(tree)
+    assert PHOTOGRAPH_ROWS == 370
+
+
+def test_the_cover_a_validated_species_reports_is_in_the_metrics():
+    m = metrics_of()
+    assert 0.0 < m.branch_cover < 1.0

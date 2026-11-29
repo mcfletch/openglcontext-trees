@@ -100,7 +100,9 @@ class Skeleton(Columns):
     it grew in, ``phyllo`` counts metamers along its axis, and ``alive`` is
     false once the branch it was on has been shed. ``carried`` is the
     ``r ** n`` of branches shed from this metamer and since removed from the
-    arrays, which keeps its radius what it was with them on.
+    arrays, which keeps its radius what it was with them on. ``wander`` is the
+    direction the branch's random bend was last drawn toward, carried along it so
+    the bends are long curves.
     """
 
     def __init__(self, capacity: int = 1024) -> None:
@@ -118,6 +120,7 @@ class Skeleton(Columns):
             'alive': (np.bool_, (), True),
             'phyllo': (np.int32, (), 0),
             'carried': (np.float64, (), 0.0),
+            'wander': (np.float32, (3,), 0.0),
         }, capacity)
 
 

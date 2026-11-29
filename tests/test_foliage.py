@@ -261,3 +261,13 @@ def test_the_leaves_of_a_larger_spray_are_drawn_smaller_in_the_same_card():
         return float((tile.sum(axis=1)).max())
 
     assert biggest_leaf(16) < biggest_leaf(4)
+
+
+def test_a_sick_tree_has_fewer_yellower_leaves(grove):
+    from opengl_trees.seasons import with_health
+
+    well = with_state(grove, FULL_LEAF)
+    sick = with_state(grove, with_health(FULL_LEAF, 0.3))
+    assert len(sick.positions) < 0.75 * len(well.positions)
+    green_share = lambda mesh: float((mesh.colors[:, 1] / (mesh.colors[:, 0] + 1e-6)).mean())  # noqa: E731
+    assert green_share(sick) < green_share(well)

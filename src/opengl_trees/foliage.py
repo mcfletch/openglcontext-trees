@@ -84,6 +84,8 @@ NEUTRAL: Colour = (1.0, 1.0, 1.0)
 NORMAL_LIFT = 0.8
 #: The power a tone is raised to for a vertex colour. 2.2 is the display's curve.
 LINEAR_POWER = 1.7
+#: The tone a sick tree's leaves yellow toward.
+CHLOROTIC_TONE = 0.52
 #: Leaves of a card are tinted toward this tone as they open in spring.
 SPRING_TONE = 0.42
 #: How much later than the first one the last leaf of a tree turns, as a share of the turning.
@@ -218,18 +220,18 @@ def _oak(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour:
 
 def _compound(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
     stem = _rgb(colour, 0.55)
-    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, stem)
+    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.008, stem)
     pairs = int(rng.integers(7, 10))
     for pair in range(pairs):
         t = 0.1 + 0.8 * pair / (pairs - 1)
         y = size * (0.96 - 0.9 * t)
-        reach = size * 0.42 * math.sin(math.pi * (0.15 + 0.7 * t))
+        reach = size * 0.46 * math.sin(math.pi * (0.15 + 0.7 * t))
         for side in (-1, 1):
             tip = (size / 2 + side * reach, y - reach * 0.35)
-            _line(draw, [(size / 2, y), tip], size * 0.008, stem)
-            for step in np.linspace(0.25, 1.0, 5):
+            _line(draw, [(size / 2, y), tip], size * 0.006, stem)
+            for step in np.linspace(0.2, 1.0, 6):
                 base = (size / 2 + side * reach * step, y - reach * 0.35 * step)
-                draw.polygon(_blade(base, side * math.radians(80.0), size * 0.07, size * 0.018, 8),
+                draw.polygon(_blade(base, side * math.radians(80.0), size * 0.13, size * 0.05, 8),
                              fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
 
 
@@ -457,6 +459,7 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     turned = np.clip(state.autumn * (1.0 + STAGGER) - staggered * STAGGER, 0.0, 1.0)
     tone = parameters.leaf_tone + (parameters.fall_tone - parameters.leaf_tone) * turned
     tone = tone * (1.0 - state.spring) + SPRING_TONE * state.spring + 0.03 * shade
+    tone = tone * (1.0 - 0.8 * state.chlorosis) + CHLOROTIC_TONE * 0.8 * state.chlorosis
     brightness = np.clip(1.15 + 0.15 * shade + 0.25 * state.spring, 0.0, 1.5)
     rgb = np.clip(tone_colours(tone) * brightness[:, None], 0.0, 1.0)
     colours = np.concatenate([rgb, np.ones((count, 1))], axis=1)

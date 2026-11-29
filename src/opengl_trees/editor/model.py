@@ -46,6 +46,7 @@ class EditorModel:
         self._stale = True
         self._meshed_season = -1
         self._meshed_year = float('nan')
+        self._meshed_health = float('nan')
         self._meshed_at = 0.0
         self._last_season_at = 0.0
         self._listeners: list[Callable[[str], None]] = []
@@ -109,6 +110,10 @@ class EditorModel:
         """See the tree at another time of year (0 to 1): its leaves change and it does not regrow."""
         self._changed('time_of_year', time_of_year=float(time_of_year))
 
+    def set_health(self, health: float) -> None:
+        """Change how well the tree is (0 to 1): its leaves change and it does not regrow."""
+        self._changed('health', health=float(health))
+
     def set_animate(self, animate: bool) -> None:
         """Whether growth is shown one season at a time."""
         self.animate = bool(animate)
@@ -125,6 +130,7 @@ class EditorModel:
         data = self._document.to_dict()
         data['parameters'] = {k: v for k, v in data['parameters'].items() if k != 'seasons'}
         del data['time_of_year']
+        del data['health']
         return data
 
     def _restart_needed(self) -> bool:
@@ -162,7 +168,9 @@ class EditorModel:
 
     def _mesh(self, grove: Grove, target: int) -> bool:
         year = self._document.time_of_year
-        if grove.season == self._meshed_season and year == self._meshed_year:
+        health = self._document.health
+        if grove.season == self._meshed_season and year == self._meshed_year \
+                and health == self._meshed_health:
             return False
         now = self._clock()
         if grove.season < target and now - self._meshed_at < MESH_INTERVAL and self.tree is not None:
@@ -170,6 +178,7 @@ class EditorModel:
         self.tree = build_meshes(self._document, grove)
         self._meshed_season = grove.season
         self._meshed_year = year
+        self._meshed_health = health
         self._meshed_at = now
         self._notify('tree')
         return True

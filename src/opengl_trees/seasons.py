@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-__all__ = ['FoliageState', 'foliage_state', 'season_name', 'SEASON_TIMES', 'WINTER', 'SPRING',
+__all__ = ['FoliageState', 'foliage_state', 'with_health', 'season_name', 'SEASON_TIMES', 'WINTER', 'SPRING',
            'SUMMER', 'AUTUMN', 'HABITS']
 
 #: Whether a tree keeps its leaves through the winter.
@@ -40,12 +40,14 @@ _FALLING = (0.74, 0.92)
 class FoliageState:
     """What the leaves are doing: ``cover`` the share on the tree, ``size`` their size as a share
     of full, ``spring`` how far they are from the pale green they open in (1 at the start), and
-    ``autumn`` how far they have turned (1 is their full autumn colour)."""
+    ``autumn`` how far they have turned (1 is their full autumn colour).
+    ``chlorosis`` is how far they have yellowed from ill health."""
 
     cover: float
     size: float
     spring: float
     autumn: float
+    chlorosis: float = 0.0
 
 
 def _ramp(time: float, span: tuple[float, float]) -> float:
@@ -69,6 +71,20 @@ def foliage_state(time_of_year: float, habit: str) -> FoliageState:
     if time < _LEAF_OUT[1]:
         return FoliageState(1.0 if out > 0.0 else 0.0, 0.2 + 0.8 * out, 1.0 - out, 0.0)
     return FoliageState(cover, 1.0, 0.0, _ramp(time, _TURNING))
+
+
+def with_health(state: FoliageState, health: float) -> FoliageState:
+    """``state`` for a tree of ``health`` from 0 (dying) to 1 (well).
+
+    A sick tree keeps fewer leaves, smaller and yellower, a share of what a
+    well one has: at health 0 it keeps 35 percent of the leaves at 70 percent of
+    their size. A bare tree stays bare.
+    """
+    if not 0.0 <= health <= 1.0:
+        raise ValueError('health is %r, outside 0 to 1' % (health,))
+    return FoliageState(
+        cover=state.cover * (0.35 + 0.65 * health), size=state.size * (0.7 + 0.3 * health),
+        spring=state.spring, autumn=state.autumn, chlorosis=1.0 - health)
 
 
 def season_name(time_of_year: float) -> str:

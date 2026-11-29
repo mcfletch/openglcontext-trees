@@ -59,6 +59,7 @@ Girth follows the pipe model (`girth.py`): `r_parent^n` is the sum of `r_child^n
 - Conifers have `leaf_habit = evergreen` and ignore the year.
 - `fall_tone` is the autumn colour of each species (sugar maple orange, red maple scarlet, silver maple pale yellow).
 - The time of year changes the meshes only. The editor does not regrow the tree.
+- `health` (0 to 1) scales the cover to between 35 and 100 percent, the size to between 70 and 100 percent, and yellows the colour toward tone 0.52.
 
 ## Layout
 

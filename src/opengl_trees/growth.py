@@ -41,6 +41,9 @@ LONGEST_STRETCH = 2.0
 #: Each bud's azimuth round the stem is off its regular place by up to this much, radians, as
 #: buds are in life, so a regular arrangement does not hold every branch to one plane.
 AZIMUTH_JITTER = math.radians(20.0)
+#: How much of a metamer's random bend carries on into the next along a side branch: limbs bend in long
+#: curves, not kinks. The trunk's bends do not carry.
+WANDER_PERSISTENCE = 0.9
 #: The light grid is never larger than this many cells; a grid that would be is made of
 #: larger voxels instead.
 MAXIMUM_CELLS = 8_000_000
@@ -212,12 +215,12 @@ class Grove:
         return q_sub, metamers, resource
 
     # -- shoots -----------------------------------------------------------
-    def _steer(self, heading: np.ndarray, toward: np.ndarray, order: np.ndarray) -> np.ndarray:
+    def _steer(self, heading: np.ndarray, toward: np.ndarray, order: np.ndarray,
+               wander: np.ndarray) -> np.ndarray:
         """The direction of the next metamer: a weighted sum of the influences on it."""
         p = self.parameters
         flat = heading * np.array([1.0, 0.0, 1.0])
         horizontal = _unit(flat, np.zeros(3)) * np.where(order >= 1, p.plagiotropism, 0.0)[:, None]
-        wander = _unit(self.rng.normal(size=heading.shape), np.zeros(3))
         wanted = (p.inertia * heading + p.light_seeking * toward + p.tropism * _UP
                   + horizontal + p.noise * wander)
         return _unit(wanted, heading)
@@ -257,6 +260,8 @@ class Grove:
         frame = (frame * np.cos(roll)[:, None]
                  + np.cross(heading, frame) * np.sin(roll)[:, None])
         phyllo = np.where(terminal, sk['phyllo'][node], -1)
+        wander = np.where(terminal[:, None], sk['wander'][node].astype(float),
+                          _unit(self.rng.normal(size=(len(node), 3)), np.zeros(3)))
         tree = sk['tree'][node]
         previous = node.copy()
         position = sk['end'][node].astype(float)
@@ -268,7 +273,12 @@ class Grove:
             picked = np.flatnonzero(active)
             if not picked.size:
                 break
-            direction = self._steer(heading[picked], aimed[picked], order[picked])
+            fresh = _unit(self.rng.normal(size=(len(picked), 3)), np.zeros(3))
+            # The trunk takes a fresh bend each metamer, so it keeps to the plumb line; limbs curve.
+            carry = np.where(order[picked] >= 1, WANDER_PERSISTENCE, 0.0)[:, None]
+            bend = carry * wander[picked] + np.sqrt(1.0 - carry ** 2) * fresh
+            wander[picked] = _unit(bend, fresh)
+            direction = self._steer(heading[picked], aimed[picked], order[picked], wander[picked])
             end = position[picked] + direction * length[picked, None]
             fits = self._fits(end, tree[picked])
             active[picked[~fits]] = False
@@ -281,7 +291,7 @@ class Grove:
                 len(picked), parent=previous[picked], tree=tree[picked], base=position[picked],
                 end=end, direction=direction, frame=across, length=length[picked],
                 born=self.season + 1, order=order[picked],
-                lateral=(step == 0) & ~terminal[picked], phyllo=phyllo[picked])
+                lateral=(step == 0) & ~terminal[picked], phyllo=phyllo[picked], wander=wander[picked])
             made = np.arange(start, start + len(picked))
             previous[picked] = made
             last[picked] = made
@@ -313,6 +323,7 @@ class Grove:
         eligible[:old] = (
             sk['lateral'][:old] & alive[:old]
             & (self.season + 1 - sk['born'][:old] > p.grace_seasons)
+            & (metamers[:old] <= p.shed_limit)
             & (q_sub[:old] < p.shed_threshold * np.maximum(metamers[:old], 1.0)))
         if p.crown_base > 0.0:
             eligible |= self._below_the_crown(old)
@@ -324,17 +335,35 @@ class Grove:
         return int(dead.sum())
 
     def _below_the_crown(self, old: int) -> np.ndarray:
-        """The side branches, past their grace period, that start lower than ``crown_base`` of their tree's height."""
+        """The branches that stand in the clear trunk zone, ``crown_base`` of their tree's height up from the ground.
+
+        That is the side branches, past their grace period, that start below the
+        line, and any live metamer of a branch that has come down below it (a
+        branch that droops, or grew down) bar the trunk itself. Where a branch
+        dips in, it is cut at the metamer that crosses the line and what lies
+        above stays.
+        """
         p = self.parameters
         sk = self.skeleton
         alive = sk['alive']
         top = np.zeros(len(self.positions))
         np.maximum.at(top, sk['tree'][alive], sk['end'][alive][:, 1])
+        line = p.crown_base * top[sk['tree']]
         below = np.zeros(sk.n, bool)
-        low = sk['base'][:old, 1] < p.crown_base * top[sk['tree'][:old]]
+        low = sk['base'][:old, 1] < line[:old]
         below[:old] = (sk['lateral'][:old] & alive[:old] & low
                        & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
-        return below
+        hanging = alive & (sk['end'][:, 1] < line)
+        trunk = np.zeros(sk.n, bool)
+        for tree in range(len(self.positions)):
+            mine = np.flatnonzero(alive & (sk['tree'] == tree))
+            if not mine.size:
+                continue
+            node = int(mine[np.argmax(sk['end'][mine][:, 1])])
+            while node >= 0:
+                trunk[node] = True
+                node = int(sk['parent'][node])
+        return np.asarray(below | (hanging & ~trunk))
 
     def compact(self) -> None:
         """Remove shed metamers and dead buds from the arrays.

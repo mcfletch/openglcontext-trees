@@ -46,6 +46,11 @@ def test_the_season_option_sets_the_time_of_year():
     assert parse()[0].time_of_year == parse('--season', 'summer')[0].time_of_year
 
 
+def test_the_health_option_sets_how_well_the_tree_is():
+    assert parse('--health', '0.3')[0].health == 0.3
+    assert parse()[0].health == 1.0
+
+
 def test_a_saved_tree_is_opened_whole_and_options_change_it(tmp_path):
     saved = TreeDocument(SMALL, seed=5, trees=2, species='maple')
     path = tmp_path / 'tree.glb'

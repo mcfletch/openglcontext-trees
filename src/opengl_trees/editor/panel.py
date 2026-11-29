@@ -118,6 +118,9 @@ class ControlPanel:
                                  'The time of year the tree is seen at: bare in winter (0), leafing out '
                                  'in spring, in leaf in summer, turning and dropping its leaves in '
                                  'autumn. It changes the leaves only; the tree is not grown again.')
+        self.health = self._slider('health', 'Health', 0.0, 1.0, 0.01, self._set_health,
+                                   'How well the tree is, from dying (0) to well (1). A sick tree keeps '
+                                   'fewer, smaller, yellower leaves. The tree is not grown again.')
         self.nutrients = self._slider('nutrients', 'Nutrients', 0.0, 1.0, 0.01, self._set_nutrients,
                                       'Soil richness, from bare rock (0) to deep alluvial soil (1). '
                                       'Poor ground gives a smaller, stunted, crookeder tree.')
@@ -173,7 +176,8 @@ class ControlPanel:
     def _build(self) -> DockedPanel:
         site = self._grid(
             self._row('Species', self.species) + self._row('Season', self.season)
-            + self._row('Time of year', self.year) + self._row('Region', self.region)
+            + self._row('Time of year', self.year) + self._row('Health', self.health)
+            + self._row('Region', self.region)
             + self._row('Biome', self.biome) + self._row('Soil', self.soil)
             + self._row('Nutrients', self.nutrients) + self._row('Wind exposure', self.wind)
             + self._row('Trees', self.trees) + self._row('Spacing', self.spacing)
@@ -236,6 +240,9 @@ class ControlPanel:
 
     def _set_year(self, value: float) -> None:
         self.model.set_time_of_year(round(value, 3))
+
+    def _set_health(self, value: float) -> None:
+        self.model.set_health(round(value, 3))
 
     def _set_nutrients(self, value: float) -> None:
         self.model.set_environment(nutrients=round(value, 3))
@@ -300,6 +307,7 @@ class ControlPanel:
             self.spacing.value = document.spacing
             self.seed.value = float(document.seed)
             self.year.value = document.time_of_year
+            self.health.value = document.health
             self.season.value = season_name(document.time_of_year)
         finally:
             self._syncing = False

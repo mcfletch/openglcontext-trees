@@ -29,7 +29,7 @@ from opengl_trees.foliage import SPRAYED, card_fill, spray_leaf_share
 from opengl_trees.parameters import TreeParameters
 from opengl_trees.presets import preset
 
-__all__ = ['Band', 'Finding', 'Reference', 'TreeMetrics', 'effective_leaf_length', 'grow_to_height',
+__all__ = ['PHOTOGRAPH_ROWS', 'branch_cover', 'Band', 'Finding', 'Reference', 'TreeMetrics', 'effective_leaf_length', 'grow_to_height',
            'load_references', 'measure', 'validate', 'BREAST_HEIGHT', 'DATA']
 
 #: Where the trunk's diameter is taken, metres above the ground.
@@ -38,6 +38,8 @@ BREAST_HEIGHT = 1.3
 DATA = os.path.join(os.path.dirname(__file__), 'data', 'references.json')
 
 STATUSES = ('validated', 'unvalidated')
+#: A tree is drawn this many cells tall when its branches are counted: about what a photograph of a whole tree has.
+PHOTOGRAPH_ROWS = 370
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,8 @@ class TreeMetrics:
     the trunk and the trunk. ``leaf_area_index`` is the area of leaf (card area
     times the share of the card that is leaf) over the ground area under a
     round crown of the measured width; a closed hardwood canopy is 4 to 7.
+    ``branch_cover`` is the share of the crown's outline, seen from the front,
+    that live branches hide (see :func:`branch_cover`).
     """
 
     seasons: int
@@ -82,6 +86,7 @@ class TreeMetrics:
     branch_angle: float
     leaf_length: float
     leaf_area_index: float
+    branch_cover: float
 
 
 @dataclass
@@ -188,7 +193,49 @@ def measure(tree: GrownTree) -> TreeMetrics:
         width_over_height=crown_width / height, trunk_diameter=trunk,
         trunk_diameter_per_height=trunk / height, crown_base_fraction=crown_base,
         branch_angle=angle, leaf_length=effective_leaf_length(grove.parameters),
-        leaf_area_index=leaf_area_index)
+        leaf_area_index=leaf_area_index, branch_cover=branch_cover(tree))
+
+
+def branch_cover(tree: GrownTree) -> float:
+    """The share of a tree's crown outline that its branches hide, seen from the front.
+
+    Every live metamer is drawn as a line on a grid of :data:`PHOTOGRAPH_ROWS`
+    cells to the tree's height, at least one cell wide, as it would be in a
+    photograph of the whole tree; the answer is the cells drawn on over the cells
+    of the ellipse that holds the crown. A bare tree with it near 0.25 to 0.4 shows
+    sky through its crown; a tangle of twigs reaches 0.8.
+    """
+    sk = tree.grove.skeleton
+    path = _leader(tree)
+    mine = np.flatnonzero(sk['alive'] & (sk['tree'] == sk['tree'][path[-1]]))
+    start, end = sk['base'][mine][:, :2].astype(float), sk['end'][mine][:, :2].astype(float)
+    height = float(end[:, 1].max())
+    cell = height / PHOTOGRAPH_ROWS
+    width_cells = np.maximum(1.0, 2.0 * tree.radii[mine] / cell)
+    length = np.linalg.norm(end - start, axis=1)
+    steps = np.maximum(1, np.ceil(length / (0.5 * cell)).astype(int))
+    which = np.repeat(np.arange(len(mine)), steps)
+    along = (np.arange(len(which)) - np.repeat(np.cumsum(steps) - steps, steps)) / np.repeat(steps, steps)
+    points = start[which] + (end[which] - start[which]) * along[:, None]
+    foot = float(np.percentile(sk['end'][mine][sk['lateral'][mine] | True][:, 1], 5))
+    low = np.array([points[:, 0].min(), 0.0])
+    grid = np.zeros((PHOTOGRAPH_ROWS + 3, int(np.ceil((points[:, 0].max() - low[0]) / cell)) + 3), bool)
+    cells = np.floor((points - low) / cell).astype(int)
+    for radius in range(0, int(width_cells.max() / 2.0) + 1):
+        pick = np.floor(width_cells[which] / 2.0).astype(int) == radius
+        if not pick.any():
+            continue
+        for dx in range(-radius, radius + 1):
+            for dy in range(-radius, radius + 1):
+                if dx * dx + dy * dy <= max(radius * radius, 0):
+                    grid[np.clip(cells[pick, 1] + dy, 0, grid.shape[0] - 1),
+                         np.clip(cells[pick, 0] + dx, 0, grid.shape[1] - 1)] = True
+    rows, columns = np.indices(grid.shape)
+    centre_x = grid.shape[1] / 2.0 + (np.median(points[:, 0]) - low[0] - grid.shape[1] * cell / 2.0) / cell
+    top_cell, foot_cell = height / cell, foot / cell
+    inside = (((columns - centre_x) / max(grid.shape[1] / 2.0, 1.0)) ** 2
+              + ((rows - (top_cell + foot_cell) / 2.0) / max((top_cell - foot_cell) / 2.0, 1.0)) ** 2) <= 1.0
+    return float(grid[inside].mean()) if inside.any() else 0.0
 
 
 def load_references(path: str = DATA) -> dict[str, Reference]:
@@ -234,6 +281,7 @@ def validate(name: str, seed: int = 1, references: dict[str, Reference] | None =
         'branch_angle': metrics.branch_angle,
         'leaf_length': metrics.leaf_length,
         'leaf_area_index': metrics.leaf_area_index,
+        'branch_cover': metrics.branch_cover,
         'seasons_to_height': float(metrics.seasons),
     }
     source = entry.sources[0] if entry.sources else ''

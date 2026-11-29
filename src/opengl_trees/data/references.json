@@ -147,6 +147,14 @@
    "branch_angle": [
     35,
     80
+   ],
+   "branch_cover": [
+    0.2,
+    0.45
+   ],
+   "crown_base_fraction": [
+    0.1,
+    0.4
    ]
   },
   "sources": [
@@ -157,7 +165,9 @@
   "evidence": {
    "width_over_height": "open-grown US landscape trees, spread 12.2 to 21.3 m against height 12 to 21 m, spread equal to height (https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/) [crown_spread_m] \"grows 40 to 70 feet tall and equally as wide\"",
    "leaf_length": "leaf length 10 to 12 cm (https://en.wikipedia.org/wiki/Quercus_robur) [leaf_length_cm] \"broadly oblong or ovate, 10\u201312 cm long by 7\u20138 cm wide\"",
-   "branch_angle": "upright and spreading branching: 35 to 80 degrees from the trunk (https://plantdatabase.uconn.edu/detail.php?pid=379) [branch_angle_or_habit] \"branching is upright and spreading\""
+   "branch_angle": "upright and spreading branching: 35 to 80 degrees from the trunk (https://plantdatabase.uconn.edu/detail.php?pid=379) [branch_angle_or_habit] \"branching is upright and spreading\"",
+   "branch_cover": "photograph supplied by the user, the share of dark branch pixels inside the crown outline of two winter oak photographs supplied for this project (Otsu threshold on the luminance): 0.48 and 0.51, and 0.59 and 0.49 on smaller outlines; cloud behind the crown counts as branch, so these are upper bounds, and the band's upper edge sits below them: a rendered oak measuring 0.63 to 0.68 read as far denser than the photographs",
+   "crown_base_fraction": "photograph supplied by the user, three photographs supplied for this project, measured on the images: a healthy 20 year old pin oak (lowest foliage at 0.16 of the height), a sick 20 year old oak (0.30 to 0.35) and a 20 year old oak in winter (lowest branches at 0.28)"
   },
   "unchecked": {
    "trunk_diameter_per_height": "the sources give girth, not diameter at breast height, and no paired height"
@@ -183,6 +193,27 @@
     "author": "Pierre-Jacques DESPA (PJDespa)",
     "shows": "Old oak in Tohogne (Durbuy), Belgium, early autumn",
     "season": "autumn (29 Oct 2017)"
+   },
+   {
+    "file_page": "",
+    "licence": "unknown; an image the user supplied, not redistributed",
+    "author": "unknown",
+    "shows": "a healthy 20 year old pin oak in summer: one straight trunk, 16 percent of the height bare, a dense egg-shaped crown about as wide as the tree is tall",
+    "season": "summer"
+   },
+   {
+    "file_page": "",
+    "licence": "unknown; an image the user supplied, not redistributed",
+    "author": "unknown",
+    "shows": "a sick 20 year old oak: a slender single trunk bare to a third of the height, then a sparse, yellowed crown through which the branches show",
+    "season": "summer"
+   },
+   {
+    "file_page": "",
+    "licence": "unknown; an image the user supplied, not redistributed",
+    "author": "unknown",
+    "shows": "a 20 year old oak in winter: a short trunk, then a wide fan of ascending branches ending in a very dense tracery of fine twigs",
+    "season": "winter"
    }
   ]
  },
@@ -193,7 +224,11 @@
   "bands": {
    "width_over_height": [
     0.58,
-    1.0
+    1.15
+   ],
+   "crown_base_fraction": [
+    0.05,
+    0.35
    ],
    "leaf_length": [
     0.03,
@@ -205,7 +240,8 @@
    "https://en.wikipedia.org/wiki/Tilia_cordata"
   ],
   "evidence": {
-   "width_over_height": "open-grown spread 10.7 to 15.2 m over height 15.2 to 18.3 m, same source (https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/) [crown_spread_m] \"spreads to 50 feet\"",
+   "width_over_height": "open-grown spread 10.7 to 15.2 m over height 15.2 to 18.3 m, same source; a photograph supplied for this project shows a dense egg-shaped crown of width 1.03 times the height, so the band reaches 1.15 (https://plants.ces.ncsu.edu/plants/tilia-cordata/common-name/small-leaf-lime-tree/) [crown_spread_m] \"spreads to 50 feet\"",
+   "crown_base_fraction": "photograph supplied by the user, a photograph supplied for this project of a linden with foliage to the lowest at about 0.12 of the height",
    "leaf_length": "leaf length 3 to 8 cm (https://en.wikipedia.org/wiki/Tilia_cordata) [leaf_length_cm] \"3\u20138 cm (1.2\u20133.1 in) long and broad\""
   },
   "unchecked": {
@@ -339,7 +375,7 @@
    ],
    "crown_base_fraction": [
     0.05,
-    0.3
+    0.4
    ],
    "leaf_length": [
     0.076,
@@ -351,7 +387,7 @@
   ],
   "evidence": {
    "width_over_height": "photograph supplied by the user, crown width 365 px over tree height 390 px in the open-grown sugar maple photograph supplied for this project (ratio 0.94); Silvics and NC State describe a dense oval to elliptical crown, wider in the open",
-   "crown_base_fraction": "photograph supplied by the user, foliage reaches to about a tenth of the tree height in the same photograph (lowest leaves at 0.10); the band allows the lowest twentieth of the leaves up to 0.30",
+   "crown_base_fraction": "photograph supplied by the user, foliage reaches to about a tenth of the tree height in one supplied photograph (lowest leaves at 0.10); in a second, a winter sugar maple on a street, the trunk forks into limbs at no more than 0.24 of the height and the first fine twigs, which carry the lowest leaves, lie above that; the band runs from 0.05 to 0.40",
    "leaf_length": "leaf blade length 7.6 to 15.2 cm (https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=2) [leaf_length_cm] \"Opposite, simple and palmately veined, 3 to 6 inches long, 5 delicately rounded lobes\""
   },
   "unchecked": {

@@ -10,7 +10,7 @@ The editor writes a binary glTF 2.0 file (`.glb`). Any glTF reader draws it. The
 
 ## Materials
 
-- Bark: metallic-roughness PBR with a base colour map, a metallic-roughness map and a normal map, 256 by 256 and repeating. Texture coordinates run in metres of branch over `bark_tile`.
+- Bark: metallic-roughness PBR with a base colour map, a metallic-roughness map and a normal map, 256 by 256 and repeating. Texture coordinates run in metres of branch over `bark_tile`. With `twig_darkening` above zero the bark primitive also carries vertex colours that shade branches thinner than 1 cm toward dark brown and leave wood thicker than 5 cm as it is.
 - Foliage: a grey leaf atlas of 4 variants side by side (1024 by 256), each a single leaf or a twig of leaves (`leaf_spray`), alpha mode MASK with cutoff 0.5. The colour of each card is its `COLOR_0` vertex colour. Both faces of a card are in the index buffer with the same normals, so the mesh draws with back-face culling on.
 
 ## The document
@@ -27,6 +27,7 @@ The editor writes a binary glTF 2.0 file (`.glb`). Any glTF reader draws it. The
 | `trees` | Number of trees in the stand. |
 | `spacing` | Mean distance between trees, metres. |
 | `time_of_year` | 0 to 1, wrapping. Changes the leaves and not the growth. |
+| `health` | 0 (dying) to 1 (well). A sick tree keeps fewer, smaller, yellower leaves. Changes the leaves and not the growth. |
 | `environment` | `region`, `biome` (empty for the region's own), `nutrients` (0 to 1) and `wind` (negative for the region's own). |
 | `parameters` | Every tree parameter by name. Lengths are metres and angles are degrees. |
 

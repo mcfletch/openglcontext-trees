@@ -12,11 +12,17 @@ import numpy as np
 
 from opengl_trees.skeleton import Skeleton
 
-__all__ = ['MeshArrays', 'bark_mesh', 'ROOT_FLARE']
+__all__ = ['MeshArrays', 'bark_mesh', 'ROOT_FLARE', 'TWIG_RADIUS', 'WOOD_RADIUS', 'TWIG_COLOUR']
 
 #: The ring at the foot of a trunk is this many times its radius, so a trunk meets the ground
 #: widening rather than going in like a post.
 ROOT_FLARE = 1.3
+#: A branch this thin, metres of radius, or thinner takes the full twig darkening.
+TWIG_RADIUS = 0.012
+#: A branch this thick or thicker keeps its bark texture untinted.
+WOOD_RADIUS = 0.05
+#: The colour thin branches are shaded toward: dark brown.
+TWIG_COLOUR = (0.30, 0.22, 0.18)
 
 
 @dataclass
@@ -47,7 +53,8 @@ def _arc_lengths(parent: np.ndarray, length: np.ndarray) -> np.ndarray:
     return np.asarray(along)
 
 
-def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float) -> MeshArrays:
+def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float,
+              twig_darkening: float = 0.0) -> MeshArrays:
     """A tube of ``sides`` sides along each live metamer, its radius the one in ``radii``.
 
     A metamer's tube runs from the ring at the end of its parent, where it
@@ -55,7 +62,10 @@ def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float) ->
     branch or a tree. So a branch is one tube from end to end with a ring at each
     node, and the rings of a metamer's tube are those its neighbours share. The
     texture runs ``tile`` metres of branch to one repeat, along the branch and
-    (in whole repeats, so it closes) round it.
+    (in whole repeats, so it closes) round it. With ``twig_darkening`` above
+    zero, branches thinner than :data:`TWIG_RADIUS` take vertex colours that
+    shade them toward :data:`TWIG_COLOUR` by that share, the thinnest most, and
+    wood thicker than :data:`WOOD_RADIUS` keeps the texture as it is.
     """
     parent = skeleton['parent']
     alive = np.flatnonzero(skeleton['alive'])
@@ -98,9 +108,16 @@ def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float) ->
 
     count = len(nodes) * around_count
     handedness = np.ones((count, 1))
+    colors = None
+    if twig_darkening > 0.0:
+        thin = np.clip((WOOD_RADIUS - radius) / (WOOD_RADIUS - TWIG_RADIUS), 0.0, 1.0)
+        share = twig_darkening * thin * thin * (3.0 - 2.0 * thin)
+        tint = 1.0 + (np.asarray(TWIG_COLOUR) - 1.0) * share[:, None]
+        colors = np.ones((count, 4), np.float32)
+        colors[:, :3] = np.repeat(tint, around_count, axis=0)
     return MeshArrays(
         positions=positions.reshape(count, 3).astype(np.float32),
         normals=outward.reshape(count, 3).astype(np.float32),
         texcoords=texcoords.reshape(count, 2).astype(np.float32),
         tangents=np.concatenate([tangents.reshape(count, 3), handedness], axis=1).astype(np.float32),
-        indices=indices.astype(np.uint32))
+        colors=colors, indices=indices.astype(np.uint32))

@@ -162,3 +162,13 @@ def test_changing_the_time_of_year_meshes_the_leaves_again_without_regrowing_the
     editor.set_time_of_year(0.42)
     settle(editor, clock)
     assert editor.tree.grove is grove and editor.tree.foliage.triangles == summer
+
+
+def test_changing_the_health_meshes_the_leaves_again_without_regrowing_the_tree():
+    editor, clock = model()
+    settle(editor, clock)
+    grove = editor.tree.grove
+    leaves = editor.tree.foliage.triangles
+    editor.set_health(0.3)
+    settle(editor, clock)
+    assert editor.tree.grove is grove and editor.tree.foliage.triangles < leaves

@@ -72,3 +72,28 @@ def test_every_named_season_is_a_time_and_is_named_back():
 def test_an_unknown_habit_is_refused():
     with pytest.raises(ValueError, match='habit'):
         foliage_state(0.4, 'semi')
+
+
+def test_a_sick_tree_keeps_fewer_leaves_that_are_smaller_and_yellower():
+    from opengl_trees.seasons import with_health
+
+    summer = foliage_state(0.42, 'deciduous')
+    well = with_health(summer, 1.0)
+    sick = with_health(summer, 0.3)
+    assert well == summer and summer.chlorosis == 0.0
+    assert sick.cover < 0.6 and sick.size < summer.size and sick.chlorosis == pytest.approx(0.7)
+    assert with_health(summer, 0.0).cover > 0.0
+
+
+def test_health_leaves_a_bare_tree_bare_and_an_evergreen_ailing_the_same_way():
+    from opengl_trees.seasons import with_health
+
+    assert with_health(foliage_state(0.0, 'deciduous'), 0.2).cover == 0.0
+    assert with_health(foliage_state(0.4, 'evergreen'), 0.2).cover < 1.0
+
+
+def test_health_outside_its_range_is_refused():
+    from opengl_trees.seasons import with_health
+
+    with pytest.raises(ValueError, match='health'):
+        with_health(foliage_state(0.4, 'deciduous'), 1.5)

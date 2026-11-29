@@ -217,6 +217,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help='how rich the ground is')
     parser.add_argument('--season', choices=tuple(SEASON_TIMES), default=None,
                         help='the time of year to see the tree at (default summer)')
+    parser.add_argument('--health', type=float, default=None,
+                        help='how well the tree is, 0 (dying) to 1 (well, the default)')
     parser.add_argument('--immediate', action='store_true',
                         help='grow the whole tree before the first frame instead of over several')
     parser.add_argument('--size', nargs=2, type=int, default=None, metavar=('WIDTH', 'HEIGHT'),
@@ -240,7 +242,7 @@ def starting_document(arguments: argparse.Namespace) -> tuple[TreeDocument, str]
     if arguments.species and arguments.file:
         document = TreeDocument(preset(arguments.species), document.environment, document.seed,
                                 document.trees, document.spacing, arguments.species,
-                                document.time_of_year)
+                                document.time_of_year, document.health)
     parameters = document.parameters
     if arguments.seasons is not None:
         parameters = parameters.changed(seasons=arguments.seasons)
@@ -254,7 +256,8 @@ def starting_document(arguments: argparse.Namespace) -> tuple[TreeDocument, str]
         parameters, site, document.seed if arguments.seed is None else arguments.seed,
         document.trees if arguments.trees is None else arguments.trees, document.spacing,
         document.species,
-        SEASON_TIMES[arguments.season] if arguments.season else document.time_of_year), path)
+        SEASON_TIMES[arguments.season] if arguments.season else document.time_of_year,
+        document.health if arguments.health is None else arguments.health), path)
 
 
 def main(argv: list[str] | None = None) -> int:
