@@ -18,7 +18,7 @@ from opengl_trees.export import write_tree
 from opengl_trees.parameters import controls
 from opengl_trees.presets import preset
 
-SMALL = preset('maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
+SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 
 
 def parse(*arguments):
@@ -52,7 +52,7 @@ def test_the_health_option_sets_how_well_the_tree_is():
 
 
 def test_a_saved_tree_is_opened_whole_and_options_change_it(tmp_path):
-    saved = TreeDocument(SMALL, seed=5, trees=2, species='maple')
+    saved = TreeDocument(SMALL, seed=5, trees=2, species='sugar maple')
     path = tmp_path / 'tree.glb'
     write_tree(grow(saved), str(path))
     document, name = parse(str(path))
@@ -68,7 +68,7 @@ def test_a_file_that_is_not_there_is_an_error():
 
 @pytest.fixture
 def panel():
-    model = EditorModel(TreeDocument(SMALL, species='maple'))
+    model = EditorModel(TreeDocument(SMALL, species='sugar maple'))
     calls = {'save': [], 'open': [], 'lod': []}
     built = ControlPanel(model, 'tree.glb', calls['save'].append, calls['open'].append,
                          on_save_lod=calls['lod'].append)
@@ -165,7 +165,7 @@ SCRIPT = textwrap.dedent('''
     from types import SimpleNamespace
     from opengl_trees.editor.app import TreeEditorContext, starting_document, build_parser
 
-    document, path = starting_document(build_parser().parse_args(['--species', 'maple', '--seasons', '8']))
+    document, path = starting_document(build_parser().parse_args(['--species', 'sugar maple', '--seasons', '8']))
 
     class Offscreen(TreeEditorContext):
         windowSystemName = 'egl'

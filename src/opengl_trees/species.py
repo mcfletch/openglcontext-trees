@@ -21,7 +21,7 @@ from OpenGLContext.scenegraph.vegetation.field import FOLIAGE_KEYS, SOLID_KEYS, 
 from PIL import Image
 
 from opengl_trees.build import GrownTree
-from opengl_trees.foliage import leaf_atlas, tone_colours
+from opengl_trees.foliage import bluish, leaf_atlas, tone_colours
 from opengl_trees.impostor import DEFAULT_CARD, bake_card
 from opengl_trees.lod import level_within
 from opengl_trees.mesh import MeshArrays
@@ -45,7 +45,8 @@ def _leaf_picture(tree: GrownTree) -> Image.Image:
     parameters = tree.grove.parameters
     atlas = np.asarray(leaf_atlas(parameters.leaf_type, seed=tree.document.seed, spray=parameters.leaf_spray)
                        .convert('RGBA')).astype(float)
-    tint = np.clip(tone_colours(np.array([parameters.leaf_tone]))[0] * LEAF_BRIGHTNESS, 0.0, 1.0)
+    tint = np.clip(bluish(tone_colours(np.array([parameters.leaf_tone])), parameters.leaf_blue)[0] * LEAF_BRIGHTNESS,
+                   0.0, 1.0)
     painted = atlas.copy()
     painted[..., :3] = np.clip(atlas[..., :3] * tint[None, None, :], 0.0, 255.0)
     return Image.fromarray(painted.astype(np.uint8), 'RGBA')

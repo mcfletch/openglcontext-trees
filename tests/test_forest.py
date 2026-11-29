@@ -16,7 +16,7 @@ from opengl_trees.presets import preset
 from opengl_trees.species import write_species
 
 needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
-SMALL = preset('maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
+SMALL = preset('sugar maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
 #: Trees in the forest the selection test chooses from: the order of the forest demo's.
 HUNDREDS_OF_THOUSANDS = 300_000
 
@@ -97,7 +97,7 @@ def test_a_world_of_hundreds_of_thousands_of_trees_is_baked_mounted_and_chosen_f
 
 @needs_gl
 def test_a_small_forest_is_walked_and_drawn_in_an_offscreen_context(tmp_path, capsys):
-    status = forest_main(['--species', 'maple', '--seasons', '6', '--count', '600', '--variants', '2',
+    status = forest_main(['--species', 'sugar maple', '--seasons', '6', '--count', '600', '--variants', '2',
                           '--spacing', '9', '--benchmark', '8', '--picture', str(tmp_path / 'walk.png')])
     printed = capsys.readouterr().out
     assert status == 0, printed
@@ -109,7 +109,7 @@ def test_a_small_forest_is_walked_and_drawn_in_an_offscreen_context(tmp_path, ca
 
 @needs_gl
 def test_the_forest_is_baked_as_a_world_and_mounted_as_the_engine_mounts_one(tmp_path):
-    document = TreeDocument(SMALL, seed=3, species='maple')
+    document = TreeDocument(SMALL, seed=3, species='sugar maple')
     forest = build_forest(document, 200, 2, str(tmp_path), near_triangles=3000)
     assert os.path.exists(forest.tileset) and len(forest.heights) == 2 and forest.ground.kinds.max() == 1
     assert os.path.exists(tmp_path / 'world' / 'trees.npz') and os.path.isdir(tmp_path / 'world' / 'trees')

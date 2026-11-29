@@ -8,12 +8,12 @@ from opengl_trees.document import FORMAT, DocumentError, TreeDocument, planting
 from opengl_trees.environment import Environment
 from opengl_trees.presets import preset
 
-SMALL = preset('maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
+SMALL = preset('sugar maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
 
 
 def test_a_document_round_trips_through_its_dictionary_form():
     document = TreeDocument(SMALL, Environment(region='Japan', nutrients=0.3), seed=9, trees=3,
-                            spacing=4.0, species='maple')
+                            spacing=4.0, species='sugar maple')
     data = document.to_dict()
     assert data['format'] == FORMAT and data['generator'] == __version__
     assert TreeDocument.from_dict(data) == document

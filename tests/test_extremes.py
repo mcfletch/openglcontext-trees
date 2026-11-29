@@ -94,7 +94,7 @@ def test_every_parameter_at_either_end_of_its_range_grows_a_tree(name, label, va
 @pytest.mark.parametrize('mode', PHYLLOTAXIS)
 @pytest.mark.parametrize('leaf', LEAF_TYPES)
 def test_every_arrangement_and_every_leaf_kind_goes_through_the_pipeline(mode, leaf):
-    whole_pipeline(TreeDocument(preset('maple').changed(seasons=4, phyllotaxis=mode, leaf_type=leaf)))
+    whole_pipeline(TreeDocument(preset('sugar maple').changed(seasons=4, phyllotaxis=mode, leaf_type=leaf)))
 
 
 def test_every_parameter_at_its_minimum_at_once_and_at_its_maximum_at_once():
@@ -138,7 +138,7 @@ def test_barren_rock_and_a_gale_grow_a_stunted_tree():
 
 @pytest.mark.parametrize('trees,spacing', [(2, 1.0), (9, 1.0), (9, 12.0), (30, 3.0)])
 def test_stands_of_many_trees_packed_tight_or_far_apart_grow(trees, spacing):
-    parameters = preset('maple').changed(seasons=5, height_limit=10.0, crown_limit=4.0)
+    parameters = preset('sugar maple').changed(seasons=5, height_limit=10.0, crown_limit=4.0)
     tree = whole_pipeline(TreeDocument(parameters, trees=trees, spacing=spacing))
     assert len(tree.grove.roots) == trees
 

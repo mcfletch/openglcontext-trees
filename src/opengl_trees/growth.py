@@ -47,6 +47,12 @@ WANDER_PERSISTENCE = 0.9
 #: The share of a tree's live wood a side branch may carry and still be shed for standing in the clear trunk
 #: zone: one carrying more is a stem of the tree.
 STEM_SHARE = 0.25
+#: How strongly a metamer near the crown or height limit is turned back from it, against the unit weight of inertia.
+LIMIT_PULL = 1.2
+#: The share of the height limit at which a round crown is widest.
+CROWN_MIDDLE = 0.45
+#: The share of a limit from which that pull begins.
+LIMIT_START = 0.8
 #: The light grid is never larger than this many cells; a grid that would be is made of
 #: larger voxels instead.
 MAXIMUM_CELLS = 8_000_000
@@ -159,6 +165,8 @@ class Grove:
             light = self.grid.light(sk['end'][node]).astype(float)
             terminal = bd['kind'][live] == TERMINAL
             q_sub, metamers, resource_of = self._resource(parent, alive, node, light, terminal)
+            if p.vigor_halflife > 0.0:
+                resource_of = resource_of / (1.0 + self.season / p.vigor_halflife)
             grows = resource_of >= 1.0
             ready = live[grows]
             if ready.size:
@@ -220,14 +228,50 @@ class Grove:
 
     # -- shoots -----------------------------------------------------------
     def _steer(self, heading: np.ndarray, toward: np.ndarray, order: np.ndarray,
-               wander: np.ndarray) -> np.ndarray:
-        """The direction of the next metamer: a weighted sum of the influences on it."""
+               wander: np.ndarray, within: np.ndarray | None = None) -> np.ndarray:
+        """The direction of the next metamer: a weighted sum of the influences on it.
+
+        ``within`` is each metamer's offset from the middle of the space it may grow in, as shares
+        of the crown and height limits (horizontal, then up); a metamer nearing a limit is turned
+        back from it, so a crown thins toward its limit and does not stop at a wall.
+        """
         p = self.parameters
         flat = heading * np.array([1.0, 0.0, 1.0])
         horizontal = _unit(flat, np.zeros(3)) * np.where(order >= 1, p.plagiotropism, 0.0)[:, None]
         wanted = (p.inertia * heading + p.light_seeking * toward + p.tropism * _UP
                   + horizontal + p.noise * wander)
+        if within is not None:
+            wanted = wanted + LIMIT_PULL * within
         return _unit(wanted, heading)
+
+    def _crown_radius(self, height: np.ndarray) -> np.ndarray:
+        """How far from its tree's axis a metamer at each ``height`` may grow: the crown limit, narrowing toward the
+        ground and the top as far as the crown's roundness says."""
+        p = self.parameters
+        if p.crown_roundness <= 0.0:
+            return np.full(len(height), p.crown_limit)
+        high = height / p.height_limit
+        narrowing = np.sqrt(np.clip(1.0 - ((high - CROWN_MIDDLE) / max(CROWN_MIDDLE, 1.0 - CROWN_MIDDLE)) ** 2,
+                                    0.04, 1.0))
+        return np.asarray(p.crown_limit * (1.0 - p.crown_roundness + p.crown_roundness * narrowing))
+
+    def _toward_the_middle(self, position: np.ndarray, tree: np.ndarray, order: np.ndarray) -> np.ndarray:
+        """The pull of the growth limits on metamers at ``position``: inward from the crown limit, down from the height limit.
+
+        Zero inside :data:`LIMIT_START` of a limit, rising smoothly to one at it. The trunk is not
+        turned down from the height limit: it reaches it and stops.
+        """
+        p = self.parameters
+        beside = position[:, [0, 2]] - self.positions[tree]
+        reach = np.hypot(beside[:, 0], beside[:, 1])
+        limit = self._crown_radius(position[:, 1])
+        out = np.clip((reach / limit - LIMIT_START) / (1.0 - LIMIT_START), 0.0, 1.0)
+        up = np.clip((position[:, 1] / p.height_limit - LIMIT_START) / (1.0 - LIMIT_START), 0.0, 1.0)
+        pull = np.zeros((len(position), 3))
+        inward = -beside / np.maximum(reach, 1e-6)[:, None]
+        pull[:, [0, 2]] = inward * (out * out * (3.0 - 2.0 * out))[:, None]
+        pull[:, 1] = -(up * up * (3.0 - 2.0 * up)) * (order >= 1)
+        return pull
 
     @staticmethod
     def _carry(frame: np.ndarray, direction: np.ndarray) -> np.ndarray:
@@ -242,7 +286,7 @@ class Grove:
         p = self.parameters
         beside = end[:, [0, 2]] - self.positions[tree]
         return np.asarray((end[:, 1] >= 0.0) & (end[:, 1] <= p.height_limit) & (
-            np.hypot(beside[:, 0], beside[:, 1]) <= p.crown_limit))
+            np.hypot(beside[:, 0], beside[:, 1]) <= self._crown_radius(end[:, 1])))
 
     def _grow_shoots(self, bud_ids: np.ndarray, resource: np.ndarray, aimed: np.ndarray) -> int:
         """Grow a shoot from each of ``bud_ids``; how many grew at least one metamer."""
@@ -282,7 +326,8 @@ class Grove:
             carry = np.where(order[picked] >= 1, WANDER_PERSISTENCE, 0.0)[:, None]
             bend = carry * wander[picked] + np.sqrt(1.0 - carry ** 2) * fresh
             wander[picked] = _unit(bend, fresh)
-            direction = self._steer(heading[picked], aimed[picked], order[picked], wander[picked])
+            direction = self._steer(heading[picked], aimed[picked], order[picked], wander[picked],
+                                    self._toward_the_middle(position[picked], tree[picked], order[picked]))
             end = position[picked] + direction * length[picked, None]
             fits = self._fits(end, tree[picked])
             active[picked[~fits]] = False
@@ -349,7 +394,7 @@ class Grove:
 
         A side branch that carries at least :data:`STEM_SHARE` of its tree's wood, or
         that the tree's highest metamer grows from, is a stem and part of the trunk, and
-        stays: a crown that rises from low limbs is not shed whole when the line passes them.
+        stays, and so does the trunk's own wood, a leader a limb has overtaken among it: a crown that rises from low limbs is not shed whole when the line passes them.
         """
         p = self.parameters
         sk = self.skeleton
@@ -363,7 +408,9 @@ class Grove:
         small = metamers[:old] < STEM_SHARE * np.maximum(wood[sk['tree'][:old]], 1.0)
         below[:old] = (sk['lateral'][:old] & alive[:old] & low & small
                        & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
-        hanging = alive & (sk['end'][:, 1] < line)
+        branch = np.ones(sk.n, bool)
+        branch[:old] = small
+        hanging = alive & (sk['end'][:, 1] < line) & (sk['order'] >= 1) & branch
         trunk = np.zeros(sk.n, bool)
         for tree in range(len(self.positions)):
             mine = np.flatnonzero(alive & (sk['tree'] == tree))

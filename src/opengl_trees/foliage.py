@@ -33,7 +33,7 @@ from opengl_trees.skeleton import Skeleton
 
 __all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'SPRAYED', 'card_aspect', 'card_fill',
            'spray_leaf_share', 'leaf_atlas', 'leaf_cards', 'tone_colour',
-           'tone_colours']
+           'tone_colours', 'bluish']
 
 #: Variants of a leaf drawn side by side in an atlas.
 VARIANTS = 4
@@ -74,6 +74,19 @@ def tone_colours(tones: np.ndarray) -> np.ndarray:
     steps = np.arange(len(_TONES))
     seen = np.stack([np.interp(positions, steps, _TONES[:, channel]) for channel in range(3)], axis=-1)
     return np.asarray(seen ** LINEAR_POWER)
+
+
+def bluish(rgb: np.ndarray, amount: float) -> np.ndarray:
+    """``rgb`` (N, 3) shifted toward a blue-green by ``amount`` (0 to 1), at the brightness it had.
+
+    A glaucous conifer needle carries a waxy bloom that turns its green blue-grey.
+    """
+    if amount <= 0.0:
+        return rgb
+    mean = rgb.mean(axis=1, keepdims=True)
+    cast = mean * np.array([0.7, 1.0, 1.25])
+    shifted = (1.0 - amount) * rgb + amount * cast
+    return np.asarray(np.clip(shifted * (mean / np.maximum(shifted.mean(axis=1, keepdims=True), 1e-9)), 0.0, 1.0))
 
 
 #: The colour a picture is drawn in, which a card's vertex colour then gives its own.
@@ -236,41 +249,41 @@ def _compound(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, co
 
 
 def _needle_pine(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
-    for _ in range(int(rng.integers(20, 26))):
-        angle = math.radians(rng.uniform(-48.0, 48.0))
-        reach = size * rng.uniform(0.62, 0.92)
+    for _ in range(int(rng.integers(52, 64))):
+        angle = math.radians(rng.uniform(-44.0, 44.0))
+        reach = size * rng.uniform(0.6, 0.9)
         bend = rng.uniform(-0.05, 0.05) * size
         start = (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.97)
         middle = (start[0] + math.sin(angle) * reach * 0.5 + bend, start[1] - math.cos(angle) * reach * 0.5)
         end = (start[0] + math.sin(angle) * reach + bend * 2, start[1] - math.cos(angle) * reach)
-        _line(draw, [start, middle, end], size * 0.09, _rgb(colour, rng.uniform(0.8, 1.15)))
+        _line(draw, [start, middle, end], size * 0.022, _rgb(colour, rng.uniform(0.7, 1.15)))
 
 
 def _needle_spruce(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
-    _line(draw, [(size / 2, size * 0.97), (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.04)],
-          size * 0.014, _rgb((0.45, 0.45, 0.45)))
-    count = 26
-    for index in range(count):
-        t = index / count
-        y = size * (0.95 - 0.88 * t)
-        reach = size * (0.27 - 0.15 * t) * rng.uniform(0.8, 1.2)
-        for side in (-1, 1):
-            angle = side * math.radians(rng.uniform(48.0, 68.0))
-            end = (size / 2 + math.sin(angle) * reach, y - math.cos(angle) * reach)
-            _line(draw, [(size / 2, y), end], size * 0.05, _rgb(colour, rng.uniform(0.8, 1.15)))
+    """A twig set all round with short needles, swept toward its tip."""
+    tip = (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.04)
+    _line(draw, [(size / 2, size * 0.97), tip], size * 0.014, _rgb((0.45, 0.4, 0.35)))
+    for _ in range(190):
+        t = rng.uniform(0.03, 0.95)
+        base = (size / 2 + (tip[0] - size / 2) * t, size * (0.97 - 0.93 * t))
+        side = rng.choice((-1.0, 1.0))
+        angle = side * math.radians(rng.uniform(25.0, 80.0))
+        length = size * rng.uniform(0.09, 0.22) * (1.2 - 0.55 * t)
+        end = (base[0] + math.sin(angle) * length, base[1] - math.cos(angle) * length)
+        _line(draw, [base, end], size * 0.013, _rgb(colour, rng.uniform(0.7, 1.15)))
 
 
 def _needle_flat(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
-    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, _rgb((0.45, 0.45, 0.45)))
-    count = 22
-    for index in range(count):
-        t = index / count
+    """A flat frond: a stem set in two ranks with fine needles that grow shorter toward the tip."""
+    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, _rgb((0.45, 0.4, 0.35)))
+    for index in range(46):
+        t = index / 46
         y = size * (0.94 - 0.86 * t)
-        length = size * (0.42 - 0.2 * t) * rng.uniform(0.85, 1.15)
+        length = size * (0.36 - 0.2 * t) * rng.uniform(0.85, 1.15)
         for side in (-1, 1):
-            angle = side * math.radians(rng.uniform(62.0, 82.0))
-            draw.polygon(_blade((size / 2, y), angle, length, size * 0.06, 8),
-                         fill=_rgb(colour, rng.uniform(0.8, 1.15)) + (255,))
+            angle = side * math.radians(rng.uniform(32.0, 68.0))
+            end = (size / 2 + math.sin(angle) * length, y - math.cos(angle) * length * 0.8)
+            _line(draw, [(size / 2, y), end], size * 0.016, _rgb(colour, rng.uniform(0.7, 1.15)))
 
 
 def _scale(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
@@ -461,7 +474,7 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     tone = tone * (1.0 - state.spring) + SPRING_TONE * state.spring + 0.03 * shade
     tone = tone * (1.0 - 0.8 * state.chlorosis) + CHLOROTIC_TONE * 0.8 * state.chlorosis
     brightness = np.clip(1.15 + 0.15 * shade + 0.25 * state.spring, 0.0, 1.5)
-    rgb = np.clip(tone_colours(tone) * brightness[:, None], 0.0, 1.0)
+    rgb = bluish(np.clip(tone_colours(tone) * brightness[:, None], 0.0, 1.0), parameters.leaf_blue)
     colours = np.concatenate([rgb, np.ones((count, 1))], axis=1)
 
     present = np.flatnonzero(kept < state.cover)

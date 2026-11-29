@@ -7,7 +7,7 @@ from opengl_trees.document import TreeDocument
 from opengl_trees.editor.scene import EMPTY_BOX, TreeStage
 from opengl_trees.presets import preset
 
-SMALL = preset('maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
+SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 
 
 @pytest.fixture(scope='module')

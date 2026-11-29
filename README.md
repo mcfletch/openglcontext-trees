@@ -15,7 +15,7 @@ oglc-trees --species pine --seed 4 --trees 5 --region "Canadian Shield" --soil "
 oglc-trees mytree.glb                        # open a tree saved by the editor
 oglc-trees-export --species oak --out oak_lod.glb   # a game asset: levels of detail and an impostor
 oglc-trees-lod --species oak                 # walk a field of one tree at every distance
-oglc-trees-forest --species maple --count 230000 --benchmark 120   # a forest of 230 000 trees, timed
+oglc-trees-forest --species "sugar maple" --count 230000 --benchmark 120   # a forest of 230 000 trees, timed
 ```
 
 Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
@@ -36,7 +36,7 @@ The tree grows a few seasons a frame inside a 30 ms budget, so a slider drag on 
 
 ## Species
 
-pine, spruce, redwood, oak, linden, acacia, birch, maple, sugar maple, red maple, silver maple, bigleaf maple, Norway maple, Japanese maple.
+pine, spruce, redwood, oak, linden, acacia, birch, sugar maple, red maple, silver maple, bigleaf maple, Norway maple, Japanese maple.
 
 The maples draw each foliage card as a twig of leaves (Leaves per card), so a crown is dense with a few thousand cards.
 

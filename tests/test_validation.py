@@ -19,7 +19,7 @@ from opengl_trees.validation import (
     validate,
 )
 
-SMALL = preset('maple').changed(seasons=8, height_limit=14.0, crown_limit=6.0)
+SMALL = preset('sugar maple').changed(seasons=8, height_limit=14.0, crown_limit=6.0)
 
 
 def metrics_of(parameters=SMALL, seed=1, height=6.0):

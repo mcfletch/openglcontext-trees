@@ -8,7 +8,7 @@ from opengl_trees.environment import Environment
 from opengl_trees.parameters import ParameterError
 from opengl_trees.presets import preset
 
-SMALL = preset('maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
+SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 
 
 class Clock:
@@ -21,7 +21,7 @@ class Clock:
 
 def model(**kwargs):
     clock = Clock()
-    return EditorModel(TreeDocument(SMALL, species='maple'), clock=clock, **kwargs), clock
+    return EditorModel(TreeDocument(SMALL, species='sugar maple'), clock=clock, **kwargs), clock
 
 
 def settle(editor, clock, budget=100.0):

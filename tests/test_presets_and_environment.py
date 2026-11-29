@@ -11,7 +11,7 @@ from opengl_trees.environment import (
 from opengl_trees.parameters import TreeParameters
 from opengl_trees.presets import PRESETS, preset
 
-REQUIRED = ('pine', 'spruce', 'redwood', 'maple', 'oak', 'linden', 'acacia', 'birch')
+REQUIRED = ('pine', 'spruce', 'redwood', 'oak', 'linden', 'acacia', 'birch')
 MAPLES = ('sugar maple', 'red maple', 'silver maple', 'bigleaf maple', 'Norway maple', 'Japanese maple')
 
 
@@ -66,7 +66,7 @@ def test_every_region_and_biome_resolves_to_a_valid_record():
     for region in REGIONS:
         for biome in BIOMES:
             site = Environment(region=region, biome=biome, nutrients=0.4)
-            assert isinstance(resolve(preset('maple'), site), TreeParameters)
+            assert isinstance(resolve(preset('sugar maple'), site), TreeParameters)
 
 
 def test_the_environment_round_trips():
@@ -98,7 +98,7 @@ def test_the_major_maples_are_there_each_with_its_own_leaf_habit_and_autumn_colo
 def test_conifers_keep_their_needles_and_broadleaves_drop_their_leaves():
     for name in ('pine', 'spruce', 'redwood'):
         assert PRESETS[name].leaf_habit == 'evergreen', name
-    for name in ('oak', 'maple', 'birch', 'linden', *MAPLES):
+    for name in ('oak', 'birch', 'linden', *MAPLES):
         assert PRESETS[name].leaf_habit == 'deciduous', name
 
 

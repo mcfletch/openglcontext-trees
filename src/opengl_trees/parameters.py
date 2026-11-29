@@ -87,6 +87,14 @@ class TreeParameters:
         1.0, 'Branch vigor', 'Growth', 0.2, 1.0, 0.05, '',
         'The longest shoot a side branch grows, as a fraction of Longest shoot. Low values keep '
         'the limbs short and the crown narrow.')
+    vigor_halflife: float = _number(
+        0.0, 'Vigor half-life', 'Growth', 0.0, 200.0, 1.0, 'seasons',
+        'The age at which a tree grows half as long a shoot as a young one does; its growth then slows '
+        'until a mature crown only fills out. 0 keeps its vigor for ever.')
+    crown_roundness: float = _number(
+        0.0, 'Crown roundness', 'Growth', 0.0, 1.0, 0.05, '',
+        'How far the space a crown grows in is an ellipsoid and not a cylinder: 0 lets branches reach the crown '
+        'limit at every height, 1 narrows the crown toward the ground and the top, as a deciduous crown is round.')
     internode_length: float = _number(
         0.35, 'Internode length', 'Growth', 0.05, 1.5, 0.01, 'm',
         'The length of one metamer. A shoot of floor(v) metamers is stretched to at most twice it.')
@@ -196,6 +204,9 @@ class TreeParameters:
     leaf_tone: float = _number(
         0.3, 'Leaf colour', 'Foliage', 0.0, 1.0, 0.01, '',
         'The summer colour, from dark conifer green (0) through fresh green and yellow to autumn red (1).')
+    leaf_blue: float = _number(
+        0.0, 'Blue cast', 'Foliage', 0.0, 1.0, 0.01, '',
+        'How far the leaves or needles are shifted to a blue-green, as the waxy bloom of a blue spruce does.')
     fall_tone: float = _number(
         0.85, 'Autumn colour', 'Foliage', 0.0, 1.0, 0.01, '',
         'The colour the leaves turn to in autumn, on the same scale as the leaf colour.')

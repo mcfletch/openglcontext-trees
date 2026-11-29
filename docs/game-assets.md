@@ -110,8 +110,8 @@ radius (about 50 m) as one instanced mesh each and the rest as cards chosen agai
 engine does and walks a camera across it:
 
 ```bash
-oglc-trees-forest --species maple --count 230000                    # walk it
-oglc-trees-forest --species maple --count 230000 --benchmark 120    # offscreen: what a frame and a selection cost
+oglc-trees-forest --species "sugar maple" --count 230000                    # walk it
+oglc-trees-forest --species "sugar maple" --count 230000 --benchmark 120    # offscreen: what a frame and a selection cost
 oglc-trees-forest --species oak --count 230000 --spacing 7 --near-triangles 24000 --world oakwood/ --bake-only
 ```
 

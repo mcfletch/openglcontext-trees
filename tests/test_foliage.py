@@ -271,3 +271,22 @@ def test_a_sick_tree_has_fewer_yellower_leaves(grove):
     assert len(sick.positions) < 0.75 * len(well.positions)
     green_share = lambda mesh: float((mesh.colors[:, 1] / (mesh.colors[:, 0] + 1e-6)).mean())  # noqa: E731
     assert green_share(sick) < green_share(well)
+
+
+def test_a_bluish_needle_is_bluer_than_a_green_one_of_the_same_brightness():
+    from opengl_trees.foliage import bluish
+
+    green = tone_colours(np.array([0.1]))
+    blue = bluish(green, 0.5)
+    assert blue[0, 2] / blue[0, 0] > green[0, 2] / green[0, 0]
+    assert blue.mean() == pytest.approx(green.mean(), rel=0.35)
+    assert np.array_equal(bluish(green, 0.0), green)
+
+
+@pytest.mark.parametrize('kind', ['needle_pine', 'needle_spruce', 'needle_flat'])
+def test_a_needle_picture_is_made_of_fine_strokes(kind):
+    """The mean width of the strokes, twice the area over the outline, is about ten pixels of 256 at most, where a leaf's blade is dozens."""
+    alpha = np.asarray(leaf_atlas(kind, 256, seed=1, spray=1).getchannel('A')) > 127
+    edges = np.abs(np.diff(alpha.astype(int), axis=0)).sum() + np.abs(np.diff(alpha.astype(int), axis=1)).sum()
+    assert 2.0 * alpha.sum() / edges <= 12.0, 2.0 * alpha.sum() / edges
+    assert alpha.mean() > 0.04, 'and a card of them is not bare'

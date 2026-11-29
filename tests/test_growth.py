@@ -293,7 +293,7 @@ def test_a_regular_phyllotaxis_does_not_grow_a_flat_tree(divergence):
 
 
 def test_every_species_grows_a_crown_that_is_round_seen_from_above():
-    for name in ('pine', 'spruce', 'redwood', 'maple', 'oak', 'linden', 'acacia', 'birch'):
+    for name in ('pine', 'spruce', 'redwood', 'oak', 'linden', 'acacia', 'birch'):
         parameters = preset(name).changed(seasons=min(preset(name).seasons, 14))
         # a planar crown measures under 0.15; a narrow conifer's is lower than a hardwood's
         assert roundness(grown(parameters, seed=1)) > 0.2, name
@@ -306,7 +306,7 @@ def test_trees_planted_with_the_same_seed_start_facing_different_ways():
 
 
 def test_old_wood_is_thicker_than_young_and_a_ten_metre_tree_has_a_trunk_of_some_girth():
-    grove = grown(preset('maple').changed(seasons=22), seed=1)
+    grove = grown(preset('sugar maple').changed(seasons=22), seed=1)
     radii = grove.radii()
     sk = grove.skeleton
     top = sk['end'][sk['alive']][:, 1].max()
@@ -318,7 +318,7 @@ def test_old_wood_is_thicker_than_young_and_a_ten_metre_tree_has_a_trunk_of_some
 
 
 def test_leaves_are_placed_by_the_pipe_model_alone_so_old_twigs_still_bear_them():
-    grove = grown(preset('maple').changed(seasons=14, girth_rate=0.05), seed=1)
+    grove = grown(preset('sugar maple').changed(seasons=14, girth_rate=0.05), seed=1)
     assert (grove.pipe_radii() <= grove.radii() + 1e-12).all()
     assert grove.pipe_radii()[grove.roots[0]] < grove.radii()[grove.roots[0]]
 
@@ -335,7 +335,7 @@ def tree_height(grove):
 
 
 def test_a_clear_trunk_sheds_the_branches_that_start_below_it():
-    parameters = preset('maple').changed(seasons=14, crown_base=0.35, grace_seasons=1, height_limit=20.0)
+    parameters = preset('sugar maple').changed(seasons=14, crown_base=0.35, grace_seasons=1, height_limit=20.0)
     grove = grown(parameters, seed=1)
     height = tree_height(grove)
     assert height > 5.0
@@ -350,14 +350,14 @@ def test_a_clear_trunk_sheds_the_branches_that_start_below_it():
 
 
 def test_with_no_clear_trunk_the_lowest_branch_starts_near_the_ground():
-    parameters = preset('maple').changed(seasons=14, crown_base=0.0, height_limit=20.0)
+    parameters = preset('sugar maple').changed(seasons=14, crown_base=0.0, height_limit=20.0)
     grove = grown(parameters, seed=1)
     assert lowest_live_branch_base(grove) < 0.2 * tree_height(grove)
 
 
 def test_a_higher_clear_trunk_leaves_a_longer_bare_trunk():
     def bare(share):
-        grove = grown(preset('maple').changed(seasons=14, crown_base=share, grace_seasons=1,
+        grove = grown(preset('sugar maple').changed(seasons=14, crown_base=share, grace_seasons=1,
                                               height_limit=20.0), seed=1)
         return lowest_live_branch_base(grove) / tree_height(grove)
 
@@ -365,13 +365,13 @@ def test_a_higher_clear_trunk_leaves_a_longer_bare_trunk():
 
 
 def test_the_trunk_itself_is_never_shed_by_the_clear_trunk_rule():
-    grove = grown(preset('maple').changed(seasons=12, crown_base=0.7, grace_seasons=0), seed=1)
+    grove = grown(preset('sugar maple').changed(seasons=12, crown_base=0.7, grace_seasons=0), seed=1)
     sk = grove.skeleton
     assert sk['alive'][grove.roots].all() and sk['end'][sk['alive']][:, 1].max() > 3.0
 
 
 def test_each_tree_of_a_stand_is_cleared_to_its_own_height():
-    grove = grown(preset('maple').changed(seasons=12, crown_base=0.3, grace_seasons=1, height_limit=20.0),
+    grove = grown(preset('sugar maple').changed(seasons=12, crown_base=0.3, grace_seasons=1, height_limit=20.0),
                   seed=2, positions=[(0.0, 0.0), (9.0, 0.0)])
     sk = grove.skeleton
     for tree in (0, 1):
@@ -393,19 +393,22 @@ def trunk_path(grove, tree=0):
     return path
 
 
-def test_nothing_but_the_trunk_hangs_into_the_clear_trunk_zone():
-    parameters = preset('maple').changed(seasons=16, crown_base=0.3, height_limit=20.0, tropism=-0.3,
+def test_no_branch_but_a_stem_hangs_into_the_clear_trunk_zone():
+    parameters = preset('sugar maple').changed(seasons=16, crown_base=0.3, height_limit=20.0, tropism=-0.3,
                                          branching_angle=70.0, light_seeking=0.0)
     grove = grown(parameters, seed=1)
     sk = grove.skeleton
     line = 0.3 * tree_height(grove)
     path = trunk_path(grove)
-    low = [int(i) for i in np.flatnonzero(sk['alive'] & (sk['end'][:, 1] < line - 1e-3)) if int(i) not in path]
+    wood = subtree_sums(sk['parent'], sk['alive'].astype(float))
+    branch = (sk['order'] >= 1) & (wood < STEM_SHARE * sk['alive'].sum())
+    low = [int(i) for i in np.flatnonzero(sk['alive'] & branch & (sk['end'][:, 1] < line - 1e-3))
+           if int(i) not in path]
     assert not low, 'live branch ends below the crown base: %s' % low[:5]
 
 
 def test_drooping_branches_are_cut_where_they_enter_the_clear_zone_and_the_rest_of_the_branch_stays():
-    parameters = preset('maple').changed(seasons=14, crown_base=0.3, height_limit=20.0, tropism=-0.3,
+    parameters = preset('sugar maple').changed(seasons=14, crown_base=0.3, height_limit=20.0, tropism=-0.3,
                                          branching_angle=70.0, light_seeking=0.0)
     grove = grown(parameters, seed=1)
     sk = grove.skeleton
@@ -415,7 +418,7 @@ def test_drooping_branches_are_cut_where_they_enter_the_clear_zone_and_the_rest_
 
 
 def test_a_tree_with_no_clear_trunk_keeps_branches_down_to_the_ground():
-    parameters = preset('maple').changed(seasons=14, crown_base=0.0, height_limit=20.0, tropism=-0.3,
+    parameters = preset('sugar maple').changed(seasons=14, crown_base=0.0, height_limit=20.0, tropism=-0.3,
                                          branching_angle=70.0, light_seeking=0.0)
     grove = grown(parameters, seed=1)
     sk = grove.skeleton
@@ -494,3 +497,57 @@ def test_a_tree_does_not_lose_most_of_its_wood_in_one_season(species):
             report = grove.step()
             if season >= 3:
                 assert report.shed <= 0.7 * (before + report.grown), (species, seed, season + 1, report)
+
+
+def test_a_leader_that_a_limb_overtakes_is_not_shed_with_the_clear_trunk():
+    """The silver maple's leader stalls at 4 m while a limb rises past it; the leader stays as a stub."""
+    from opengl_trees.environment import Environment
+
+    document = TreeDocument(preset('silver maple'), Environment(), 1, species='silver maple')
+    grove = Grove(document.resolved(), seed=1)
+    grove.grow(14)
+    sk = grove.skeleton
+    trunk = sk['alive'] & (sk['order'] == 0)
+    assert trunk.sum() >= 5, 'the trunk of %d metamers was shed' % trunk.sum()
+    parents = sk['parent'][sk['alive']]
+    assert np.all(sk['alive'][parents[parents >= 0]]), 'every live metamer grows from a live one'
+
+
+def test_the_crown_limit_is_approached_and_not_a_wall_the_branches_pile_against():
+    """Branches turn in before the limit, so no flat edge of growth stops at it."""
+    limit = preset('silver maple').crown_limit
+    for seed in (1, 2, 3):
+        document = TreeDocument(preset('silver maple'), seed=seed, species='silver maple')
+        grove = Grove(document.resolved(), seed=seed)
+        grove.grow(preset('silver maple').seasons)
+        sk = grove.skeleton
+        ends = sk['end'][sk['alive']]
+        beyond = np.hypot(ends[:, 0], ends[:, 2]) > 0.97 * limit
+        assert beyond.mean() < 0.01, (seed, beyond.mean())
+
+
+def test_a_round_crown_narrows_toward_its_top_and_a_cylindrical_one_does_not():
+    """Where the crown is limited as an ellipsoid, the top of an old tree is narrower than its middle."""
+    def spread(roundness):
+        parameters = preset('oak').changed(seasons=40, crown_roundness=roundness)
+        grove = Grove(parameters, seed=1)
+        grove.grow(40)
+        sk = grove.skeleton
+        ends = sk['end'][sk['alive']]
+        reach = np.hypot(ends[:, 0], ends[:, 2])
+        height = ends[:, 1].max()
+        top = reach[ends[:, 1] > 0.85 * height]
+        middle = reach[(ends[:, 1] > 0.4 * height) & (ends[:, 1] < 0.6 * height)]
+        return np.percentile(top, 90) / np.percentile(middle, 90)
+
+    assert spread(1.0) < 0.75 < spread(0.0)
+
+
+def test_an_old_tree_grows_less_each_season_where_its_vigor_halves_with_age():
+    """With a half-life of vigor a tree that has stopped needing to grow adds far less wood a season."""
+    def added(halflife):
+        grove = Grove(preset('oak').changed(seasons=60, vigor_halflife=halflife), seed=1)
+        grove.grow(40)
+        return grove.step().grown
+
+    assert added(20.0) < 0.5 * added(0.0)
