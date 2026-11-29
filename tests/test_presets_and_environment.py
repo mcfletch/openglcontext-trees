@@ -115,3 +115,25 @@ def test_a_conifer_leader_stands_straight(species):
         live = np.flatnonzero(skeleton['alive'] & (skeleton['order'] == 0))
         tip = skeleton['end'][live[np.argmax(skeleton['end'][live][:, 1])]]
         assert np.hypot(tip[0], tip[2]) / tip[1] < 0.1, (species, seed)
+
+
+@pytest.mark.parametrize('species', ['pine', 'spruce', 'redwood'])
+def test_a_conifer_carries_foliage_up_its_whole_crown(species):
+    """Each of the lower seven tenths of the height above the crown's foot holds at least 2 percent of the foliage cards, and cards reach 90 percent of the height.
+
+    A cone tapers, so its top three tenths hold few cards.
+    """
+    import numpy as np
+
+    from opengl_trees.build import grow
+    from opengl_trees.document import TreeDocument
+
+    parameters = preset(species)
+    for seed in (1, 2):
+        tree = grow(TreeDocument(parameters, seed=seed))
+        height = float(tree.grove.skeleton['end'][tree.grove.skeleton['alive']][:, 1].max())
+        heights = tree.foliage.positions[:, 1]
+        foot = max(float(np.percentile(heights, 5)), parameters.crown_base * height)
+        bins = np.histogram(heights, bins=10, range=(foot, height))[0] / len(heights)
+        assert bins[:7].min() > 0.02, (species, seed, np.round(bins, 3))
+        assert heights.max() > foot + 0.9 * (height - foot)

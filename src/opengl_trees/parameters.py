@@ -143,6 +143,11 @@ class TreeParameters:
     whorl_count: int = _number(
         4, 'Whorl size', 'Branching', 2, 8, 1, 'buds',
         'Buds in a ring, for whorled branching.')
+    limb_whorl: int = _number(
+        0, 'Limb whorl size', 'Branching', 0, 8, 1, 'buds',
+        'Buds in the ring at the end of a shoot on a limb rather than on the trunk, for whorled branching; '
+        '0 gives limbs the same ring as the trunk. Conifer limbs branch in two ranks, so 2 keeps a '
+        'whorled tree from branching fivefold at every twig.')
     branching_angle: float = _number(
         50.0, 'Branching angle', 'Branching', 10.0, 120.0, 1.0, 'deg',
         'Angle between a side bud and the stem it sits on.')
@@ -171,9 +176,13 @@ class TreeParameters:
         0.004, 'Twig radius', 'Girth', 0.001, 0.03, 0.001, 'm',
         'Radius of a branch tip. Every radius below is built up from it.')
     girth_rate: float = _number(
-        0.012, 'Trunk growth', 'Girth', 0.0, 0.05, 0.001, 'm',
+        0.012, 'Trunk growth', 'Girth', 0.0, 0.1, 0.001, 'm',
         'How fast every branch thickens with age, whatever it carries: its radius is at least the '
         'twig radius plus this times age (in seasons) to the power 0.7.')
+    limb_girth: float = _number(
+        1.0, 'Limb thickening', 'Girth', 0.0, 1.0, 0.05, '',
+        'The share of the trunk\'s thickening with age that a branch takes, once for each order of '
+        'branching. At 1 every branch thickens as the trunk does; below it limbs and twigs stay slim.')
     pipe_exponent: float = _number(
         2.0, 'Pipe exponent', 'Girth', 1.5, 3.5, 0.05, '',
         'n of the pipe model, r_parent^n = sum r_child^n. Higher values give a slimmer trunk.')

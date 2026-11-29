@@ -24,24 +24,25 @@ PRESETS: dict[str, TreeParameters] = {
     # shed as the crown closes over them.
     'pine': _species(
         phyllotaxis='whorl', whorl_count=5, divergence=72.0, branching_angle=75.0,
-        apical_control=0.66, plagiotropism=0.15, tropism=0.06, light_seeking=0.2, inertia=1.3, shed_threshold=0.05,
-        grace_seasons=3, seasons=18, internode_length=0.20, max_shoot=3, leaf_type='needle_pine', leaf_habit='evergreen', leaf_tone=0.12, bark_tone=0.3,
-        leaf_size=0.12, leaves_per_node=12, noise=0.06, alpha=1.9, height_limit=30.0, crown_limit=12.0,
-        lateral_vigor=0.4, crown_base=0.2, shadow_strength=0.2, foliage_reach=6.0),
+        apical_control=0.66, plagiotropism=0.15, tropism=0.06, light_seeking=0.2, inertia=1.3, shed_threshold=0.0,
+        grace_seasons=3, seasons=18, internode_length=0.20, max_shoot=3, leaf_type='needle_pine', leaf_habit='evergreen', leaf_tone=0.22, bark_tone=0.3,
+        leaf_size=0.13, leaves_per_node=24, noise=0.06, alpha=1.9, height_limit=30.0, crown_limit=12.0,
+        lateral_vigor=0.4, crown_base=0.2, shadow_strength=0.2, foliage_reach=6.0, limb_girth=0.3,
+        tip_radius=0.003, pipe_exponent=2.4, limb_whorl=2, girth_rate=0.03),
     # A dense cone: short whorled limbs that droop at the ends.
     'spruce': _species(
-        phyllotaxis='whorl', whorl_count=5, divergence=72.0, branching_angle=62.0,
-        apical_control=0.70, plagiotropism=0.20, tropism=-0.02, light_seeking=0.2, inertia=1.3, shed_threshold=0.18, shadow_strength=0.2, foliage_reach=6.0,
-        grace_seasons=4, seasons=24, internode_length=0.14, max_shoot=3, leaf_type='needle_spruce', leaf_habit='evergreen', leaf_tone=0.10, bark_tone=0.2,
-        leaf_size=0.24, leaves_per_node=10, noise=0.08, alpha=2.0, crown_limit=8.0,
-        lateral_vigor=0.45),
+        phyllotaxis='whorl', whorl_count=5, divergence=72.0, branching_angle=50.0,
+        apical_control=0.70, plagiotropism=0.1, tropism=-0.02, light_seeking=0.2, inertia=1.3, shed_threshold=0.0, shadow_strength=0.2, foliage_reach=6.0,
+        grace_seasons=4, seasons=24, internode_length=0.25, max_shoot=3, leaf_type='needle_spruce', leaf_habit='evergreen', leaf_tone=0.20, bark_tone=0.2,
+        leaf_size=0.5, leaves_per_node=3, noise=0.08, alpha=2.0, crown_limit=14.0,
+        lateral_vigor=0.3, limb_girth=0.3, tip_radius=0.003, pipe_exponent=2.4, limb_whorl=2, girth_rate=0.03),
     # A very tall column with short drooping limbs and flat needles.
     'redwood': _species(
         phyllotaxis='spiral', branching_angle=88.0, apical_control=0.72, tropism=-0.04,
         plagiotropism=0.18, shed_threshold=0.22, grace_seasons=4, seasons=20, internode_length=0.30,
-        max_shoot=4, leaf_type='needle_flat', leaf_habit='evergreen', leaf_tone=0.14, bark_tone=0.08, leaf_size=0.26, leaves_per_node=4,
+        max_shoot=4, leaf_type='needle_flat', leaf_habit='evergreen', leaf_tone=0.22, bark_tone=0.08, leaf_size=0.45, leaves_per_node=10,
         noise=0.09, alpha=2.3, lateral_vigor=0.4, tip_radius=0.005, height_limit=60.0,
-        crown_limit=12.0, shadow_strength=0.2, crown_base=0.35),
+        crown_limit=12.0, shadow_strength=0.2, crown_base=0.35, limb_girth=0.3, pipe_exponent=2.4, girth_rate=0.07),
     # Opposite branching and a rounded crown.
     'maple': _species(
         shed_limit=60,        phyllotaxis='opposite', divergence=90.0, branching_angle=48.0, apical_control=0.50,
@@ -128,9 +129,9 @@ PRESETS: dict[str, TreeParameters] = {
     'Japanese maple': _species(
         shed_limit=60,        lateral_vigor=0.6,        phyllotaxis='opposite', divergence=90.0, branching_angle=60.0, apical_control=0.42,
         plagiotropism=0.45, tropism=0.0, noise=0.20, alpha=2.2, light_seeking=0.9,
-        shadow_depth=2, shadow_strength=0.10, shadow_decay=2.5, crown_base=0.0, grace_seasons=2,
+        shadow_depth=2, shadow_strength=0.10, shadow_decay=2.5, crown_base=0.05, grace_seasons=2,
         shed_threshold=0.05, internode_length=0.16, max_shoot=3, seasons=18, tip_radius=0.0015,
-        leaf_type='maple_japanese', leaf_tone=0.28, fall_tone=1.0, leaf_size=0.26,
+        leaf_type='maple_japanese', leaf_tone=0.40, fall_tone=1.0, leaf_size=0.26,
         leaves_per_node=2, foliage_reach=4.0, leaf_spray=25, bark_tone=0.40, height_limit=8.0,
         crown_limit=4.8),
 }

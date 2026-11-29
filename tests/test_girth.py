@@ -92,3 +92,14 @@ def test_no_branch_is_thinner_than_what_it_carries_when_ageing_is_added():
     born = np.cumsum(rng.integers(0, 2, 200))
     r = radii(parent, 0.004, 2.0, age=born.max() - born, rate=0.012)
     assert np.all(r[parent[1:]] >= r[1:] - 1e-12)
+
+
+def test_limb_girth_thins_the_age_thickening_of_each_order_of_branch():
+    parent = np.array([-1, 0, 1, 2])
+    order = np.array([0, 1, 2, 3])
+    age = np.full(4, 20)
+    full = radii(parent, 0.004, 2.0, age=age, rate=0.012, order=order, limb_girth=1.0)
+    thin = radii(parent, 0.004, 2.0, age=age, rate=0.012, order=order, limb_girth=0.5)
+    assert thin[0] == pytest.approx(full[0]), 'the trunk keeps its thickening'
+    assert thin[3] < thin[2] < thin[1] < thin[0]
+    assert thin[2] == pytest.approx(0.004 + 0.012 * 20 ** AGE_EXPONENT * 0.25)

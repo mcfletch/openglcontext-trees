@@ -236,14 +236,14 @@ def _compound(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, co
 
 
 def _needle_pine(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
-    for _ in range(int(rng.integers(16, 22))):
-        angle = math.radians(rng.uniform(-42.0, 42.0))
+    for _ in range(int(rng.integers(20, 26))):
+        angle = math.radians(rng.uniform(-48.0, 48.0))
         reach = size * rng.uniform(0.62, 0.92)
         bend = rng.uniform(-0.05, 0.05) * size
         start = (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.97)
         middle = (start[0] + math.sin(angle) * reach * 0.5 + bend, start[1] - math.cos(angle) * reach * 0.5)
         end = (start[0] + math.sin(angle) * reach + bend * 2, start[1] - math.cos(angle) * reach)
-        _line(draw, [start, middle, end], size * 0.03, _rgb(colour, rng.uniform(0.8, 1.15)))
+        _line(draw, [start, middle, end], size * 0.09, _rgb(colour, rng.uniform(0.8, 1.15)))
 
 
 def _needle_spruce(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
@@ -253,23 +253,23 @@ def _needle_spruce(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generato
     for index in range(count):
         t = index / count
         y = size * (0.95 - 0.88 * t)
-        reach = size * (0.17 - 0.09 * t) * rng.uniform(0.8, 1.2)
+        reach = size * (0.27 - 0.15 * t) * rng.uniform(0.8, 1.2)
         for side in (-1, 1):
             angle = side * math.radians(rng.uniform(48.0, 68.0))
             end = (size / 2 + math.sin(angle) * reach, y - math.cos(angle) * reach)
-            _line(draw, [(size / 2, y), end], size * 0.022, _rgb(colour, rng.uniform(0.8, 1.15)))
+            _line(draw, [(size / 2, y), end], size * 0.05, _rgb(colour, rng.uniform(0.8, 1.15)))
 
 
 def _needle_flat(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
     _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, _rgb((0.45, 0.45, 0.45)))
-    count = 14
+    count = 22
     for index in range(count):
         t = index / count
         y = size * (0.94 - 0.86 * t)
-        length = size * (0.30 - 0.14 * t) * rng.uniform(0.85, 1.15)
+        length = size * (0.42 - 0.2 * t) * rng.uniform(0.85, 1.15)
         for side in (-1, 1):
-            angle = side * math.radians(rng.uniform(68.0, 82.0))
-            draw.polygon(_blade((size / 2, y), angle, length, size * 0.022, 8),
+            angle = side * math.radians(rng.uniform(62.0, 82.0))
+            draw.polygon(_blade((size / 2, y), angle, length, size * 0.06, 8),
                          fill=_rgb(colour, rng.uniform(0.8, 1.15)) + (255,))
 
 

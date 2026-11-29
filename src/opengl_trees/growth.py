@@ -125,11 +125,12 @@ class Grove:
             azimuth = np.concatenate([turn, turn + math.pi])
         else:
             tipped = np.flatnonzero(tips)
-            ring = p.whorl_count
+            limb_ring = p.limb_whorl or p.whorl_count
+            ring = np.where(sk['order'][nodes[tipped]] >= 1, limb_ring, p.whorl_count)
             chosen = np.repeat(tipped, ring)
-            spacing = 2.0 * math.pi / ring
-            azimuth = (np.tile(np.arange(ring) * spacing, len(tipped))
-                       + np.repeat(self.rng.uniform(0.0, spacing, len(tipped)), ring))
+            spacing = np.repeat(2.0 * math.pi / ring, ring)
+            place = np.arange(len(chosen)) - np.repeat(np.cumsum(ring) - ring, ring)
+            azimuth = place * spacing + np.repeat(self.rng.uniform(0.0, 1.0, len(tipped)), ring) * spacing
         azimuth = azimuth + self.rng.uniform(-AZIMUTH_JITTER, AZIMUTH_JITTER, len(azimuth))
         angle = math.radians(p.branching_angle)
         radial = (np.cos(azimuth)[:, None] * across[chosen] + np.sin(azimuth)[:, None] * around[chosen])
@@ -398,7 +399,8 @@ class Grove:
         """The radius at the end of every metamer: the pipe model, and each branch thickening with its age."""
         sk = self.skeleton
         return girth.radii(sk['parent'], self.parameters.tip_radius, self.parameters.pipe_exponent,
-                           sk['carried'], age=self.season - sk['born'], rate=self.parameters.girth_rate)
+                           sk['carried'], age=self.season - sk['born'], rate=self.parameters.girth_rate,
+                           order=sk['order'], limb_girth=self.parameters.limb_girth)
 
     def pipe_radii(self) -> np.ndarray:
         """The radii the pipe model alone gives, which say how many twigs a branch carries."""

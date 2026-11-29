@@ -25,7 +25,8 @@ AGE_EXPONENT = 0.7
 
 def radii(parent: np.ndarray, tip_radius: float, exponent: float,
           carried: np.ndarray | None = None, age: np.ndarray | None = None,
-          rate: float = 0.0) -> np.ndarray:
+          rate: float = 0.0, order: np.ndarray | None = None,
+          limb_girth: float = 1.0) -> np.ndarray:
     """The radius at the end of each node, for a structure in which parents come first.
 
     Every node counts, including ones shed from the tree: a branch that has
@@ -35,13 +36,17 @@ def radii(parent: np.ndarray, tip_radius: float, exponent: float,
     per season to the power :data:`AGE_EXPONENT`; without them a branch is as
     thick as the pipe model says and no more. With them it is the thicker of
     the two, which keeps a parent at least as thick as its children: it is both
-    older and carries more.
+    older and carries more. ``order`` is each node's order of branching, 0 for the
+    trunk; a branch of order ``k`` takes ``limb_girth ** k`` of the thickening,
+    so with ``limb_girth`` below 1 the trunk fattens as ever and its limbs and
+    twigs stay slim.
     """
     pipe = power_sums(parent, tip_radius, exponent, carried) ** (1.0 / exponent)
     if age is None or rate <= 0.0:
         return np.asarray(pipe)
     years = np.maximum(np.asarray(age, float), 0.0)
-    return np.asarray(np.maximum(pipe, tip_radius + rate * years ** AGE_EXPONENT))
+    share = 1.0 if order is None else limb_girth ** np.asarray(order, float)
+    return np.asarray(np.maximum(pipe, tip_radius + rate * share * years ** AGE_EXPONENT))
 
 
 def power_sums(parent: np.ndarray, tip_radius: float, exponent: float,

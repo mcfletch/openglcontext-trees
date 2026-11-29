@@ -456,3 +456,20 @@ def test_a_branch_larger_than_the_shed_limit_is_not_shed_for_want_of_light_but_i
     free = grown(keen.changed(shed_limit=5000), seasons=12, seed=1)
     kept = grown(keen.changed(shed_limit=5), seasons=12, seed=1)
     assert kept.skeleton['alive'].sum() > free.skeleton['alive'].sum()
+
+
+def test_limb_whorl_gives_the_limbs_a_smaller_ring_than_the_trunk():
+    params = SMALL.changed(phyllotaxis='whorl', whorl_count=5, limb_whorl=2, max_shoot=3, shed_threshold=0.0)
+    sk = grown(params, seasons=8).skeleton
+    ring = np.bincount(sk['parent'][sk['lateral']], minlength=sk.n)
+    on_trunk, on_limbs = ring[sk['order'] == 0], ring[sk['order'] >= 1]
+    assert on_trunk.max() == 5
+    assert on_limbs.max() == 2
+
+
+def test_a_limb_whorl_of_zero_is_the_trunks_ring():
+    params = SMALL.changed(phyllotaxis='whorl', whorl_count=4, max_shoot=3, shed_threshold=0.0)
+    sk = grown(params, seasons=8).skeleton
+    ring = np.bincount(sk['parent'][sk['lateral']], minlength=sk.n)
+    assert ring[sk['order'] >= 1].max() == 4
+

@@ -61,17 +61,29 @@ What the comparison found and changed:
 - Birch carried few tiny leaves on pure white twigs. Bark vertex colours from `twig_darkening` shade branches under 1 cm of radius dark brown while the trunk keeps its white texture; the leaves are 12 cards of a 20-leaf spray.
 - Linden is a dense egg-shaped dome on a short clear trunk. Its `width_over_height` band reaches 1.15 and `crown_base_fraction` has a band of 0.05 to 0.35, both from the supplied photograph.
 - The sugar maple `crown_base_fraction` band reaches 0.40 from a supplied winter photograph.
-- A persistent random bend carried along the trunk leaned the pine and spruce leaders to 0.7 of their height off plumb. The trunk now takes a fresh bend at every metamer and limbs keep the long curves.
 
-## Open: conifers
+## Conifers, 2026-11-29
 
-Pine, spruce and redwood do not match their photographs. Whorled branching leaves a bare leader with a crown only near the foot: for spruce at seed 2 the number of side branches in each fifth of the height runs 5558, 7088, 15084, 60 and 1385, for any `bud_lifetime`, `shed_threshold` or `height_limit`, so it is buds that never grow and not shed wood. The result is not monotonic in `alpha` (3 gives a crown, 5 gives 430 side branches in all). The resource split for a whorl of five buds in `Grove._resource` is the place to read next. Redwood needs a far taller clear trunk and a dense dark crown; its band set holds only `branch_angle`.
+Pine, spruce and redwood were a bare leader with a crown near the foot. Four causes, found by tracing the buds and the branches of one tree season by season:
+
+- Shedding was all or nothing. A branch goes when its light per metamer falls below `shed_threshold`, and the branches of a whole run of seasons crossed that line together: of 120 first-order branches of a spruce, 30 survived, in groups by year of birth. `shed_threshold` is 0.0 for the spruce and 0.05 for the pine, with `crown_base` keeping the lower trunk clear.
+- A whorl of five buds at the end of every shoot, limbs included, branched fivefold at every twig. `limb_whorl` is 2 for the pine and spruce, as conifer limbs branch in two ranks.
+- Age thickening gave every old metamer the trunk's girth, so twigs had a median radius of 4 cm. `limb_girth` is 0.3, which takes a branch of order k to 0.3 to the power k of the trunk's thickening; `girth_rate` is 0.03 (pine, spruce) and 0.07 (redwood) for trunks of 0.2 to 0.6 m.
+- The needle pictures were hairlines that a pixel filter removed at a distance. Spruce and pine needles are 5 to 9 percent of the card wide and the flat redwood fronds 6 percent, with fills of 0.3 to 0.5.
+
+The trunk of a conifer also leaned to 0.7 of its height off plumb, from a persistent random bend that now applies to limbs only.
+
+Open: the spruce crown is 0.65 times as wide as it is tall, which is a young open-grown tree and not the 0.4 of an old one in a stand. The pine crown is thinner and more open than the photographs of white pine. Spruce has 40 000 to 60 000 cards. The redwood's `branch_angle` is its only band.
 
 ## Known visual defects
 
 - Silver maple and Japanese maple render as grey or dark twig masses at 10 m or more from the camera. Their leaves are thin-lobed, and at true size they fall under a pixel, where the alpha-tested mips remove them. Candidate fixes: alpha coverage preserving mips in the leaf atlas, or alpha to coverage in the engine.
 - Foliage in the lower third is thinner than in photographs of open-grown maples.
 - A maple has 20 000 to 70 000 cards. That is too many for a game asset without the LOD chain in phase 4 of TREE-GROWTH-EDITOR.md.
+
+## Brittle: the clear-trunk rule on plagiotropic crowns
+
+For a tree whose crown is its laterals, such as the Japanese maple, `crown_base` of 0.1 or more sheds the whole crown as the highest lateral raises the line it is measured against. The Japanese maple uses 0.05. Measuring the line from the trunk's top in place of the tallest branch's keeps that crown but moves the line for every other species, so `crown_base` stays a share of the tallest metamer's height.
 
 ## Next
 

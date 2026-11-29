@@ -34,7 +34,7 @@ Girth follows the pipe model (`girth.py`): `r_parent^n` is the sum of `r_child^n
 
 ## Where the spike departs from the article
 
-- Age thickening. A branch is at least `tip_radius + girth_rate * age^0.7` thick. A model twig stands for many real ones, so the pipe sum alone gave a 10 m tree a 9 cm trunk. The floor applies to each branch alone and is not carried up the tree, because carrying it made trunks several times too thick.
+- Age thickening. A branch is at least `tip_radius + girth_rate * age^0.7` thick. A model twig stands for many real ones, so the pipe sum alone gave a 10 m tree a 9 cm trunk. The floor applies to each branch alone and is not carried up the tree, because carrying it made trunks several times too thick. `limb_girth` scales it by that share to the power of the branch's order, so conifer limbs and twigs stay slim beside a full trunk.
 - Branch vigor. `lateral_vigor` caps the shoot length of side branches. Without it a conifer in the open spreads as wide as it is tall.
 - Random roll. Each side branch starts at a random angle about its axis, and each bud is off its regular azimuth by up to 20 degrees. A divergence of 180 degrees otherwise put every branch in one plane.
 - Compaction. Shed metamers leave the arrays once there are 4096 and they outnumber the live ones. The `r^n` they carried stays on the limb they grew from, so live radii do not change. A 200-season oak went from 30 s to 11 s.
