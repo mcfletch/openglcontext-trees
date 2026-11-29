@@ -38,13 +38,17 @@ from opengl_trees.build import GrownTree
 from opengl_trees.drawables import tree_meshes
 from opengl_trees.mesh import MeshArrays
 
-__all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'impostor_card', 'view_frames',
+__all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'bake_card', 'impostor_card', 'view_frames',
            'DEFAULT_VIEWS', 'DEFAULT_TILE', 'DEFAULT_SUPERSAMPLE']
 
 #: Views along each side of the atlas.
 DEFAULT_VIEWS = 8
 #: Pixels along each side of a view.
 DEFAULT_TILE = 64
+#: Pixels along the longer side of a single card's picture.
+DEFAULT_CARD = 256
+#: How far above the horizon a single card's picture is taken from, radians.
+CARD_ELEVATION = math.radians(8.0)
 #: How many times larger than a tile a view is drawn before it is averaged down.
 DEFAULT_SUPERSAMPLE = 8
 #: The room left round the tree in a tile, as a share of its extent.
@@ -148,17 +152,9 @@ def _tile(rgb: np.ndarray, covered: np.ndarray, tile: int, supersample: int) -> 
     return np.concatenate([colour, alpha[..., None] * 255.0], axis=-1)
 
 
-def bake_impostor(tree: GrownTree, views: int = DEFAULT_VIEWS, tile: int = DEFAULT_TILE,
-                  supersample: int = DEFAULT_SUPERSAMPLE) -> Impostor:
-    """The atlas of ``tree``: ``views`` by ``views`` pictures of ``tile`` pixels, of the hemisphere above it.
-
-    Raises :class:`ImpostorError` where no offscreen context can be made.
-    """
-    octahedral.tile_size(views * tile, views)
-    points = np.concatenate([tree.bark.positions, tree.foliage.positions]).astype(float)
-    high = points.max(axis=0)
-    directions = np.asarray(octahedral.view_directions(views, True))
-    radius, rise = _fit_card(points, directions, float(max(high[1], 0.0)))
+def _draw_views(tree: GrownTree, directions: np.ndarray, radius: float, rise: float, tile: int,
+                supersample: int) -> list[np.ndarray]:
+    """One ``(tile, tile, 4)`` RGBA picture of ``tree`` for each direction (toward the viewer)."""
     right, up, aim = view_frames(directions, rise)
     size = tile * supersample
     distance = radius / math.tan(FIELD_OF_VIEW / 2.0)
@@ -189,10 +185,10 @@ def bake_impostor(tree: GrownTree, views: int = DEFAULT_VIEWS, tile: int = DEFAU
         context = Bake(size=(size, size))
     except Exception as error:  # the windowing libraries raise what they like
         raise ImpostorError('no offscreen context: %s' % (error,)) from error
+    pictures = []
     try:
         for _ in range(3):
             context.OnDraw(force=1)
-        atlas = np.zeros((views * tile, views * tile, 4), np.uint8)
         platform = context.getViewPlatform()
         for index, direction in enumerate(directions):
             eye = aim[index] + direction * distance
@@ -210,13 +206,48 @@ def bake_impostor(tree: GrownTree, views: int = DEFAULT_VIEWS, tile: int = DEFAU
                                 np.uint8).reshape(size, size, 3)[::-1]
             depth = np.frombuffer(glReadPixels(0, 0, size, size, GL_DEPTH_COMPONENT, GL_FLOAT),
                                   np.float32).reshape(size, size)[::-1]
-            row, column = divmod(index, views)
-            x, y = octahedral.tile_origin(row, column, views * tile, views)
-            atlas[y:y + tile, x:x + tile] = np.clip(
-                _tile(rgb, depth < BACKGROUND_DEPTH, tile, supersample), 0, 255).astype(np.uint8)
+            pictures.append(np.clip(_tile(rgb, depth < BACKGROUND_DEPTH, tile, supersample),
+                                    0, 255).astype(np.uint8))
     finally:
         context.releaseWindow()
+    return pictures
+
+
+def bake_impostor(tree: GrownTree, views: int = DEFAULT_VIEWS, tile: int = DEFAULT_TILE,
+                  supersample: int = DEFAULT_SUPERSAMPLE) -> Impostor:
+    """The atlas of ``tree``: ``views`` by ``views`` pictures of ``tile`` pixels, of the hemisphere above it.
+
+    Raises :class:`ImpostorError` where no offscreen context can be made.
+    """
+    octahedral.tile_size(views * tile, views)
+    points = np.concatenate([tree.bark.positions, tree.foliage.positions]).astype(float)
+    directions = np.asarray(octahedral.view_directions(views, True))
+    radius, rise = _fit_card(points, directions, float(max(points[:, 1].max(), 0.0)))
+    atlas = np.zeros((views * tile, views * tile, 4), np.uint8)
+    for index, picture in enumerate(_draw_views(tree, directions, radius, rise, tile, supersample)):
+        row, column = divmod(index, views)
+        x, y = octahedral.tile_origin(row, column, views * tile, views)
+        atlas[y:y + tile, x:x + tile] = picture
     return Impostor(atlas, views, True, radius, rise)
+
+
+def bake_card(tree: GrownTree, size: int = DEFAULT_CARD, supersample: int = 4,
+              elevation: float = CARD_ELEVATION) -> tuple[np.ndarray, float]:
+    """One picture of ``tree`` from the side, cropped to the tree: the RGBA bytes and the width over the height.
+
+    The picture is of the tree standing on the ground seen from ``elevation`` radians above the horizon, ``size``
+    pixels along its longer side.
+    """
+    points = np.concatenate([tree.bark.positions, tree.foliage.positions]).astype(float)
+    rise = float(max(points[:, 1].max(), 0.0) / 2.0)
+    direction = np.array([[0.0, math.sin(elevation), math.cos(elevation)]])
+    radius = _card_radius(points, direction, rise)
+    picture = _draw_views(tree, direction, radius, rise, size, supersample)[0]
+    rows, columns = np.nonzero(picture[..., 3] > 0)
+    if not rows.size:
+        raise ImpostorError('the tree does not show in its picture')
+    cropped = picture[rows.min():rows.max() + 1, columns.min():columns.max() + 1]
+    return cropped, float(cropped.shape[1] / cropped.shape[0])
 
 
 def impostor_card(impostor: Impostor) -> MeshArrays:

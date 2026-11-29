@@ -1,0 +1,65 @@
+"""A tree as the files the engine's vegetation field draws a species from."""
+import json
+import os
+
+import numpy as np
+import pytest
+from OpenGLContext.scenegraph.vegetation.field import FOLIAGE_KEYS, SOLID_KEYS, TreeSpecies
+from OpenGLContext.testing.glcontext import gl_available
+from PIL import Image
+
+from opengl_trees.build import grow
+from opengl_trees.document import TreeDocument
+from opengl_trees.presets import preset
+from opengl_trees.species import write_species
+
+needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
+
+
+@pytest.fixture(scope='module')
+def tree():
+    return grow(TreeDocument(preset('linden').changed(seasons=8, height_limit=7.0, crown_limit=3.0), seed=2))
+
+
+@pytest.fixture(scope='module')
+def written(tree, tmp_path_factory):
+    directory = tmp_path_factory.mktemp('species')
+    return write_species(tree, str(directory), 'linden', card=32), directory
+
+
+@needs_gl
+def test_the_species_names_files_that_exist_beside_it(written):
+    species, directory = written
+    assert isinstance(species, TreeSpecies) and species.name == 'linden'
+    for name in (species.mesh, species.solidTexture, species.foliageTexture, species.impostor):
+        assert os.path.exists(os.path.join(directory, name)), name
+
+
+@needs_gl
+def test_the_mesh_holds_the_bark_and_the_foliage_under_the_keys_the_field_reads(written, tree):
+    species, directory = written
+    with np.load(os.path.join(directory, species.mesh)) as arrays:
+        for keys, expected in ((SOLID_KEYS, tree.bark), (FOLIAGE_KEYS, tree.foliage)):
+            positions, normals, uvs, indices = (arrays[key] for key in keys)
+            assert len(positions) == len(normals) == len(uvs) == len(expected.positions)
+            assert len(indices) == len(expected.indices)
+            assert positions.dtype == np.float32 and indices.max() < len(positions)
+
+
+@needs_gl
+def test_the_foliage_texture_carries_the_leaf_colour_the_cards_had_as_vertex_colours(written):
+    species, directory = written
+    leaf = np.asarray(Image.open(os.path.join(directory, species.foliageTexture)).convert('RGBA')).astype(float)
+    weight = leaf[..., 3]
+    colour = (leaf[..., :3] * weight[..., None]).sum(axis=(0, 1)) / weight.sum()
+    assert colour[1] > colour[0] and colour[1] > colour[2], colour
+
+
+@needs_gl
+def test_the_card_is_as_wide_as_the_picture_is_and_the_species_reads_back_from_its_json(written):
+    species, directory = written
+    with Image.open(os.path.join(directory, species.impostor)) as card:
+        assert species.cardWidth == pytest.approx(card.width / card.height, rel=1e-3)
+    with open(os.path.join(directory, 'linden.json')) as handle:
+        again = TreeSpecies.from_json(json.load(handle)).beside(str(directory))
+    assert again.name == 'linden' and again.mesh == os.path.join(str(directory), species.mesh)

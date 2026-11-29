@@ -13,6 +13,7 @@ from opengl_trees.build import grow
 from opengl_trees.document import TreeDocument
 from opengl_trees.impostor import (
     Impostor,
+    bake_card,
     bake_impostor,
     impostor_card,
     view_frames,
@@ -105,3 +106,13 @@ def test_a_bake_in_a_program_run_for_a_few_frames_still_draws_every_view(tmp_pat
     done = subprocess.run([sys.executable, '-c', BOUNDED], env=environment, capture_output=True, text=True,
                           timeout=240, cwd=str(tmp_path))
     assert 'baked (32, 32, 4)' in done.stdout, done.stderr[-1500:]
+
+
+@needs_gl
+def test_a_card_is_the_tree_alone_cropped_to_its_edges(tree):
+    picture, aspect = bake_card(tree, size=32, supersample=16)
+    assert picture.shape[2] == 4 and picture.dtype == np.uint8
+    assert aspect == pytest.approx(picture.shape[1] / picture.shape[0])
+    assert (picture[0, :, 3] > 0).any() and (picture[:, 0, 3] > 0).any(), 'touching the crop on every side'
+    assert (picture[-1, :, 3] > 0).any() and (picture[:, -1, 3] > 0).any()
+    assert 0.3 < aspect < 3.0

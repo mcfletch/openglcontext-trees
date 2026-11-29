@@ -1,0 +1,72 @@
+"""A grown tree as a species of the engine's vegetation field.
+
+``VegetationField`` draws a forest from :class:`~OpenGLContext.scenegraph.vegetation.field.TreeSpecies`:
+the near tree as a ``.npz`` of named arrays (the wood, and the cards the leaves are on), a texture
+for each, and the card the tree becomes at a distance. :func:`write_species` writes those files for a
+grown tree and the species that names them.
+
+The field's meshes carry no vertex colours, so the leaf texture is the leaf picture painted in the
+tree's own leaf colour.
+"""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any
+
+import numpy as np
+from OpenGLContext.atomicfiles import staged_file
+from OpenGLContext.scenegraph.vegetation.field import FOLIAGE_KEYS, SOLID_KEYS, TreeSpecies
+from PIL import Image
+
+from opengl_trees.build import GrownTree
+from opengl_trees.foliage import leaf_atlas, tone_colours
+from opengl_trees.impostor import DEFAULT_CARD, bake_card
+from opengl_trees.mesh import MeshArrays
+from opengl_trees.textures import bark_maps
+
+__all__ = ['write_species']
+
+#: The brightness the leaf picture is painted at, matching the mid-crown card of the tree's own meshes.
+LEAF_BRIGHTNESS = 1.15
+
+
+def _arrays(keys: tuple[str, ...], mesh: MeshArrays) -> dict[str, np.ndarray]:
+    positions, normals, texcoords, indices = keys
+    return {positions: mesh.positions.astype(np.float32), normals: mesh.normals.astype(np.float32),
+            texcoords: mesh.texcoords.astype(np.float32), indices: mesh.indices.astype(np.uint32)}
+
+
+def _leaf_picture(tree: GrownTree) -> Image.Image:
+    parameters = tree.grove.parameters
+    atlas = np.asarray(leaf_atlas(parameters.leaf_type, seed=tree.document.seed, spray=parameters.leaf_spray)
+                       .convert('RGBA')).astype(float)
+    tint = np.clip(tone_colours(np.array([parameters.leaf_tone]))[0] * LEAF_BRIGHTNESS, 0.0, 1.0)
+    painted = atlas.copy()
+    painted[..., :3] = np.clip(atlas[..., :3] * tint[None, None, :], 0.0, 255.0)
+    return Image.fromarray(painted.astype(np.uint8), 'RGBA')
+
+
+def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAULT_CARD) -> TreeSpecies:
+    """Write ``tree`` into ``directory`` as the files of a species called ``name``; the species, files beside it.
+
+    Writes ``<name>.npz`` (the near tree), ``<name>_bark.png``, ``<name>_leaf.png``, ``<name>_card.png`` (the
+    tree seen from the side, ``card`` pixels along its longer side) and ``<name>.json``, the species as a
+    baked world carries one. The species names the files as given here, relative to ``directory``.
+    """
+    os.makedirs(directory, exist_ok=True)
+    mesh = '%s.npz' % name
+    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, tree.bark), **_arrays(FOLIAGE_KEYS, tree.foliage)}
+    with staged_file(os.path.join(directory, mesh)) as handle:
+        np.savez_compressed(handle, **arrays)
+    parameters = tree.grove.parameters
+    bark = np.clip(bark_maps(parameters.bark_tone, seed=tree.document.seed).base * 255.0, 0, 255).astype(np.uint8)
+    Image.fromarray(bark, 'RGB').save(os.path.join(directory, '%s_bark.png' % name))
+    _leaf_picture(tree).save(os.path.join(directory, '%s_leaf.png' % name))
+    picture, width = bake_card(tree, size=card)
+    Image.fromarray(picture, 'RGBA').save(os.path.join(directory, '%s_card.png' % name))
+    species = TreeSpecies(name=name, mesh=mesh, solidTexture='%s_bark.png' % name,
+                          foliageTexture='%s_leaf.png' % name, impostor='%s_card.png' % name, cardWidth=width)
+    with staged_file(os.path.join(directory, '%s.json' % name), 'w', encoding='utf-8') as handle:
+        json.dump(species.to_json(), handle, indent=2)
+    return species

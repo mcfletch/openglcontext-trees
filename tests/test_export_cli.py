@@ -34,3 +34,16 @@ def test_a_file_that_is_no_tree_is_refused(tmp_path, capsys):
     assert capsys.readouterr().err
     with pytest.raises(SystemExit):
         build_parser().parse_args(['--species', 'no such tree'])
+
+
+def test_the_vegetation_files_are_written_beside_the_chain_on_request(tmp_path, capsys):
+    from OpenGLContext.testing.glcontext import gl_available
+
+    if not gl_available():
+        pytest.skip('no GL context here')
+    status = main(['--species', 'linden', '--seasons', '7', '--out', str(tmp_path / 't.glb'),
+                   '--no-impostor', '--vegetation', str(tmp_path / 'forest')])
+    assert status == 0
+    assert sorted(path.name for path in (tmp_path / 'forest').iterdir()) == [
+        'linden.json', 'linden.npz', 'linden_bark.png', 'linden_card.png', 'linden_leaf.png']
+    assert 'species linden' in capsys.readouterr().out

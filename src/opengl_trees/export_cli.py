@@ -5,7 +5,8 @@
 
 The tree is grown from the options the editor takes (or opened from a ``.glb`` it saved), cut
 into levels (:mod:`opengl_trees.lod`), photographed into an atlas (:mod:`opengl_trees.impostor`)
-and written as one ``MSFT_lod`` glb (:func:`opengl_trees.export.write_tree_lod`).
+and written as one ``MSFT_lod`` glb (:func:`opengl_trees.export.write_tree_lod`). ``--vegetation`` also writes the tree as a species of the engine's
+vegetation field (:mod:`opengl_trees.species`).
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from opengl_trees.editor.app import add_document_arguments, starting_document
 from opengl_trees.export import write_tree_lod
 from opengl_trees.impostor import DEFAULT_SUPERSAMPLE, DEFAULT_TILE, DEFAULT_VIEWS, ImpostorError
 from opengl_trees.lod import DEFAULT_COVERAGE, DEFAULT_SHARES, DEFAULT_SIDES, lod_levels
+from opengl_trees.species import write_species
 
 __all__ = ['build_parser', 'main']
 
@@ -37,6 +39,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--tile', type=int, default=DEFAULT_TILE, help='pixels along each side of a view')
     parser.add_argument('--supersample', type=int, default=DEFAULT_SUPERSAMPLE,
                         help='how many times larger than a tile a view is drawn')
+    parser.add_argument('--vegetation', default=None, metavar='DIRECTORY',
+                        help="also write the files of the engine's vegetation field species to DIRECTORY")
     parser.add_argument('--sidecars', action='store_true',
                         help='keep the finer levels in files beside the .glb, read when a tree is near')
     return parser
@@ -55,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
         tree = grow(document)
         levels = lod_levels(tree, tuple(arguments.shares), tuple(arguments.coverage), sides[:count])
         out = arguments.out or path.replace('.glb', '_lod.glb')
+        if arguments.vegetation:
+            species = write_species(tree, arguments.vegetation, document.species or 'tree')
+            print('species %s in %s' % (species.name, arguments.vegetation))
         written = write_tree_lod(tree, out, levels, views=arguments.views, tile=arguments.tile,
                                  supersample=arguments.supersample, impostor=not arguments.no_impostor,
                                  sidecars=arguments.sidecars)
