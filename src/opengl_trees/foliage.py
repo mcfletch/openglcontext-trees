@@ -432,13 +432,16 @@ def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarra
     """The share of its leaves each twig at ``ends`` carries, from the light and the pads; ``None`` for all of them.
 
     With pads, the light says where a pad may stand (twigs open to the sky) and the pads say which twigs
-    carry leaves; without, the light alone sets the share.
+    carry leaves; without, the light alone sets the share. A pad is ``clump_size`` across on a crown as
+    wide as the crown limit allows and smaller in proportion on a younger, narrower one.
     """
     lit = _lit(ends, parameters) if parameters.foliage_light > 0.0 else None
     if parameters.clump_size <= 0.0:
         return lit
     eligible = None if lit is None else lit >= 0.5
-    return clump_pattern(ends, parameters.clump_size, parameters.clump_gaps, seed, eligible)
+    width = float(max(np.ptp(ends[:, 0]), np.ptp(ends[:, 2])))
+    size = parameters.clump_size * min(max(width / (2.0 * parameters.crown_limit), 0.3), 1.0)
+    return clump_pattern(ends, size, parameters.clump_gaps, seed, eligible)
 
 
 def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters, seed: int = 0,

@@ -163,7 +163,7 @@ class Grove:
         p = self.parameters
         sk, bd = self.skeleton, self.buds
         before = sk.n
-        if p.flush < 1.0 and self.season > 0 and self.rng.random() >= p.flush:
+        if self.season > 0 and math.floor((self.season + 1) * p.flush) == math.floor(self.season * p.flush):
             self.season += 1
             return SeasonReport(self.season, before, 0, 0, 0)
         live = np.flatnonzero(bd['alive'])
@@ -479,7 +479,8 @@ class Grove:
         sk = self.skeleton
         return girth.radii(sk['parent'], self.parameters.tip_radius, self.parameters.pipe_exponent,
                            sk['carried'], age=self.season - sk['born'], rate=self.parameters.girth_rate,
-                           order=sk['order'], limb_girth=self.parameters.limb_girth)
+                           order=sk['order'], limb_girth=self.parameters.limb_girth,
+                           age_exponent=self.parameters.girth_age)
 
     def pipe_radii(self) -> np.ndarray:
         """The radii the pipe model alone gives, which say how many twigs a branch carries."""

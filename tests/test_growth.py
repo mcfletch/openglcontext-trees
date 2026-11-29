@@ -604,12 +604,13 @@ def test_a_resting_season_adds_and_sheds_nothing():
 
 
 def test_an_oak_has_the_trunk_of_its_age():
-    """Base diameters of an open-grown oak: about 1.1 m at 50 years, 1.4 at 70 and 1.8 at 100."""
+    """Base diameters of an open-grown oak: about 0.9 m at 50 years, 1.3 at 70 and 1.8 at 100, and its height 17, 24 and 30 m."""
     grove = Grove(preset('oak'), seed=2)
-    for season, low, high in ((50, 0.9, 1.4), (70, 1.2, 1.7), (100, 1.5, 2.2)):
+    for season, low, high, tall in ((50, 0.7, 1.2, 14.0), (70, 1.1, 1.5, 20.0), (100, 1.5, 2.2, 26.0)):
         grove.grow(season - grove.season)
         diameter = 2.0 * float(grove.radii()[grove.roots[0]])
         assert low < diameter < high, (season, diameter)
+        assert tall < height(grove) <= 30.0, (season, height(grove))
 
 
 def test_a_mature_oak_has_one_trunk_that_rises_straight_before_its_limbs_divide():

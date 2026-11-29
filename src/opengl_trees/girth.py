@@ -8,7 +8,7 @@ chain of single children keeps one radius and a branch point steps it up.
 
 A branch also thickens each season whatever it carries, as a stem does: its
 radius is at least ``tip_radius + rate * age ** AGE_EXPONENT``, ageing slowing
-as it goes. A twig of the model stands for many finer ones, so the pipe sum
+as it goes (the exponent is the tree's ``girth_age``). A twig of the model stands for many finer ones, so the pipe sum
 alone gives a trunk thinner than a tree of that height has. The ageing is a
 floor on each branch's own radius and is not carried up the tree, so the pipe
 sums stay those of the tips.
@@ -26,14 +26,14 @@ AGE_EXPONENT = 0.7
 def radii(parent: np.ndarray, tip_radius: float, exponent: float,
           carried: np.ndarray | None = None, age: np.ndarray | None = None,
           rate: float = 0.0, order: np.ndarray | None = None,
-          limb_girth: float = 1.0) -> np.ndarray:
+          limb_girth: float = 1.0, age_exponent: float = AGE_EXPONENT) -> np.ndarray:
     """The radius at the end of each node, for a structure in which parents come first.
 
     Every node counts, including ones shed from the tree: a branch that has
     fallen has still thickened the limb it grew from. ``carried`` is the
     ``r ** n`` of branches shed from each node and no longer in the arrays.
     ``age`` is each node's age in seasons and ``rate`` the thickening, metres
-    per season to the power :data:`AGE_EXPONENT`; without them a branch is as
+    per season to the power ``age_exponent`` (:data:`AGE_EXPONENT` unless given); without them a branch is as
     thick as the pipe model says and no more. With them it is the thicker of
     the two, which keeps a parent at least as thick as its children: it is both
     older and carries more. ``order`` is each node's order of branching, 0 for the
@@ -46,7 +46,7 @@ def radii(parent: np.ndarray, tip_radius: float, exponent: float,
         return np.asarray(pipe)
     years = np.maximum(np.asarray(age, float), 0.0)
     share = 1.0 if order is None else limb_girth ** np.asarray(order, float)
-    return np.asarray(np.maximum(pipe, tip_radius + rate * share * years ** AGE_EXPONENT))
+    return np.asarray(np.maximum(pipe, tip_radius + rate * share * years ** age_exponent))
 
 
 def power_sums(parent: np.ndarray, tip_radius: float, exponent: float,

@@ -45,7 +45,7 @@ PRESETS: dict[str, TreeParameters] = {
         crown_limit=12.0, shadow_strength=0.2, crown_base=0.35, limb_girth=0.3, pipe_exponent=2.4, girth_rate=0.07, leaf_blue=0.12),
     # Broad, crooked limbs and a spreading crown.
     'oak': _species(
-        shed_limit=5000, girth_rate=0.036, bud_lifetime=3, phyllotaxis='spiral', branching_angle=64.0,
+        shed_limit=5000, girth_rate=0.009, girth_age=1.0, bud_lifetime=3, phyllotaxis='spiral', branching_angle=64.0,
         apical_control=0.6, trunk_control=0.75, trunk_height=10.0, tropism=0.05, noise=0.08, inertia=1.5, light_seeking=0.4, plagiotropism=0.3,
         shadow_depth=8, shadow_strength=0.25, shadow_decay=2.5, crown_base=0.4, grace_seasons=2,
         shed_threshold=0.1, alpha=3.4, max_shoot=1, flush=0.4, pipe_exponent=2.5,

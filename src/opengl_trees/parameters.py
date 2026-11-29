@@ -97,8 +97,8 @@ class TreeParameters:
         'until a mature crown only fills out. 0 keeps its vigor for ever.')
     flush: float = _number(
         1.0, 'Growing seasons', 'Growth', 0.05, 1.0, 0.05, '',
-        'The share of seasons the trees grow in; in the rest they stand still. Below 1 a tree grows more slowly, '
-        'so that a season is nearer a year. The first season always grows.')
+        'The share of seasons the trees grow in, spread evenly through the run; in the rest they stand still. '
+        'Below 1 a tree grows more slowly, so that a season is nearer a year. The first season always grows.')
     crown_roundness: float = _number(
         0.0, 'Crown roundness', 'Growth', 0.0, 1.0, 0.05, '',
         'How far the space a crown grows in is an ellipsoid and not a cylinder: 0 lets branches reach the crown '
@@ -199,6 +199,9 @@ class TreeParameters:
         0.012, 'Trunk growth', 'Girth', 0.0, 0.1, 0.001, 'm',
         'How fast every branch thickens with age, whatever it carries: its radius is at least the '
         'twig radius plus this times age (in seasons) to the power 0.7.')
+    girth_age: float = _number(
+        0.7, 'Girth ageing', 'Growth', 0.4, 1.2, 0.05, '',
+        'The power of age a branch thickens by: below 1 a stem thickens ever more slowly, at 1 by the same amount every season.')
     limb_girth: float = _number(
         1.0, 'Limb thickening', 'Girth', 0.0, 1.0, 0.05, '',
         'The share of the trunk\'s thickening with age that a branch takes, once for each order of '
@@ -239,7 +242,8 @@ class TreeParameters:
         '0 puts leaves on every twig.')
     clump_size: float = _number(
         0.0, 'Clump size', 'Foliage', 0.0, 10.0, 0.1, 'm',
-        'The width of the pads of foliage that separate lobes of the crown, as an oak\'s are. 0 leaves foliage even.')
+        'The width of the pads of foliage that separate lobes of the crown, as an oak\'s are, on a crown as wide as its '
+        'limit; a narrower crown has smaller pads. 0 leaves foliage even.')
     clump_gaps: float = _number(
         0.3, 'Clump gaps', 'Foliage', 0.0, 0.8, 0.05, '',
         'The share of the foliage between pads that is open sky. Used where Clump size is above 0.')
