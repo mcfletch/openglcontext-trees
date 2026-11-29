@@ -58,3 +58,13 @@ def test_selecting_rows_keeps_them_in_order_and_drops_the_rest():
     assert skeleton.n == 3 and skeleton['born'].tolist() == [0, 2, 4]
     skeleton.append(2, born=9)
     assert skeleton['born'].tolist() == [0, 2, 4, 9, 9]
+
+
+def test_a_masked_skeleton_has_another_alive_column_and_leaves_the_original_alone():
+    skeleton = Skeleton()
+    skeleton.append(4, parent=[-1, 0, 1, 2])
+    mask = np.array([True, True, False, False])
+    masked = skeleton.masked(mask)
+    assert masked['alive'].tolist() == mask.tolist()
+    assert skeleton['alive'].tolist() == [True] * 4
+    assert masked['parent'].tolist() == skeleton['parent'].tolist() and masked.n == 4

@@ -9,6 +9,7 @@ after its parent, which is what lets the walks over the tree in
 """
 from __future__ import annotations
 
+import copy
 from collections.abc import Mapping
 from typing import Any
 
@@ -104,6 +105,18 @@ class Skeleton(Columns):
     direction the branch's random bend was last drawn toward, carried along it so
     the bends are long curves.
     """
+
+    def masked(self, alive: np.ndarray) -> Skeleton:
+        """A copy of the skeleton, sharing its columns, with ``alive`` as its alive column."""
+        mask = np.asarray(alive, bool)
+        if mask.shape != (self.n,):
+            raise ValueError('%d rows asked of a skeleton of %d' % (len(mask), self.n))
+        view = copy.copy(self)
+        view._data = dict(self._data)  # noqa: SLF001 a copy of this class, sharing its columns
+        column = np.zeros_like(self._data['alive'])
+        column[:self.n] = mask
+        view._data['alive'] = column  # noqa: SLF001 a copy of this class, sharing its columns
+        return view
 
     def __init__(self, capacity: int = 1024) -> None:
         super().__init__({
