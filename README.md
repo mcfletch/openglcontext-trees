@@ -52,7 +52,7 @@ Region, biome, nutrients and wind change how a species grows. Poor ground lowers
 
 ## Game assets
 
-`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk, and `oglc-trees-forest` draws hundreds of thousands of grown trees with the engine's vegetation field and times a walk through them. [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
+`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk, and `oglc-trees-forest` bakes hundreds of thousands of grown trees as a world, as the forest demo's is, mounts it and times a walk through it (`pip install opengl_trees[forest]`). [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
 
 ## The saved file
 

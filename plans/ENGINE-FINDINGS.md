@@ -34,7 +34,7 @@ Fix: a reserved-edge setting on `ViewLayout` that the named arrangements respect
 
 ## A vegetation field chooses what to draw by scanning every tree
 
-`VegetationField.update` runs on the render thread and reads all of the forest each time the camera has moved or turned enough to choose again: `InstancedMeshLOD.compute_pending` for the near trees and `_cards_in_view` with the instance rows for each species' cards. For 230 000 trees that is 6 to 8 ms without a view matrix and 18 to 24 ms with one (`oglc-trees-forest --benchmark`, four such frames in 120 at a walking pace), a frame in which a 60 fps game misses its time. The cost is linear in the trees, so a million-tree forest would be about 80 ms.
+A world's forest is a table that `TilesTerrain` mounts whole (230 000 trees in 0.05 s), so every tree is resident, and `VegetationField.update` runs on the render thread and reads all of it each time the camera has moved or turned enough to choose again: `InstancedMeshLOD.compute_pending` for the near trees and `_cards_in_view` with the instance rows for each species' cards. For 230 000 trees that is 6 to 8 ms without a view matrix and 18 to 24 ms with one (`oglc-trees-forest --benchmark`, four such frames in 120 at a walking pace), a frame in which a 60 fps game misses its time. The cost is linear in the trees, so a million-tree forest would be about 80 ms.
 
 Workaround here: none; the benchmark reports it.
 

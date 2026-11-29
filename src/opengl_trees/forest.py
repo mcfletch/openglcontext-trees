@@ -5,14 +5,16 @@
 
 A handful of variants of the tree (the seed changes from one to the next) are grown and written as
 species (:func:`opengl_trees.species.write_species`), the trees are scattered over a square of ground,
-and :class:`~OpenGLContext.scenegraph.vegetation.VegetationField` draws them: near trees as one
-instanced mesh each, the rest as cards chosen against the view. ``--benchmark`` walks a camera across
+and the whole is baked as a world by the editor's baker: a tileset with a table of the trees beside it,
+which the engine mounts as ``TilesTerrain`` does for the forest demo. ``VegetationField`` then draws
+them: near trees as one instanced mesh each, the rest as cards chosen against the view. ``--benchmark`` walks a camera across
 the forest in an offscreen context without a window and prints what the field and the frame cost.
 """
 from __future__ import annotations
 
 import argparse
 import math
+import os
 import resource
 import sys
 import tempfile
@@ -26,8 +28,11 @@ from OpenGL.GL import GL_RGB, GL_UNSIGNED_BYTE, glFinish, glReadPixels
 from OpenGLContext.context import Context
 from OpenGLContext.contextdefinition import ContextDefinition
 from OpenGLContext.scenegraph import basenodes, surfaces
+from OpenGLContext.scenegraph.tilesterrain import TilesTerrain
 from OpenGLContext.scenegraph.vegetation import VegetationField
 from OpenGLContext.viewer import framing
+from OpenGLContext_editor.bake.driver import bake_world
+from OpenGLContext_editor.bake.vegetation import VegetationLayer
 from PIL import Image
 
 from opengl_trees.build import GrownTree, grow
@@ -36,7 +41,8 @@ from opengl_trees.editor.app import add_document_arguments, starting_document
 from opengl_trees.impostor import ImpostorError
 from opengl_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
 
-__all__ = ['Stand', 'stand', 'tree_height', 'build_forest', 'Measure', 'benchmark', 'main']
+__all__ = ['Stand', 'stand', 'tree_height', 'Forest', 'build_forest', 'load_forest', 'Measure', 'benchmark',
+           'main']
 
 #: Metres of ground each tree has when the forest is as dense as a wood: about 14 m by 14 m.
 DEFAULT_SPACING = 14.0
@@ -85,28 +91,51 @@ def tree_height(tree: GrownTree) -> float:
     return float(skeleton['end'][skeleton['alive']][:, 1].max())
 
 
-def build_forest(document: TreeDocument, count: int, variants: int, directory: str,
-                 near_triangles: int = DEFAULT_NEAR_TRIANGLES, spacing: float = DEFAULT_SPACING,
-                 shadows: bool = False) -> tuple[VegetationField, Stand, list[float]]:
-    """The field of ``count`` trees grown from ``document``, the stand they are on and the height of each kind.
+@dataclass(frozen=True)
+class Forest:
+    """A forest baked as a world: its tileset, where its trees stand and the height of each kind."""
 
-    The kinds are the document's tree grown from ``variants`` seeds, written as species into ``directory``.
+    tileset: str
+    ground: Stand
+    heights: list[float]
+    baked: str
+
+
+def build_forest(document: TreeDocument, count: int, variants: int, directory: str,
+                 near_triangles: int = DEFAULT_NEAR_TRIANGLES, spacing: float = DEFAULT_SPACING) -> Forest:
+    """Bake ``count`` trees grown from ``document`` into a world under ``directory``.
+
+    The kinds are the document's tree grown from ``variants`` seeds, written as species into
+    ``directory/species``. The world is what the engine's forest demo is: a tileset with a table
+    of the trees beside it and the species copied in, which :func:`load_forest` mounts.
     """
+    species_directory = os.path.join(directory, 'species')
     kinds, heights = [], []
     for index in range(variants):
         tree = grow(TreeDocument(document.parameters, document.environment, document.seed + index,
                                  document.trees, document.spacing, document.species, document.time_of_year,
                                  document.health))
         name = '%s%d' % ((document.species or 'tree').replace(' ', '_'), index)
-        kinds.append(write_species(tree, directory, name, near_triangles=near_triangles).beside(directory))
+        kinds.append(write_species(tree, species_directory, name, near_triangles=near_triangles)
+                     .beside(species_directory))
         heights.append(tree_height(tree))
     ground = stand(count, variants, spacing, seed=document.seed)
-    scale = np.asarray(heights, np.float32)[ground.kinds]
     rng = np.random.default_rng(document.seed + 1)
-    field = VegetationField(ground.positions, ground.yaws,
-                            scale * rng.uniform(1.0 - HEIGHT_SPREAD, 1.0 + HEIGHT_SPREAD, count).astype(np.float32),
-                            kinds, species_id=ground.kinds, shadows=shadows)
-    return field, ground, heights
+    scale = np.asarray(heights, np.float32)[ground.kinds] * rng.uniform(
+        1.0 - HEIGHT_SPREAD, 1.0 + HEIGHT_SPREAD, count).astype(np.float32)
+    layer = VegetationLayer(ground.positions, scale, kinds, yaws=ground.yaws, species_id=ground.kinds)
+    world = os.path.join(directory, 'world')
+    result = bake_world([layer], world)
+    return Forest(os.path.join(world, 'tileset.json'), ground, heights, result.summary())
+
+
+def load_forest(tileset: str) -> VegetationField:
+    """The forest a baked world carries, as the engine mounts it: ``TilesTerrain``'s vegetation field."""
+    mounted = TilesTerrain(tileset)
+    field = mounted.vegetation
+    if not isinstance(field, VegetationField):
+        raise ValueError('%s carries no forest' % (tileset,))
+    return field
 
 
 def _ground(extent: float) -> Any:
@@ -219,6 +248,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help='triangles in the near mesh of each kind (default %d)' % DEFAULT_NEAR_TRIANGLES)
     parser.add_argument('--spacing', type=float, default=DEFAULT_SPACING,
                         help='metres of ground for each tree, along a side (default %g)' % DEFAULT_SPACING)
+    parser.add_argument('--world', default=None, metavar='DIRECTORY',
+                        help='bake the world here and keep it (default: a temporary directory)')
+    parser.add_argument('--bake-only', action='store_true', help='bake the world and leave')
     parser.add_argument('--picture', default=None, metavar='PNG', help='with --benchmark, save the last frame')
     parser.add_argument('--benchmark', type=int, default=0, metavar='FRAMES',
                         help='walk this many frames offscreen, print what they cost and leave')
@@ -234,15 +266,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     directory = tempfile.TemporaryDirectory(prefix='oglc-trees-forest')
     started = time.perf_counter()
+    world = arguments.world or directory.name
     try:
-        field, ground, heights = build_forest(document, arguments.count, arguments.variants, directory.name,
-                                              arguments.near_triangles, arguments.spacing)
+        forest = build_forest(document, arguments.count, arguments.variants, world,
+                              arguments.near_triangles, arguments.spacing)
     except (ImpostorError, ValueError) as error:
         print('no forest: %s' % error, file=sys.stderr)
         return 1
-    print('%d trees of %d kinds (%s m tall) on %.0f m of ground, made in %.1f s' % (
-        field.tree_count, arguments.variants, ' '.join('%.0f' % h for h in heights), ground.extent,
-        time.perf_counter() - started), flush=True)
+    ground = forest.ground
+    print('%d trees of %d kinds (%s m tall) on %.0f m of ground, baked in %.1f s: %s'
+          % (arguments.count, arguments.variants, ' '.join('%.0f' % h for h in forest.heights), ground.extent,
+             time.perf_counter() - started, forest.baked), flush=True)
+    if arguments.bake_only:
+        print('world: %s' % forest.tileset)
+        return 0
+    started = time.perf_counter()
+    field = load_forest(forest.tileset)
+    print('mounted %d trees in %.2f s' % (field.tree_count, time.perf_counter() - started), flush=True)
     if arguments.benchmark:
         try:
             measure = benchmark(field, ground, arguments.benchmark, picture=arguments.picture)

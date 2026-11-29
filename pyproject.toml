@@ -40,7 +40,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-timeout"]
+# oglc-trees-forest bakes a forest as a world with the editor's baker.
+forest = ["OpenGLContext-editor"]
+test = ["pytest", "pytest-timeout", "OpenGLContext-editor"]
 dev = [
     "opengl_trees[test]",
     "mypy",

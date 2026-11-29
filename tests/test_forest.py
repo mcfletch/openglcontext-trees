@@ -1,4 +1,6 @@
 """A forest of hundreds of thousands of grown trees, chosen from and drawn by the engine's vegetation field."""
+import json
+import os
 import time
 
 import numpy as np
@@ -8,7 +10,7 @@ from OpenGLContext.testing.glcontext import gl_available
 
 from opengl_trees.build import grow
 from opengl_trees.document import TreeDocument
-from opengl_trees.forest import Measure, build_forest, stand, tree_height
+from opengl_trees.forest import Measure, build_forest, load_forest, stand, tree_height
 from opengl_trees.forest import main as forest_main
 from opengl_trees.presets import preset
 from opengl_trees.species import write_species
@@ -68,18 +70,26 @@ def species_files(tmp_path_factory):
     return kinds, tree_height(tree)
 
 
-def test_the_field_chooses_what_to_draw_from_hundreds_of_thousands_of_trees_in_milliseconds(species_files):
+def test_a_world_of_hundreds_of_thousands_of_trees_is_baked_mounted_and_chosen_from_in_milliseconds(
+        species_files, tmp_path):
+    from OpenGLContext_editor.bake.driver import bake_world
+    from OpenGLContext_editor.bake.vegetation import VegetationLayer
+
     kinds, height = species_files
     ground = stand(HUNDREDS_OF_THOUSANDS, len(kinds), spacing=7.0)
-    field = VegetationField(ground.positions, ground.yaws, np.full(len(ground.yaws), height, np.float32),
-                            kinds, species_id=ground.kinds, shadows=False)
+    layer = VegetationLayer(ground.positions, np.full(len(ground.yaws), height, np.float32), kinds,
+                            yaws=ground.yaws, species_id=ground.kinds)
+    started = time.perf_counter()
+    bake_world([layer], str(tmp_path))
+    field = load_forest(str(tmp_path / 'tileset.json'))
+    assert time.perf_counter() - started < 20.0
     assert field.tree_count == HUNDREDS_OF_THOUSANDS
     timings = []
     for step in range(30):
         at = (0.0, 1.7, -50.0 - 4.0 * step)
-        started = time.perf_counter()
+        begun = time.perf_counter()
         field.update(at)
-        timings.append((time.perf_counter() - started) * 1000.0)
+        timings.append((time.perf_counter() - begun) * 1000.0)
     assert field.selections > 5, 'the camera moved far enough to choose again'
     assert np.median(timings) < 5.0, np.median(timings)
     assert max(timings) < 250.0, max(timings)
@@ -97,11 +107,22 @@ def test_a_small_forest_is_walked_and_drawn_in_an_offscreen_context(tmp_path, ca
     assert (picture[..., 1] > picture[..., 0] + 15).mean() > 0.02, 'ground and leaves are in the frame'
 
 
-def test_the_forest_is_built_from_variants_of_the_document(tmp_path):
-    if not gl_available():
-        pytest.skip('no GL context here')
+@needs_gl
+def test_the_forest_is_baked_as_a_world_and_mounted_as_the_engine_mounts_one(tmp_path):
     document = TreeDocument(SMALL, seed=3, species='maple')
-    field, ground, heights = build_forest(document, 200, 2, str(tmp_path), near_triangles=3000)
-    assert isinstance(field, VegetationField) and field.tree_count == 200 and len(heights) == 2
+    forest = build_forest(document, 200, 2, str(tmp_path), near_triangles=3000)
+    assert os.path.exists(forest.tileset) and len(forest.heights) == 2 and forest.ground.kinds.max() == 1
+    assert os.path.exists(tmp_path / 'world' / 'trees.npz') and os.path.isdir(tmp_path / 'world' / 'trees')
+    field = load_forest(forest.tileset)
+    assert isinstance(field, VegetationField) and field.tree_count == 200
     assert len(field.species) == 2 and field.species[0].name != field.species[1].name
-    assert ground.kinds.max() == 1
+    assert all(os.path.exists(entry.mesh) for entry in field.species), 'the species are copied into the world'
+
+
+def test_a_world_with_no_forest_is_refused(tmp_path):
+    tileset = tmp_path / 'tileset.json'
+    tileset.write_text(json.dumps({
+        'asset': {'version': '1.1'}, 'geometricError': 10.0,
+        'root': {'boundingVolume': {'box': [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]}, 'geometricError': 0.0}}))
+    with pytest.raises(ValueError, match='carries no forest'):
+        load_forest(str(tileset))

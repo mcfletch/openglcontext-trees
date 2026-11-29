@@ -57,7 +57,7 @@ coverage figures are arguments of the exporter.
 
 ## What landed
 
-- A forest of 230 000 trees (`forest.py`, `oglc-trees-forest`) is the scale to test at, as the forest demo's is. The
+- A forest of 230 000 trees (`forest.py`, `oglc-trees-forest`) is the scale to test at, as the forest demo's is, and through the demo's own path: `VegetationLayer` baked beside a tileset, mounted by `TilesTerrain`. The
   near mesh of a species has a triangle budget (`level_within`, 8 000 by default); the 5 to 8 ms frame and the
   20 ms choice are in docs/game-assets.md.
 - `lod.py`, `impostor.py`, `export.py` (`write_tree_lod`), `export_cli.py` (`oglc-trees-export`), `species.py`

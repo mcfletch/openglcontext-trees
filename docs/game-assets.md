@@ -99,20 +99,28 @@ height in metres.
 ## A forest of hundreds of thousands
 
 The `MSFT_lod` chain is for trees placed one by one: each copy is its own scene that chooses its own level, so
-a scene of 100 000 of them is 100 000 scenes. A forest of that size is drawn by `VegetationField` from species
-files, which draw the trees within the near radius (about 50 m) as one instanced mesh each and the rest as cards
-chosen against the view. `oglc-trees-forest` builds a forest of grown trees that way and walks a camera across it:
+a scene of 100 000 of them is 100 000 scenes. A forest of that size is a world, as the forest demo's is: a 3D
+Tiles tileset that streams its tiles on demand, with the trees in a table beside it
+(`OpenGLContext_editor.bake.vegetation.VegetationLayer`) and the species' files copied in. The tiles stream; the
+table does not, because what a tree is drawn as depends on its distance from the camera and not on the tile it
+stands in. `TilesTerrain` mounts the table whole as a `VegetationField`, which draws the trees within the near
+radius (about 50 m) as one instanced mesh each and the rest as cards chosen against the view.
+
+`oglc-trees-forest` grows the trees, writes the species, bakes such a world with the editor's baker, mounts it as the
+engine does and walks a camera across it:
 
 ```bash
 oglc-trees-forest --species maple --count 230000                    # walk it
 oglc-trees-forest --species maple --count 230000 --benchmark 120    # offscreen: what a frame and a selection cost
-oglc-trees-forest --species oak --count 230000 --spacing 7 --near-triangles 24000 --benchmark 120 --picture walk.png
+oglc-trees-forest --species oak --count 230000 --spacing 7 --near-triangles 24000 --world oakwood/ --bake-only
 ```
 
-The trees are one tree grown from `--variants` seeds (6 by default), each written as a species whose near mesh has
-`--near-triangles` triangles (8 000 by default), scattered on a jittered grid `--spacing` metres apart with heights
-within 20% of the grown tree's. The near mesh is the level of the tree with that many triangles, spent 30% on wood
-and 70% on leaf cards.
+`--world DIRECTORY` keeps the baked world (`tileset.json`, `trees.npz` and `trees/`), 8 MB for 230 000 trees, which
+a game mounts with `TilesTerrain` beside its own terrain tiles. The trees are one tree grown from `--variants` seeds
+(6 by default), each written as a species whose near mesh has `--near-triangles` triangles (8 000 by default),
+scattered on a jittered grid `--spacing` metres apart with heights within 20% of the grown tree's. The near mesh is
+the level of the tree with that many triangles, spent 30% on wood and 70% on leaf cards. The command needs
+`OpenGLContext-editor` (`pip install opengl_trees[forest]`).
 
 Measured on a Radeon 8060S at 960 by 540, 230 000 trees, 120 frames of a walk at 6 m/s:
 
@@ -120,12 +128,13 @@ Measured on a Radeon 8060S at 960 by 540, 230 000 trees, 120 frames of a walk at
 |---|---|---|---|---|---|
 | 14 m | 8 000 | 108 | 103 073 | 5.1 / 9.3 ms | 668 MB |
 | 14 m | 60 000 | 108 | 103 073 | 4.8 / 7.3 ms | 736 MB |
-| 7 m | 8 000 | 415 | 229 279 | 6.2 / 7.9 ms | 715 MB |
+| 7 m | 8 000 | 415 | 229 279 | 4.6 / 6.4 ms | 648 MB |
 | 7 m | 60 000 | 415 | 229 279 | 7.8 / 10.3 ms | 790 MB |
 
-Choosing what to draw takes 0.1 ms in the median frame and 18 to 24 ms in the four frames of 120 where the camera
-has moved far enough to choose again. The forest is made in about 25 seconds, most of it growing the 6 trees and
-baking their cards. The tests choose from 300 000 trees in `tests/test_forest.py`.
+Mounting the baked world takes 0.05 s. Choosing what to draw takes 0.1 ms in the median frame and 18 to 24 ms in
+the four frames of 120 where the camera has moved far enough to choose again. Baking takes about 25 seconds, most
+of it growing the 6 trees and baking their cards. The tests bake, mount and choose from 300 000 trees in
+`tests/test_forest.py`.
 
 ## Limits
 
