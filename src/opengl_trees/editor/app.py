@@ -52,7 +52,8 @@ from opengl_trees.editor.model import EditorModel
 from opengl_trees.editor.panel import ControlPanel
 from opengl_trees.editor.scene import TreeStage
 from opengl_trees.environment import NUTRIENT_LEVELS, REGIONS, Environment
-from opengl_trees.export import read_document, write_tree
+from opengl_trees.export import read_document, write_tree, write_tree_lod
+from opengl_trees.impostor import ImpostorError
 from opengl_trees.presets import names as species_names
 from opengl_trees.presets import preset
 from opengl_trees.seasons import SEASON_TIMES
@@ -87,7 +88,8 @@ class TreeEditorContext(MultiViewContext):  # pragma: no cover - needs a window
         self.model = EditorModel(self.config.document)
         self.stage = TreeStage()
         self.sg = self.stage.root
-        self.controls = ControlPanel(self.model, self.config.path, self.save, self.open, self.set_view)
+        self.controls = ControlPanel(self.model, self.config.path, self.save, self.open, self.set_view,
+                                     self.save_lod)
         self.overlays.push(self.controls.panel)
         self.model.listen(self._heard)
         self._docked_at = -1
@@ -149,7 +151,7 @@ class TreeEditorContext(MultiViewContext):  # pragma: no cover - needs a window
         return 1
 
     def _show(self) -> None:
-        self.stage.show(self.model.tree)
+        self.stage.show(self.model.shown())
         if self.views is not None and self._reframe and not self.model.growing:
             self._reframe = False
             self.frameViews()
@@ -173,7 +175,9 @@ class TreeEditorContext(MultiViewContext):  # pragma: no cover - needs a window
     def _heard(self, what: str) -> None:
         if what in ('species', 'document'):
             self._reframe = True
-        if what != 'tree':
+        if what == 'lod':
+            self._show()
+        elif what != 'tree':
             self.triggerRedraw(1)
 
     # -- the file -----------------------------------------------------------
@@ -188,6 +192,22 @@ class TreeEditorContext(MultiViewContext):  # pragma: no cover - needs a window
             self.controls.say('Not saved: %s' % error)
             return
         self.controls.say('Saved %s (%d KB)' % (path, len(data) // 1024))
+
+    def save_lod(self, path: str) -> None:
+        """Write the tree as a chain of levels of detail ending in an octahedral impostor."""
+        path = (path or 'tree.glb').replace('.glb', '') + '_lod.glb'
+        tree = self.model.tree if not self.model.growing else None
+        if tree is None:
+            self.controls.say('Wait for the tree to finish growing')
+            return
+        self.controls.say('Baking the levels and the impostor of %s ...' % path)
+        try:
+            written = write_tree_lod(tree, path, self.model.levels())
+        except (ImpostorError, OSError, ValueError) as error:
+            log.exception('saving %s failed', path)
+            self.controls.say('Not saved: %s' % error)
+            return
+        self.controls.say('Saved %s' % ', '.join(written))
 
     def open(self, path: str) -> None:
         """Replace the document with the one a saved tree carries."""

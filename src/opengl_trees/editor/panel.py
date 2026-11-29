@@ -37,7 +37,7 @@ from opengl_trees.parameters import GROUPS, LEAF_TYPES, PHYLLOTAXIS, controls
 from opengl_trees.presets import names as species_names
 from opengl_trees.seasons import HABITS, SEASON_TIMES, season_name
 
-__all__ = ['DockedPanel', 'ControlPanel', 'REGION_BIOME']
+__all__ = ['DockedPanel', 'ControlPanel', 'REGION_BIOME', 'LOD_CHOICES']
 
 #: What the biome list offers beside the region's own.
 REGION_BIOME = 'region default'
@@ -46,6 +46,8 @@ PANEL_COLUMNS = 44
 #: Fraction of the window the panel may take at most.
 MAXIMUM_SHARE = 0.40
 
+#: The levels of detail the panel offers, finest first.
+LOD_CHOICES = ('Full', 'Level 1', 'Level 2')
 _CHOICES = {'phyllotaxis': PHYLLOTAXIS, 'leaf_type': LEAF_TYPES, 'leaf_habit': HABITS}
 _CHOICE_GROUP = {'phyllotaxis': 'Branching', 'leaf_type': 'Foliage', 'leaf_habit': 'Foliage'}
 
@@ -99,8 +101,10 @@ class ControlPanel:
 
     def __init__(self, model: EditorModel, path: str, on_save: Callable[[str], None],
                  on_open: Callable[[str], None],
-                 on_view: Callable[[str, bool], None] | None = None) -> None:
+                 on_view: Callable[[str, bool], None] | None = None,
+                 on_save_lod: Callable[[str], None] | None = None) -> None:
         self.model = model
+        self._on_save_lod = on_save_lod
         self._on_view = on_view
         self._on_save = on_save
         self._on_open = on_open
@@ -114,6 +118,7 @@ class ControlPanel:
         self.biome = self._select('biome', (REGION_BIOME, *BIOMES), self._pick_biome)
         self.soil = self._select('soil', (*NUTRIENT_LEVELS, 'custom'), self._pick_soil)
         self.season = self._select('season', tuple(SEASON_TIMES), self._pick_season)
+        self.detail = self._select('detail', LOD_CHOICES, self._pick_detail)
         self.year = self._slider('time_of_year', 'Time of year', 0.0, 1.0, 0.01, self._set_year,
                                  'The time of year the tree is seen at: bare in winter (0), leafing out '
                                  'in spring, in leaf in summer, turning and dropping its leaves in '
@@ -177,6 +182,7 @@ class ControlPanel:
         site = self._grid(
             self._row('Species', self.species) + self._row('Season', self.season)
             + self._row('Time of year', self.year) + self._row('Health', self.health)
+            + self._row('Level of detail', self.detail)
             + self._row('Region', self.region)
             + self._row('Biome', self.biome) + self._row('Soil', self.soil)
             + self._row('Nutrients', self.nutrients) + self._row('Wind exposure', self.wind)
@@ -192,7 +198,11 @@ class ControlPanel:
         load = Button(text='Open', name='open')
         load.tooltip = 'Read a tree saved by this editor from the file named below'
         load.on_activate = self._click_open
-        actions = Row(spacing=8, top=6, children=[step, Spacer(), load, save])
+        save_lod = Button(text='Save LOD', name='save-lod')
+        save_lod.tooltip = ('Write the tree as a chain of levels of detail ending in an impostor, to the '
+                            'file named below with _lod before the extension')
+        save_lod.on_activate = self._click_save_lod
+        actions = Row(spacing=8, top=6, children=[step, Spacer(), load, save_lod, save])
 
         sections: list[Widget] = []
         grouped: dict[str, list[list[Widget]]] = {group: [] for group in GROUPS}
@@ -234,6 +244,14 @@ class ControlPanel:
     def _pick_soil(self, name: str) -> None:
         if name in NUTRIENT_LEVELS:
             self.model.set_environment(nutrients=NUTRIENT_LEVELS[name])
+
+    def _pick_detail(self, name: str) -> None:
+        self.model.set_lod_level(LOD_CHOICES.index(name))
+        self.say(self.model.lod_summary())
+
+    def _click_save_lod(self, _widget: Any) -> None:
+        if self._on_save_lod is not None:
+            self._on_save_lod(str(self.file.value))
 
     def _pick_season(self, name: str) -> None:
         self.model.set_time_of_year(SEASON_TIMES[name])
@@ -309,5 +327,6 @@ class ControlPanel:
             self.year.value = document.time_of_year
             self.health.value = document.health
             self.season.value = season_name(document.time_of_year)
+            self.detail.value = LOD_CHOICES[min(self.model.lod_level, len(LOD_CHOICES) - 1)]
         finally:
             self._syncing = False

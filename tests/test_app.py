@@ -69,8 +69,9 @@ def test_a_file_that_is_not_there_is_an_error():
 @pytest.fixture
 def panel():
     model = EditorModel(TreeDocument(SMALL, species='maple'))
-    calls = {'save': [], 'open': []}
-    built = ControlPanel(model, 'tree.glb', calls['save'].append, calls['open'].append)
+    calls = {'save': [], 'open': [], 'lod': []}
+    built = ControlPanel(model, 'tree.glb', calls['save'].append, calls['open'].append,
+                         on_save_lod=calls['lod'].append)
     return built, model, calls
 
 
@@ -141,7 +142,7 @@ def test_the_buttons_save_open_and_add_a_season(panel):
     built.file.value = 'elsewhere.glb'
     built._click_save(None)
     built._click_open(None)
-    assert calls == {'save': ['elsewhere.glb'], 'open': ['elsewhere.glb']}
+    assert calls == {'save': ['elsewhere.glb'], 'open': ['elsewhere.glb'], 'lod': []}
     seasons = model.document.parameters.seasons
     built._click_step(None)
     assert model.document.parameters.seasons == seasons + 1
@@ -198,3 +199,17 @@ def test_the_editor_draws_four_views_and_a_panel_in_a_real_context(tmp_path):
     green = views[..., 1] > views[..., 0] + 15
     assert green.mean() > 0.01
     assert views[: height // 2, : int(width * 0.55)].std() > 10
+
+
+def test_choosing_a_level_of_detail_shows_it_and_lists_the_levels(panel):
+    built, model, _ = panel
+    model.tick(100.0)
+    built.detail.write('Level 2')
+    assert model.lod_level == 2
+    assert 'level 2' in built.status.text and 'triangles' in built.status.text
+
+
+def test_save_lod_hands_the_file_name_to_the_window(panel):
+    built, _, calls = panel
+    built._click_save_lod(None)
+    assert calls['lod'] == ['tree.glb']

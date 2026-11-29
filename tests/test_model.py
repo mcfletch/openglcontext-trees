@@ -172,3 +172,41 @@ def test_changing_the_health_meshes_the_leaves_again_without_regrowing_the_tree(
     editor.set_health(0.3)
     settle(editor, clock)
     assert editor.tree.grove is grove and editor.tree.foliage.triangles < leaves
+
+
+def test_the_model_shows_the_tree_at_the_level_of_detail_chosen():
+    editor, clock = model()
+    full = settle(editor, clock)
+    assert editor.shown() is full and editor.lod_level == 0
+    editor.set_lod_level(2)
+    coarse = editor.shown()
+    assert coarse is not full
+    assert coarse.bark.triangles + coarse.foliage.triangles < 0.2 * (full.bark.triangles + full.foliage.triangles)
+    assert coarse.grove is full.grove, 'the same tree, in fewer triangles'
+
+
+def test_choosing_a_level_tells_the_listeners_and_does_not_regrow_the_tree():
+    editor, clock = model()
+    full = settle(editor, clock)
+    heard = []
+    editor.listen(heard.append)
+    editor.set_lod_level(1)
+    assert heard == ['lod'] and not editor.growing and editor.tree is full
+
+
+def test_a_level_beyond_the_last_is_the_last_and_the_levels_are_described():
+    editor, clock = model()
+    settle(editor, clock)
+    editor.set_lod_level(99)
+    assert editor.lod_level == len(editor.levels()) - 1
+    summary = editor.lod_summary()
+    assert 'level 0' in summary and 'triangles' in summary
+
+
+def test_the_levels_are_made_again_for_a_tree_grown_again():
+    editor, clock = model()
+    first = settle(editor, clock)
+    before = editor.levels()
+    editor.set_seed(7)
+    second = settle(editor, clock)
+    assert second is not first and editor.levels() is not before

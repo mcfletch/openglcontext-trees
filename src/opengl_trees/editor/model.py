@@ -17,6 +17,7 @@ from typing import Any
 from opengl_trees.build import GrownTree, build_meshes, new_grove
 from opengl_trees.document import TreeDocument
 from opengl_trees.growth import Grove
+from opengl_trees.lod import LodLevel, lod_levels
 from opengl_trees.presets import preset
 
 __all__ = ['EditorModel']
@@ -50,6 +51,9 @@ class EditorModel:
         self._meshed_at = 0.0
         self._last_season_at = 0.0
         self._listeners: list[Callable[[str], None]] = []
+        #: Which level of detail of the tree is shown, 0 being the tree as grown.
+        self.lod_level = 0
+        self._levels: tuple[GrownTree, list[LodLevel]] | None = None
 
     # -- the document -----------------------------------------------------
     @property
@@ -113,6 +117,34 @@ class EditorModel:
     def set_health(self, health: float) -> None:
         """Change how well the tree is (0 to 1): its leaves change and it does not regrow."""
         self._changed('health', health=float(health))
+
+    def levels(self) -> list[LodLevel]:
+        """The levels of detail of the tree on screen, made once for each tree meshed."""
+        tree = self.tree
+        if tree is None:
+            return []
+        if self._levels is None or self._levels[0] is not tree:
+            self._levels = (tree, lod_levels(tree))
+        return self._levels[1]
+
+    def set_lod_level(self, level: int) -> None:
+        """Show the tree at another level of detail; one past the coarsest is the coarsest."""
+        self.lod_level = max(0, min(int(level), max(len(self.levels()) - 1, 0)))
+        self._notify('lod')
+
+    def shown(self) -> GrownTree | None:
+        """The tree as the window draws it: at the level of detail chosen."""
+        tree = self.tree
+        if tree is None or self.lod_level == 0:
+            return tree
+        levels = self.levels()
+        level = levels[min(self.lod_level, len(levels) - 1)]
+        return dataclasses.replace(tree, bark=level.bark, foliage=level.foliage)
+
+    def lod_summary(self) -> str:
+        """The levels of detail, each with its triangles and the share of the window's height it is drawn from."""
+        return '; '.join('level %d: %d triangles from %g' % (index, level.triangles, level.coverage)
+                         for index, level in enumerate(self.levels()))
 
     def set_animate(self, animate: bool) -> None:
         """Whether growth is shown one season at a time."""
