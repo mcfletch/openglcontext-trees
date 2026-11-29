@@ -38,3 +38,9 @@ A key the reader does not know is dropped and reported. A parameter the file doe
 The same document grows the same tree, because every random draw comes from the seed. `read_document(path)` returns the `TreeDocument` and `grow(document)` makes the meshes.
 
 The grown tree can differ between versions of opengl_trees if the growth model changes. `generator` says which version wrote the file.
+
+## Levels of detail
+
+`oglc-trees-export` writes the tree as a chain: `MSFT_lod` on node 0 (level 0, the tree as above) naming the
+coarser levels and an impostor, with `MSFT_screencoverage` in its `extras`. The document is on the file as it
+is above. [game-assets.md](game-assets.md) describes the levels.

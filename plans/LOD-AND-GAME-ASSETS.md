@@ -1,6 +1,6 @@
 # Level of detail and game-engine assets
 
-**Status:** in progress, 2026-11-29. Aim: a tree saved from the editor is a game
+**Status:** steps 1 to 5 landed, 2026-11-29. Aim: a tree saved from the editor is a game
 asset. Its full mesh is drawn only when the viewer is next to the tree, a few
 cheaper meshes take over as it recedes, and a picture of it takes over beyond
 those.
@@ -51,11 +51,24 @@ coverage figures are arguments of the exporter.
 
 - The levels come from the skeleton and not from decimation, so the crown keeps
   its leaf area and the branching stays a tree's.
-- An impostor shows the lighting it was baked with, which is an even white
-  surround; the card is unlit.
+- An impostor shows the lighting it was baked with, from above and from the viewer
+  in each view; the card is unlit.
 - The atlas is the hemisphere only: a tree stands on the ground.
+
+## What landed
+
+- `lod.py`, `impostor.py`, `export.py` (`write_tree_lod`), `export_cli.py` (`oglc-trees-export`), `species.py`
+  (`--vegetation`), `lod_demo.py` (`oglc-trees-lod`), the editor's Level of detail list and Save LOD.
+- A chain chooses its level for where it stands, so each copy in a scene is its own scene from one decode.
+- A bake in a program run with `OPENGLCONTEXT_AUTO_EXIT_FRAMES` drew its frames and the process left at the
+  limit; the bake context does not take the limit.
+- The impostor card's texture coordinates are upside down in the order the engine's own test builds them: the
+  picture's first row is `v = 0`.
 
 ## Open
 
-- Where the impostor is baked from: the finest level.
-- Stands of several trees get one chain for the stand.
+- The impostor's baked lighting is fixed; a tree lit by a sun from another side shows the baked shading.
+- Stands of several trees get one chain for the stand and one impostor.
+- A level 0 of 200 000 triangles is a hero tree; a game tree needs fewer leaf cards from the parameters.
+- Coverage figures are fixed numbers. Measured thresholds from rendered pop, as
+  `OpenGLContext_editor.meshlod.measure_chain` makes them, would place each switch where it is least seen.

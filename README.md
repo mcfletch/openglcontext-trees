@@ -13,6 +13,8 @@ oglc-trees                                   # an oak
 oglc-trees --species "sugar maple" --season autumn
 oglc-trees --species pine --seed 4 --trees 5 --region "Canadian Shield" --soil "barren rock"
 oglc-trees mytree.glb                        # open a tree saved by the editor
+oglc-trees-export --species oak --out oak_lod.glb   # a game asset: levels of detail and an impostor
+oglc-trees-lod --species oak                 # walk a field of one tree at every distance
 ```
 
 Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
@@ -26,7 +28,8 @@ Four views fill the left of the window: plan, front and left (orthographic, rule
 - Grid and Scale figures switch the grid and the ruler and person off, for judging the tree alone.
 - Time of year and Season show the tree in leaf, turning, bare or leafing out. Health makes a tree keep fewer, smaller, yellower leaves. Changing them does not regrow the tree.
 - Animate growth adds one season every 0.4 s. + Season adds one.
-- Save glTF writes the tree to the file named in the File field. Open reads one.
+- Save glTF writes the tree to the file named in the File field. Open reads one. Save LOD writes the tree as a chain of levels of detail ending in an impostor, with `_lod` before the extension.
+- Level of detail shows the tree at the full level or at a coarser one, and the status line lists each level's triangles.
 
 The tree grows a few seasons a frame inside a 30 ms budget, so a slider drag on a large tree does not stall the window.
 
@@ -46,6 +49,10 @@ A species is a starting point. Every parameter stays editable after choosing it.
 
 Region, biome, nutrients and wind change how a species grows. Poor ground lowers the resource per light, shortens internodes and shoots, and makes growth crookeder, which gives the stunted, twisted pines of the Canadian Shield. The species itself is not changed. [plans/TREE-GROWTH-EDITOR.md](plans/TREE-GROWTH-EDITOR.md) gives the numbers.
 
+## Game assets
+
+`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk. [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
+
 ## The saved file
 
 A `.glb` with one node named `tree`. Its mesh has two primitives: bark with a procedural PBR material, and foliage cards with vertex colours and alpha-cut leaf pictures. The document is in the file's `extras.opengl_trees`. [docs/format.md](docs/format.md) describes it.
@@ -64,7 +71,7 @@ write_tree(tree, "red-maple.glb")
 assert read_document("red-maple.glb") == document
 ```
 
-The growth, mesh and foliage modules import NumPy and Pillow only. `export` and `editor` import OpenGLContext.
+The growth, mesh, foliage and level of detail (`lod`) modules import NumPy and Pillow only. `export`, `drawables`, `impostor`, `species`, `lod_demo` and `editor` import OpenGLContext; the impostor needs an offscreen GL context.
 
 ## Tests
 
@@ -72,4 +79,4 @@ The growth, mesh and foliage modules import NumPy and Pillow only. `export` and 
 pytest
 ```
 
-The suite includes extreme cases (a 1 season seedling, a 200 season oak, every parameter at both ends of its range) and one run of the editor in an offscreen GL context.
+The suite includes extreme cases (a 1 season seedling, a 200 season oak, every parameter at both ends of its range), one run of the editor and one of the field of trees in an offscreen GL context, and the bake of an impostor atlas.
