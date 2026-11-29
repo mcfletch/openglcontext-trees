@@ -1,0 +1,127 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opengl_trees"
+# Read from src/opengl_trees/__init__.py: release.yml decides whether to publish
+# by reading `__version__`, and a second copy here could drift from it.
+dynamic = ["version"]
+description = "Tree growth editor: self-organizing tree models grown in the light, meshed and saved as glTF with their parameters"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Mike C. Fletcher", email = "mcfletch@vrplumber.com" }
+]
+keywords = ["procedural", "tree", "forest", "vegetation", "glTF", "editor", "OpenGLContext", "3D"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+
+# The growth model, the mesher and the texture makers need only NumPy and
+# Pillow. The engine supplies the glTF writer and the editor's window, and is
+# the one dependency a program reaches through ``opengl_trees.export`` and
+# ``opengl_trees.editor``.
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "OpenGLContext[gltf]>=3.0.0a9",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-timeout"]
+dev = [
+    "opengl_trees[test]",
+    "mypy",
+    "ruff",
+    "tox>=4.0",
+]
+
+[project.scripts]
+oglc-trees = "opengl_trees.editor.app:main"
+
+[project.urls]
+Homepage = "https://github.com/mcfletch/opengl_trees"
+Repository = "https://github.com/mcfletch/opengl_trees"
+
+[tool.setuptools.dynamic]
+version = { attr = "opengl_trees.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+opengl_trees = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+addopts = "-ra --doctest-modules --import-mode=importlib -p OpenGLContext.testing.plugin"
+timeout = 300
+
+[tool.openglcontext-checks]
+# The OGC rules this project is clean of, held by the workspace preflight.
+select = ["OGC121", "OGC131", "OGC141", "OGC221", "OGC222", "OGC223"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "B", "I", "UP", "SIM", "C4",
+    "BLE", "S110", "S112", "TRY400",
+    "PGH003", "PGH004",
+    "PLE0604", "PLE0605",
+    "RUF012", "RUF100",
+    "DTZ",
+    "S102", "S202", "S301", "S307", "S310",
+    "PLC0415",
+    "SLF001",
+    "ARG",
+    "TID251",
+]
+ignore = ["E501", "E741", "UP031", "B905", "SIM108", "SIM102"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"urllib.request.urlopen".msg = "fetch through OpenGLContext.loaders.resolver"
+"shutil.rmtree".msg = "replace or remove a directory through OpenGLContext.atomicfiles"
+"shutil.move".msg = "move a finished file into place through OpenGLContext.atomicfiles"
+"os.rename".msg = "os.rename refuses an existing target on Windows; use os.replace, or OpenGLContext.atomicfiles"
+"os.environ".msg = "read a switch once, through OpenGLContext.renderoptions, or in the program's start-up"
+"os.getenv".msg = "read a switch once, through OpenGLContext.renderoptions, or in the program's start-up"
+"os._exit".msg = "exit through OpenGLContext.processexit.flush_and_exit"
+
+[tool.ruff.lint.per-file-ignores]
+# The program's start-up sets the OPENGLCONTEXT_* environment the engine reads at import.
+"src/opengl_trees/editor/app.py" = ["E402", "TID251"]
+# Tests set the process environment of the programs they run, and reach into private names to test them.
+"tests/*" = ["ARG", "SLF001", "PLC0415", "TID251"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["OpenGLContext.*", "OpenGL.*"]
+ignore_missing_imports = true
+follow_untyped_imports = false
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/opengl_trees/__init__.py" }]

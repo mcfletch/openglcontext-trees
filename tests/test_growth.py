@@ -1,0 +1,320 @@
+"""A grove grown in the light: what it does season by season."""
+import numpy as np
+import pytest
+
+from opengl_trees.growth import Grove
+from opengl_trees.parameters import TreeParameters
+from opengl_trees.presets import preset
+from opengl_trees.skeleton import AXILLARY, TERMINAL
+
+SMALL = TreeParameters(seasons=8, height_limit=12.0, crown_limit=5.0, internode_length=0.4)
+
+
+def grown(parameters=SMALL, seasons=None, seed=1, positions=((0.0, 0.0),)):
+    grove = Grove(parameters, positions=positions, seed=seed)
+    grove.grow(seasons if seasons is not None else parameters.seasons)
+    return grove
+
+
+def height(grove, tree=0):
+    skeleton = grove.skeleton
+    mine = (skeleton['tree'] == tree) & skeleton['alive']
+    return float(skeleton['end'][mine, 1].max())
+
+
+def alive(grove):
+    return int(grove.skeleton['alive'].sum())
+
+
+def test_a_new_grove_is_a_seedling_for_each_tree_with_its_buds():
+    grove = Grove(SMALL, positions=[(0.0, 0.0), (3.0, 1.0)], seed=0)
+    skeleton = grove.skeleton
+    assert skeleton.n == 2 and skeleton['parent'].tolist() == [-1, -1]
+    assert skeleton['base'][1].tolist() == [3.0, 0.0, 1.0]
+    assert skeleton['tree'].tolist() == [0, 1]
+    kinds = grove.buds['kind'].tolist()
+    assert kinds.count(TERMINAL) == 2 and kinds.count(AXILLARY) >= 2
+
+
+def test_every_season_the_tree_grows_taller_while_the_light_lasts():
+    heights = []
+    grove = Grove(SMALL, seed=2)
+    for _ in range(6):
+        grove.step()
+        heights.append(height(grove))
+    assert heights == sorted(heights) and heights[-1] > heights[0] + 1.0
+
+
+def test_a_metamer_is_always_stored_after_its_parent():
+    grove = grown()
+    parent = grove.skeleton['parent']
+    index = np.arange(len(parent))
+    assert np.all(parent < index)
+
+
+def test_a_metamer_continues_from_where_its_parent_ends():
+    grove = grown()
+    sk = grove.skeleton
+    child = np.flatnonzero(sk['parent'] >= 0)
+    assert np.allclose(sk['base'][child], sk['end'][sk['parent'][child]], atol=1e-4)
+    along = sk['end'] - sk['base']
+    assert np.allclose(np.linalg.norm(along, axis=1), sk['length'], atol=1e-3)
+    assert np.allclose(np.linalg.norm(sk['direction'], axis=1), 1.0, atol=1e-4)
+
+
+def test_the_frame_stays_across_the_branch():
+    sk = grown().skeleton
+    dots = np.einsum('ij,ij->i', sk['frame'], sk['direction'])
+    assert np.abs(dots).max() < 1e-3
+    assert np.allclose(np.linalg.norm(sk['frame'], axis=1), 1.0, atol=1e-4)
+
+
+def test_the_same_seed_grows_the_same_tree_and_another_seed_a_different_one():
+    a, b, c = grown(seed=5), grown(seed=5), grown(seed=6)
+    assert np.array_equal(a.skeleton['end'], b.skeleton['end'])
+    assert a.skeleton.n != c.skeleton.n or not np.array_equal(a.skeleton['end'], c.skeleton['end'])
+
+
+def test_growth_stays_inside_its_limits():
+    parameters = SMALL.changed(height_limit=4.0, crown_limit=1.5)
+    grove = grown(parameters, seasons=14)
+    end = grove.skeleton['end']
+    assert end[:, 1].max() <= 4.0 + 1e-3
+    assert np.abs(end[:, [0, 2]]).max() <= 1.5 + 1e-3
+    assert np.isfinite(end).all()
+
+
+def test_a_lone_tree_outgrows_one_with_a_neighbour_growing_in_its_light():
+    lone = grown(seed=3, seasons=10)
+    crowded = grown(seed=3, seasons=10, positions=[(0.0, 0.0), (0.7, 0.0)])
+    assert alive(crowded) < 2 * alive(lone)
+
+
+def test_shedding_removes_starved_branches_and_a_zero_threshold_removes_none():
+    keen = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=10)
+    never = grown(SMALL.changed(shed_threshold=0.0), seasons=10)
+    assert (~keen.skeleton['alive']).sum() > 0
+    assert (~never.skeleton['alive']).sum() == 0
+
+
+def test_a_shed_branch_takes_everything_on_it_with_it():
+    grove = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=10)
+    sk = grove.skeleton
+    parent = sk['parent']
+    dead_parent = (parent >= 0) & ~sk['alive'][np.maximum(parent, 0)]
+    assert not np.any(sk['alive'] & dead_parent)
+    bud_node = grove.buds['node']
+    assert not np.any(grove.buds['alive'] & ~sk['alive'][bud_node])
+
+
+def test_a_new_branch_is_given_its_grace_period():
+    grove = Grove(SMALL.changed(shed_threshold=1.0, grace_seasons=4), seed=1)
+    for _ in range(9):
+        grove.step()
+        sk = grove.skeleton
+        young = sk['lateral'] & (grove.season - sk['born'] <= 4)
+        # a young branch goes only with the older one it is on
+        assert (sk['alive'][young] | ~sk['alive'][sk['parent'][young]]).all()
+    assert (~grove.skeleton['alive']).any()
+
+
+def test_higher_apical_control_grows_a_taller_narrower_tree():
+    leader = grown(SMALL.changed(apical_control=0.7), seasons=10)
+    spreading = grown(SMALL.changed(apical_control=0.35), seasons=10)
+
+    def slenderness(grove):
+        end = grove.skeleton['end'][grove.skeleton['alive']]
+        return end[:, 1].max() / max(np.abs(end[:, [0, 2]]).max(), 0.1)
+
+    assert slenderness(leader) > slenderness(spreading)
+
+
+def test_more_resource_per_light_grows_a_bigger_tree():
+    small = grown(SMALL.changed(alpha=1.0), seasons=8)
+    large = grown(SMALL.changed(alpha=3.0), seasons=8)
+    assert alive(large) > alive(small)
+
+
+def longest_new_shoot(grove):
+    """The most metamers any one shoot grew in the season just finished."""
+    sk = grove.skeleton
+    depth = {}
+    for node in np.flatnonzero(sk['born'] == grove.season):
+        parent = sk['parent'][node]
+        continued = (not sk['lateral'][node]) and parent in depth
+        depth[node] = depth[parent] + 1 if continued else 1
+    return max(depth.values(), default=0)
+
+
+def test_at_most_max_shoot_metamers_grow_from_one_bud_in_a_season():
+    grove = Grove(SMALL.changed(max_shoot=2), seed=1)
+    longest = 0
+    for _ in range(8):
+        grove.step()
+        longest = max(longest, longest_new_shoot(grove))
+    assert longest == 2
+
+
+def test_weak_branch_vigor_keeps_the_side_branches_short_and_the_crown_narrow():
+    def width(vigor):
+        parameters = SMALL.changed(lateral_vigor=vigor, alpha=6.0, max_shoot=6, height_limit=30.0,
+                                    crown_limit=40.0)
+        sk = grown(parameters, seasons=7).skeleton
+        return np.abs(sk['end'][sk['alive']][:, [0, 2]]).max()
+
+    assert width(0.3) < width(1.0) * 0.95
+
+
+def test_branches_leave_at_the_branching_angle():
+    parameters = SMALL.changed(branching_angle=70.0, noise=0.0, light_seeking=0.0, tropism=0.0)
+    sk = grown(parameters, seasons=4).skeleton
+    lateral = np.flatnonzero(sk['lateral'])
+    assert len(lateral)
+    first = lateral[0]
+    cos = float(sk['direction'][first] @ sk['direction'][sk['parent'][first]])
+    # the first metamer of a side branch leaves its parent near the angle set
+    assert np.degrees(np.arccos(np.clip(cos, -1, 1))) == pytest.approx(70.0, abs=12.0)
+
+
+def test_each_phyllotaxis_puts_the_expected_number_of_branches_on_a_node():
+    def sides(mode, **extra):
+        sk = grown(SMALL.changed(phyllotaxis=mode, **extra), seasons=9).skeleton
+        lateral_parents = sk['parent'][sk['lateral']]
+        return np.bincount(lateral_parents, minlength=sk.n)
+
+    assert sides('spiral').max() == 1
+    assert sides('opposite', divergence=90.0).max() == 2
+    whorled = sides('whorl', whorl_count=5, divergence=72.0)
+    assert 2 <= whorled.max() <= 5
+
+
+def test_a_whorl_grows_its_branches_from_the_end_of_a_seasons_shoot():
+    grove = grown(SMALL.changed(phyllotaxis='whorl', whorl_count=4, max_shoot=3), seasons=6)
+    sk = grove.skeleton
+    parents = np.unique(sk['parent'][sk['lateral']])
+    assert len(parents)
+    for node in parents:
+        same_season = (sk['parent'] == node) & ~sk['lateral'] & (sk['born'] == sk['born'][node])
+        assert not same_season.any()
+
+
+def test_growing_stops_when_there_is_nothing_left_to_grow():
+    grove = Grove(SMALL.changed(bud_lifetime=1, height_limit=3.0, crown_limit=1.0), seed=1)
+    grove.grow(30)
+    settled = grove.skeleton.n
+    grove.grow(5)
+    assert grove.skeleton.n == settled
+
+
+def test_the_season_counter_follows_the_steps():
+    grove = Grove(SMALL, seed=1)
+    assert grove.season == 0
+    grove.grow(3)
+    assert grove.season == 3
+    report = grove.step()
+    assert grove.season == 4 and report.season == 4
+    assert report.grown == grove.skeleton.n - report.before
+
+
+def test_species_differ_in_habit_a_pine_is_narrow_and_an_acacia_spreads():
+    shape = {}
+    for name in ('pine', 'oak', 'acacia'):
+        parameters = preset(name).changed(seasons=14)
+        sk = grown(parameters, seed=1).skeleton
+        end = sk['end'][sk['alive']]
+        shape[name] = end[:, 1].max() / max(np.abs(end[:, [0, 2]]).max(), 0.1)
+    assert shape['pine'] > shape['oak'] > shape['acacia']
+
+
+def alive_radii(grove):
+    return grove.radii()[grove.skeleton['alive']]
+
+
+def test_removing_shed_branches_from_the_arrays_changes_no_live_radius_and_no_live_position():
+    grove = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=10)
+    sk = grove.skeleton
+    assert (~sk['alive']).any()
+    ends = sk['end'][sk['alive']].copy()
+    radii = alive_radii(grove).copy()
+    before = sk.n
+    grove.compact()
+    assert grove.skeleton.n < before and grove.skeleton['alive'].all()
+    assert np.array_equal(grove.skeleton['end'], ends)
+    assert np.allclose(grove.radii(), radii)
+    parent = grove.skeleton['parent']
+    assert np.all(parent < np.arange(len(parent)))
+    assert np.all(grove.buds['node'] < grove.skeleton.n)
+    assert grove.skeleton['parent'][grove.roots].tolist() == [-1] * len(grove.roots)
+
+
+def test_a_grove_grows_on_after_its_dead_wood_is_removed():
+    grove = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=8)
+    grove.compact()
+    grove.grow(4)
+    sk = grove.skeleton
+    assert np.all(sk['parent'] < np.arange(sk.n)) and np.isfinite(sk['end']).all()
+
+
+def test_dead_wood_is_removed_by_itself_once_there_is_a_lot_of_it(monkeypatch):
+    monkeypatch.setattr('opengl_trees.growth.COMPACT_ABOVE', 50)
+    grove = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=12)
+    assert grove.skeleton['alive'].all() or (~grove.skeleton['alive']).sum() < 50 + 1
+
+
+def test_the_light_grid_is_never_made_larger_than_its_cap():
+    parameters = TreeParameters(internode_length=0.05, voxel_scale=0.5, height_limit=150.0,
+                                crown_limit=40.0)
+    grove = Grove(parameters, seed=1)
+    assert int(np.prod(grove.grid.shape)) <= 8_500_000
+    assert grove.grid.voxel > 0.025
+    grove.grow(3)
+    assert np.isfinite(grove.skeleton['end']).all()
+
+
+def roundness(grove):
+    """How round the crown is seen from above: the second singular value of its horizontal spread
+    over the first, 1 for a disc and 0 for a line."""
+    sk = grove.skeleton
+    spread = sk['end'][sk['alive']][:, [0, 2]]
+    spread = spread - spread.mean(axis=0)
+    values = np.linalg.svd(spread, compute_uv=False)
+    return float(values[1] / values[0])
+
+
+@pytest.mark.parametrize('divergence', [90.0, 120.0, 180.0])
+def test_a_regular_phyllotaxis_does_not_grow_a_flat_tree(divergence):
+    """A divergence of 180 degrees puts every bud on one plane; the crown must not be."""
+    parameters = TreeParameters(seasons=16, divergence=divergence, height_limit=15.0, crown_limit=8.0,
+                                internode_length=0.4)
+    ratios = [roundness(grown(parameters, seed=seed)) for seed in (1, 2, 3, 4, 5)]
+    assert float(np.median(ratios)) > 0.45, ratios
+
+
+def test_every_species_grows_a_crown_that_is_round_seen_from_above():
+    for name in ('pine', 'spruce', 'redwood', 'maple', 'oak', 'linden', 'acacia', 'birch'):
+        parameters = preset(name).changed(seasons=min(preset(name).seasons, 14))
+        assert roundness(grown(parameters, seed=1)) > 0.4, name
+
+
+def test_trees_planted_with_the_same_seed_start_facing_different_ways():
+    grove = Grove(SMALL, positions=[(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)], seed=4)
+    frames = grove.skeleton['frame'][:3]
+    assert not np.allclose(frames[0], frames[1])
+
+
+def test_old_wood_is_thicker_than_young_and_a_ten_metre_tree_has_a_trunk_of_some_girth():
+    grove = grown(preset('maple').changed(seasons=22), seed=1)
+    radii = grove.radii()
+    sk = grove.skeleton
+    top = sk['end'][sk['alive']][:, 1].max()
+    assert top > 6.0
+    assert radii[grove.roots[0]] > 0.09
+    young = sk['alive'] & (grove.season - sk['born'] <= 1)
+    old = sk['alive'] & (grove.season - sk['born'] >= 15)
+    assert radii[old].mean() > radii[young].mean() * 3
+
+
+def test_leaves_are_placed_by_the_pipe_model_alone_so_old_twigs_still_bear_them():
+    grove = grown(preset('maple').changed(seasons=14, girth_rate=0.05), seed=1)
+    assert (grove.pipe_radii() <= grove.radii() + 1e-12).all()
+    assert grove.pipe_radii()[grove.roots[0]] < grove.radii()[grove.roots[0]]

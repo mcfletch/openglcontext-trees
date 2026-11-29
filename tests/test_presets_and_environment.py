@@ -1,0 +1,100 @@
+"""Species presets, and the site a tree grows on."""
+import pytest
+
+from opengl_trees.environment import (
+    BIOMES,
+    NUTRIENT_LEVELS,
+    REGIONS,
+    Environment,
+    resolve,
+)
+from opengl_trees.parameters import TreeParameters
+from opengl_trees.presets import PRESETS, preset
+
+REQUIRED = ('pine', 'spruce', 'redwood', 'maple', 'oak', 'linden', 'acacia', 'birch')
+MAPLES = ('sugar maple', 'red maple', 'silver maple', 'bigleaf maple', 'Norway maple', 'Japanese maple')
+
+
+def test_the_named_species_exist():
+    for name in REQUIRED:
+        assert name in PRESETS, name
+
+
+def test_each_preset_is_a_valid_distinct_record():
+    seen = set()
+    for name in PRESETS:
+        parameters = preset(name)
+        assert isinstance(parameters, TreeParameters)
+        seen.add(tuple(sorted(parameters.to_dict().items())))
+    assert len(seen) == len(PRESETS)
+
+
+def test_an_unknown_species_names_the_known_ones():
+    with pytest.raises(KeyError, match='pine'):
+        preset('baobab')
+
+
+def test_conifers_carry_needles_and_broadleaves_do_not():
+    assert preset('pine').leaf_type.startswith('needle')
+    assert preset('oak').leaf_type == 'oak'
+    assert preset('acacia').leaf_type == 'compound'
+
+
+def test_poorer_ground_grows_a_less_vigorous_tree():
+    base = preset('pine')
+    vigour = []
+    for level in ('barren rock', 'poor', 'moderate', 'rich'):
+        site = Environment(nutrients=NUTRIENT_LEVELS[level])
+        vigour.append(resolve(base, site).alpha)
+    assert vigour == sorted(vigour)
+    assert vigour[0] < vigour[-1] * 0.6
+
+
+def test_barren_rock_shortens_the_internodes_and_the_shoots():
+    base = preset('pine')
+    poor = resolve(base, Environment(nutrients=NUTRIENT_LEVELS['barren rock']))
+    assert poor.internode_length < base.internode_length
+    assert poor.max_shoot <= base.max_shoot
+
+
+def test_the_default_site_leaves_a_species_as_it_was_authored():
+    base = preset('oak')
+    assert resolve(base, Environment()) == base
+
+
+def test_every_region_and_biome_resolves_to_a_valid_record():
+    for region in REGIONS:
+        for biome in BIOMES:
+            site = Environment(region=region, biome=biome, nutrients=0.4)
+            assert isinstance(resolve(preset('maple'), site), TreeParameters)
+
+
+def test_the_environment_round_trips():
+    site = Environment(region='Canadian Shield', biome='boreal forest', nutrients=0.2, wind=0.7)
+    assert Environment.from_dict(site.to_dict()) == site
+
+
+def test_an_environment_out_of_range_is_refused():
+    with pytest.raises(ValueError, match='nutrients'):
+        Environment(nutrients=2.0)
+    with pytest.raises(ValueError, match='region'):
+        Environment(region='Atlantis')
+
+
+def test_the_major_maples_are_there_each_with_its_own_leaf_habit_and_autumn_colour():
+    for name in MAPLES:
+        assert name in PRESETS, name
+        assert PRESETS[name].phyllotaxis == 'opposite' and PRESETS[name].leaf_type.startswith('maple')
+        assert PRESETS[name].leaf_habit == 'deciduous'
+    kinds = {PRESETS[name].leaf_type for name in MAPLES}
+    assert kinds == {'maple', 'maple_red', 'maple_silver', 'maple_japanese'}
+    assert PRESETS['red maple'].fall_tone > PRESETS['sugar maple'].fall_tone > PRESETS['silver maple'].fall_tone
+    assert PRESETS['bigleaf maple'].leaf_size > 1.8 * PRESETS['sugar maple'].leaf_size
+    assert PRESETS['Japanese maple'].height_limit < 10.0 < PRESETS['sugar maple'].height_limit
+
+
+def test_conifers_keep_their_needles_and_broadleaves_drop_their_leaves():
+    for name in ('pine', 'spruce', 'redwood'):
+        assert PRESETS[name].leaf_habit == 'evergreen', name
+    for name in ('oak', 'maple', 'birch', 'linden', *MAPLES):
+        assert PRESETS[name].leaf_habit == 'deciduous', name

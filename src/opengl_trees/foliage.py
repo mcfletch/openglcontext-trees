@@ -1,0 +1,405 @@
+"""Foliage: leaf pictures drawn in code, and the cards that carry them.
+
+A tree's leaves are not modelled one by one. Each *card* is a quad bearing a
+picture of a leaf, or of a spray of needles, cut out by its alpha channel, and
+cards are put on the thin twigs of the crown. :func:`leaf_atlas` draws
+:data:`VARIANTS` variants of one kind side by side in a single image;
+:func:`leaf_cards` makes the quads.
+
+A picture is grey: its colour is a card's vertex colour, so the colour of the
+leaves, the turn of the season and the colour they fall in change no texture. A
+card is one of a fixed set for a tree, and the time of year (:mod:`opengl_trees.seasons`)
+takes cards away, shrinks them in spring and tints them, leaf by leaf.
+
+The normals of a card are blended toward those of an ellipsoid round the crown
+(``normal_blend``), so the foliage shades as one rounded volume instead of a
+heap of flat cards each lit on its own. Both faces of a card are drawn from the
+same vertices, wound oppositely, because the engine's PBR shader turns the
+normal of a back face over and that would undo the blend.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw
+
+from opengl_trees.mesh import MeshArrays
+from opengl_trees.parameters import TreeParameters
+from opengl_trees.seasons import FoliageState
+from opengl_trees.skeleton import Skeleton
+
+__all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'leaf_atlas', 'leaf_cards', 'tone_colour',
+           'tone_colours']
+
+#: Variants of a leaf drawn side by side in an atlas.
+VARIANTS = 4
+#: Pictures are drawn this many times larger and reduced, which smooths the edge of the cut-out.
+SUPERSAMPLE = 4
+#: How far a card leans from the branch it grows from, degrees.
+CARD_TILT = 50.0
+
+#: Colours ``tone`` runs through: conifer green, leaf green, yellow-green, gold, autumn red.
+_TONES = np.array([
+    (0.05, 0.18, 0.07), (0.16, 0.38, 0.08), (0.42, 0.50, 0.10), (0.80, 0.60, 0.10),
+    (0.68, 0.22, 0.07)])
+
+Colour = tuple[float, float, float]
+#: Draws the veins of a leaf on a layer of its own; the layer is cut to the leaf's outline afterwards.
+Veins = Callable[[ImageDraw.ImageDraw], None]
+#: Draws a leaf on a tile, and returns what draws its veins, if it has any.
+Painter = Callable[[ImageDraw.ImageDraw, int, np.random.Generator, Colour], Veins | None]
+
+
+def tone_colour(tone: float) -> Colour:
+    """The linear-ish RGB (0 to 1) of a leaf of the given tone."""
+    position = float(np.clip(tone, 0.0, 1.0)) * (len(_TONES) - 1)
+    low = min(int(position), len(_TONES) - 2)
+    mix = position - low
+    colour = _TONES[low] * (1.0 - mix) + _TONES[low + 1] * mix
+    return (float(colour[0]), float(colour[1]), float(colour[2]))
+
+
+def tone_colours(tones: np.ndarray) -> np.ndarray:
+    """The RGB (N, 3) of each tone in ``tones``, as the linear colours a vertex colour multiplies by.
+
+    The tones are colours as they are seen, so they are brought into linear light.
+    """
+    positions = np.clip(np.asarray(tones, float), 0.0, 1.0) * (len(_TONES) - 1)
+    steps = np.arange(len(_TONES))
+    seen = np.stack([np.interp(positions, steps, _TONES[:, channel]) for channel in range(3)], axis=-1)
+    return np.asarray(seen ** 2.2)
+
+
+#: The colour a picture is drawn in, which a card's vertex colour then gives its own.
+NEUTRAL: Colour = (1.0, 1.0, 1.0)
+#: Leaves of a card are tinted toward this tone as they open in spring.
+SPRING_TONE = 0.42
+#: How much later than the first one the last leaf of a tree turns, as a share of the turning.
+STAGGER = 0.6
+
+#: A tree with all its leaves, full size and in their summer colour.
+FULL_LEAF = FoliageState(cover=1.0, size=1.0, spring=0.0, autumn=0.0)
+
+
+def _rgb(colour: Colour, scale: float = 1.0) -> tuple[int, int, int]:
+    return tuple(int(np.clip(c * scale, 0.0, 1.0) * 255) for c in colour)  # type: ignore[return-value]
+
+
+def _line(draw: ImageDraw.ImageDraw, points: list[tuple[float, float]], width: float,
+          colour: tuple[int, int, int]) -> None:
+    draw.line(points, fill=colour + (255,), width=max(1, int(width)), joint='curve')
+
+
+def _blade(centre: tuple[float, float], angle: float, length: float, width: float,
+           count: int = 10) -> list[tuple[float, float]]:
+    """A pointed leaf shape of ``length`` from ``centre`` along ``angle`` (radians, 0 is up)."""
+    along = np.linspace(0.0, 1.0, count)
+    half = width * np.sin(math.pi * along ** 0.8) ** 0.9
+    sine, cosine = math.sin(angle), math.cos(angle)
+    right = [(centre[0] + sine * length * t + cosine * h, centre[1] - cosine * length * t + sine * h)
+             for t, h in zip(along, half, strict=True)]
+    left = [(centre[0] + sine * length * t - cosine * h, centre[1] - cosine * length * t - sine * h)
+            for t, h in zip(along[::-1], half[::-1], strict=True)]
+    return right + left
+
+
+def _veined(draw: ImageDraw.ImageDraw, size: int, colour: Colour, top: float, bottom: float,
+            spread: float) -> None:
+    """A midrib and the veins off it, darker than the blade."""
+    dark = _rgb(colour, 0.6)
+    middle = size / 2
+    _line(draw, [(middle, bottom * size), (middle, top * size)], size * 0.012, dark)
+    for t in np.linspace(0.2, 0.8, 5):
+        y = (bottom + (top - bottom) * t) * size
+        reach = spread * size * math.sin(math.pi * t)
+        for side in (-1, 1):
+            _line(draw, [(middle, y), (middle + side * reach, y - reach * 0.7)], size * 0.007, dark)
+
+
+def _broadleaf(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    width = rng.uniform(0.26, 0.36)
+    shade = rng.uniform(0.85, 1.1)
+    draw.polygon(_blade((size / 2, size * 0.96), 0.0, size * 0.92, size * width, 24),
+                 fill=_rgb(colour, shade) + (255,))
+    return lambda veins: _veined(veins, size, colour, 0.06, 0.96, width * 0.9)
+
+
+def _heart(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    width = rng.uniform(0.40, 0.46)
+    along = np.linspace(0.0, 1.0, 30)
+    half = width * np.sin(math.pi * along ** 0.55) ** 0.8 * (1.0 - 0.25 * along)
+    top, bottom = size * 0.05, size * 0.94
+    right = [(size / 2 + h * size, bottom - (bottom - top) * t) for t, h in zip(along, half, strict=True)]
+    left = [(size / 2 - h * size, bottom - (bottom - top) * t)
+            for t, h in zip(along[::-1], half[::-1], strict=True)]
+    notch = [(size / 2, bottom - size * 0.07)]
+    draw.polygon(notch + right + left, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
+    return lambda veins: _veined(veins, size, colour, 0.08, 0.9, width * 0.9)
+
+
+def _palmate(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour, *,
+             lobes: int, spread: float, sinus: float, sharp: float, reach: float,
+             serrate: float = 0.0) -> Veins:
+    """A leaf of ``lobes`` (odd) lobes fanned over ``spread`` degrees each side of the middle.
+
+    ``sinus`` is the radius of the notch between lobes as a share of that at a tip, ``sharp``
+    how pointed the lobes are, ``reach`` the radius of the leaf as a share of the picture and
+    ``serrate`` the depth of the teeth along its edge.
+    """
+    centre = (size / 2, size * 0.62)
+    radius_of_leaf = size * reach * rng.uniform(0.92, 1.05)
+    angles = np.radians(np.linspace(-spread, spread, 220))
+    spacing = 2.0 * math.radians(spread) / (lobes - 1)
+    lobe = np.abs(np.cos(math.pi * angles / spacing)) ** sharp
+    teeth = 1.0 + serrate * np.sign(np.sin(angles * 34.0))
+    radius = radius_of_leaf * (sinus + (1.0 - sinus) * lobe) * teeth
+    points = [(centre[0] + r * math.sin(a), centre[1] - r * math.cos(a))
+              for r, a in zip(radius, angles, strict=True)]
+    draw.polygon([centre] + points, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
+    dark = _rgb(colour, 0.6)
+    _line(draw, [centre, (size / 2, size * 0.96)], size * 0.014, dark)
+    tips = [(centre[0] + radius_of_leaf * 0.85 * math.sin(a), centre[1] - radius_of_leaf * 0.85 * math.cos(a))
+            for a in np.arange(-(lobes - 1) / 2, (lobes - 1) / 2 + 1) * spacing]
+
+    def veins(layer: ImageDraw.ImageDraw) -> None:
+        for tip in tips:
+            _line(layer, [centre, tip], size * 0.008, dark)
+
+    return veins
+
+
+def _maple(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    """Five broad lobes: sugar and Norway maple."""
+    return _palmate(draw, size, rng, colour, lobes=5, spread=84.0, sinus=0.50, sharp=0.9, reach=0.44)
+
+
+def _maple_red(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    """Three pointed lobes with toothed edges: red maple."""
+    return _palmate(draw, size, rng, colour, lobes=3, spread=62.0, sinus=0.42, sharp=0.8, reach=0.46,
+                    serrate=0.06)
+
+
+def _maple_silver(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    """Five narrow lobes cut deep toward the stalk: silver maple."""
+    return _palmate(draw, size, rng, colour, lobes=5, spread=88.0, sinus=0.20, sharp=1.8, reach=0.47,
+                    serrate=0.04)
+
+
+def _maple_japanese(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator,
+                    colour: Colour) -> Veins:
+    """Seven slender lobes: Japanese maple."""
+    return _palmate(draw, size, rng, colour, lobes=7, spread=96.0, sinus=0.16, sharp=2.2, reach=0.40,
+                    serrate=0.03)
+
+
+def _oak(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> Veins:
+    along = np.linspace(0.0, 1.0, 60)
+    lobes = rng.integers(3, 5)
+    half = 0.24 * np.sin(math.pi * along ** 0.75) * (1.0 + 0.42 * np.sin(2 * math.pi * lobes * along + 1.0))
+    top, bottom = size * 0.05, size * 0.96
+    right = [(size / 2 + h * size, bottom - (bottom - top) * t) for t, h in zip(along, half, strict=True)]
+    left = [(size / 2 - h * size, bottom - (bottom - top) * t)
+            for t, h in zip(along[::-1], half[::-1], strict=True)]
+    draw.polygon(right + left, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
+    return lambda veins: _veined(veins, size, colour, 0.08, 0.95, 0.2)
+
+
+def _compound(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
+    stem = _rgb(colour, 0.55)
+    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, stem)
+    pairs = int(rng.integers(7, 10))
+    for pair in range(pairs):
+        t = 0.1 + 0.8 * pair / (pairs - 1)
+        y = size * (0.96 - 0.9 * t)
+        reach = size * 0.42 * math.sin(math.pi * (0.15 + 0.7 * t))
+        for side in (-1, 1):
+            tip = (size / 2 + side * reach, y - reach * 0.35)
+            _line(draw, [(size / 2, y), tip], size * 0.008, stem)
+            for step in np.linspace(0.25, 1.0, 5):
+                base = (size / 2 + side * reach * step, y - reach * 0.35 * step)
+                draw.polygon(_blade(base, side * math.radians(80.0), size * 0.07, size * 0.018, 8),
+                             fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
+
+
+def _needle_pine(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
+    for _ in range(int(rng.integers(16, 22))):
+        angle = math.radians(rng.uniform(-42.0, 42.0))
+        reach = size * rng.uniform(0.62, 0.92)
+        bend = rng.uniform(-0.05, 0.05) * size
+        start = (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.97)
+        middle = (start[0] + math.sin(angle) * reach * 0.5 + bend, start[1] - math.cos(angle) * reach * 0.5)
+        end = (start[0] + math.sin(angle) * reach + bend * 2, start[1] - math.cos(angle) * reach)
+        _line(draw, [start, middle, end], size * 0.03, _rgb(colour, rng.uniform(0.8, 1.15)))
+
+
+def _needle_spruce(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
+    _line(draw, [(size / 2, size * 0.97), (size / 2 + rng.uniform(-0.03, 0.03) * size, size * 0.04)],
+          size * 0.014, _rgb((0.45, 0.45, 0.45)))
+    count = 26
+    for index in range(count):
+        t = index / count
+        y = size * (0.95 - 0.88 * t)
+        reach = size * (0.17 - 0.09 * t) * rng.uniform(0.8, 1.2)
+        for side in (-1, 1):
+            angle = side * math.radians(rng.uniform(48.0, 68.0))
+            end = (size / 2 + math.sin(angle) * reach, y - math.cos(angle) * reach)
+            _line(draw, [(size / 2, y), end], size * 0.022, _rgb(colour, rng.uniform(0.8, 1.15)))
+
+
+def _needle_flat(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
+    _line(draw, [(size / 2, size * 0.97), (size / 2, size * 0.04)], size * 0.012, _rgb((0.45, 0.45, 0.45)))
+    count = 14
+    for index in range(count):
+        t = index / count
+        y = size * (0.94 - 0.86 * t)
+        length = size * (0.30 - 0.14 * t) * rng.uniform(0.85, 1.15)
+        for side in (-1, 1):
+            angle = side * math.radians(rng.uniform(68.0, 82.0))
+            draw.polygon(_blade((size / 2, y), angle, length, size * 0.022, 8),
+                         fill=_rgb(colour, rng.uniform(0.8, 1.15)) + (255,))
+
+
+def _scale(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colour: Colour) -> None:
+    along = np.linspace(0.0, 1.0, 36)
+    half = 0.13 * np.sin(math.pi * along ** 0.7) * (1.0 + 0.3 * (np.arange(36) % 2 - 0.5))
+    top, bottom = size * 0.04, size * 0.97
+    right = [(size / 2 + h * size, bottom - (bottom - top) * t) for t, h in zip(along, half, strict=True)]
+    left = [(size / 2 - h * size, bottom - (bottom - top) * t)
+            for t, h in zip(along[::-1], half[::-1], strict=True)]
+    draw.polygon(right + left, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
+    for index in range(1, 12):
+        y = bottom - (bottom - top) * index / 12
+        reach = size * 0.11 * math.sin(math.pi * (index / 12) ** 0.7)
+        _line(draw, [(size / 2 - reach, y), (size / 2, y - size * 0.03), (size / 2 + reach, y)],
+              size * 0.008, _rgb(colour, 0.65))
+    _line(draw, [(size / 2, bottom), (size / 2, top)], size * 0.012, _rgb(colour, 0.6))
+
+
+_PAINTERS: dict[str, Painter] = {
+    'broadleaf': _broadleaf, 'heart': _heart, 'maple': _maple, 'maple_red': _maple_red,
+    'maple_silver': _maple_silver, 'maple_japanese': _maple_japanese, 'oak': _oak, 'compound': _compound,
+    'needle_pine': _needle_pine, 'needle_spruce': _needle_spruce, 'needle_flat': _needle_flat,
+    'scale': _scale,
+}
+
+#: Width over height of a card, so a picture is not stretched on it.
+LEAF_ASPECT: dict[str, float] = {
+    'broadleaf': 0.7, 'heart': 0.9, 'maple': 1.0, 'maple_red': 0.9, 'maple_silver': 1.0,
+    'maple_japanese': 1.0, 'oak': 0.6, 'compound': 0.9,
+    'needle_pine': 1.1, 'needle_spruce': 0.8, 'needle_flat': 1.0, 'scale': 0.5,
+}
+
+
+def _with_veins(leaf: Image.Image, veins: Veins) -> Image.Image:
+    """``leaf`` with its veins drawn over it and cut to its outline, so none runs off the blade."""
+    layer = Image.new('RGBA', leaf.size, (0, 0, 0, 0))
+    veins(ImageDraw.Draw(layer))
+    alpha = ImageChops.darker(layer.getchannel('A'), leaf.getchannel('A'))
+    layer.putalpha(alpha)
+    return Image.alpha_composite(leaf, layer)
+
+
+def leaf_atlas(kind: str, size: int = 256, seed: int = 0) -> Image.Image:
+    """``VARIANTS`` pictures of ``kind`` side by side, each ``size`` pixels square, RGBA, in grey.
+
+    The base of a leaf is at the bottom of its picture and the tip at the top.
+    """
+    paint = _PAINTERS[kind]
+    colour = NEUTRAL
+    rng = np.random.default_rng(seed)
+    big = size * SUPERSAMPLE
+    # Transparent pixels hold the leaf colour, so reducing the picture does not
+    # darken its edge with the colour of nothing.
+    canvas = Image.new('RGBA', (big * VARIANTS, big), _rgb(colour) + (0,))
+    for variant in range(VARIANTS):
+        tile = Image.new('RGBA', (big, big), _rgb(colour) + (0,))
+        veins = paint(ImageDraw.Draw(tile), big, rng, colour)
+        if veins is not None:
+            tile = _with_veins(tile, veins)
+        canvas.paste(tile, (variant * big, 0))
+    return canvas.resize((size * VARIANTS, size), Image.Resampling.LANCZOS)
+
+
+def _unit(vectors: np.ndarray) -> np.ndarray:
+    return np.asarray(vectors / np.maximum(np.linalg.norm(vectors, axis=-1, keepdims=True), 1e-9))
+
+
+def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters, seed: int = 0,
+               state: FoliageState = FULL_LEAF) -> MeshArrays:
+    """Cards on the thin live twigs: ``leaves_per_node`` on each, fanned round it.
+
+    A twig is a live metamer no thicker than ``foliage_reach`` tip radii. A card
+    leans :data:`CARD_TILT` degrees from the twig, grows to ``leaf_size`` from
+    its end, and is as wide as the picture of the leaf asks. ``state`` is what
+    the time of year has done to the leaves: a card is kept if its own draw is
+    below the cover, is as large as ``state.size``, and is coloured by its tone,
+    how far it has turned and how newly it has opened.
+
+    Every card is placed and drawn for from the same random numbers whatever the
+    state, so the leaves that are left as the cover falls are always the same ones.
+    """
+    twigs = np.flatnonzero(skeleton['alive'] & (radii <= parameters.foliage_reach * parameters.tip_radius))
+    per_node = parameters.leaves_per_node
+    if not twigs.size or per_node == 0 or state.cover <= 0.0:
+        return MeshArrays()
+    rng = np.random.default_rng(seed)
+    node = np.repeat(twigs, per_node)
+    slot = np.tile(np.arange(per_node), len(twigs))
+    count = len(node)
+    heading = skeleton['direction'][node].astype(float)
+    across = skeleton['frame'][node].astype(float)
+    around = np.cross(heading, across)
+    roll = 2.0 * math.pi * slot / per_node + rng.uniform(-0.5, 0.5, count)
+    radial = np.cos(roll)[:, None] * across + np.sin(roll)[:, None] * around
+    tilt = np.radians(CARD_TILT) * rng.uniform(0.7, 1.3, count)
+    axis = np.cos(tilt)[:, None] * heading + np.sin(tilt)[:, None] * radial
+    sideways = _unit(np.cross(heading, radial))
+    face = _unit(np.cross(axis, sideways))
+    root = skeleton['end'][node].astype(float)
+    height = parameters.leaf_size * rng.uniform(0.8, 1.2, count)
+    variant = rng.integers(0, VARIANTS, count)
+    kept, staggered, shade = rng.random(count), rng.random(count), rng.uniform(-1.0, 1.0, count)
+
+    height = height * state.size
+    half = 0.5 * height * LEAF_ASPECT[parameters.leaf_type]
+    corners = np.stack([
+        root - sideways * half[:, None],
+        root + sideways * half[:, None],
+        root + axis * height[:, None] + sideways * half[:, None],
+        root + axis * height[:, None] - sideways * half[:, None]], axis=1)
+
+    ends = skeleton['end'][twigs].astype(float)
+    centre = (ends.max(axis=0) + ends.min(axis=0)) / 2
+    radii_of_crown = np.maximum((ends.max(axis=0) - ends.min(axis=0)) / 2, 0.25)
+    middle = corners.mean(axis=1)
+    face = np.where((np.einsum('ij,ij->i', face, middle - centre) < 0)[:, None], -face, face)
+    rounded = _unit((corners - centre) / radii_of_crown ** 2)
+    blend = parameters.normal_blend
+    normals = _unit((1.0 - blend) * face[:, None, :] + blend * rounded)
+
+    left = variant / VARIANTS
+    right = (variant + 1) / VARIANTS
+    u = np.stack([left, right, right, left], axis=1)
+    v = np.broadcast_to(np.array([1.0, 1.0, 0.0, 0.0]), (count, 4))
+
+    turned = np.clip(state.autumn * (1.0 + STAGGER) - staggered * STAGGER, 0.0, 1.0)
+    tone = parameters.leaf_tone + (parameters.fall_tone - parameters.leaf_tone) * turned
+    tone = tone * (1.0 - state.spring) + SPRING_TONE * state.spring + 0.03 * shade
+    brightness = np.clip(1.0 + 0.15 * shade + 0.25 * state.spring, 0.0, 1.4)
+    rgb = np.clip(tone_colours(tone) * brightness[:, None], 0.0, 1.0)
+    colours = np.concatenate([rgb, np.ones((count, 1))], axis=1)
+
+    present = np.flatnonzero(kept < state.cover)
+    if not present.size:
+        return MeshArrays()
+    first = np.arange(len(present))[:, None] * 4
+    front = first + np.array([0, 1, 2, 0, 2, 3])
+    back = first + np.array([0, 2, 1, 0, 3, 2])
+    return MeshArrays(
+        positions=corners[present].reshape(-1, 3).astype(np.float32),
+        normals=normals[present].reshape(-1, 3).astype(np.float32),
+        texcoords=np.stack([u[present], v[present]], axis=-1).reshape(-1, 2).astype(np.float32),
+        colors=np.repeat(colours[present], 4, axis=0).astype(np.float32),
+        indices=np.concatenate([front, back], axis=1).reshape(-1).astype(np.uint32))

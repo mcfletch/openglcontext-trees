@@ -1,0 +1,93 @@
+"""The glTF file: meshes any reader draws, and the document that grows them again."""
+import json
+import struct
+
+import numpy as np
+import pytest
+
+from opengl_trees.build import grow
+from opengl_trees.document import DocumentError, TreeDocument
+from opengl_trees.environment import Environment
+from opengl_trees.export import EXTRAS_KEY, read_document, tree_bytes, write_tree
+from opengl_trees.presets import preset
+from opengl_trees.textures import bark_maps
+
+SMALL = preset('oak').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
+DOCUMENT = TreeDocument(SMALL, Environment(region='Canadian Shield', nutrients=0.2), seed=5,
+                        trees=2, species='oak')
+
+
+@pytest.fixture(scope='module')
+def glb():
+    return tree_bytes(grow(DOCUMENT))
+
+
+def gltf_json(data):
+    length, kind = struct.unpack_from('<II', data, 12)
+    return json.loads(data[20:20 + length])
+
+
+def test_the_file_is_a_glb_of_one_node_with_bark_and_foliage_primitives(glb):
+    assert glb[:4] == b'glTF'
+    document = gltf_json(glb)
+    assert [node['name'] for node in document['nodes']] == ['tree']
+    primitives = document['meshes'][0]['primitives']
+    assert len(primitives) == 2
+    assert all('POSITION' in p['attributes'] and 'indices' in p for p in primitives)
+
+
+def test_leaves_are_cut_out_by_alpha_and_bark_is_opaque(glb):
+    materials = gltf_json(glb)['materials']
+    modes = sorted(m.get('alphaMode', 'OPAQUE') for m in materials)
+    assert modes == ['MASK', 'OPAQUE']
+
+
+def test_the_document_travels_in_the_files_extras(glb):
+    extras = gltf_json(glb)['extras'][EXTRAS_KEY]
+    assert extras['seed'] == 5 and extras['trees'] == 2 and extras['species'] == 'oak'
+    assert extras['parameters']['seasons'] == 6
+
+
+def test_reading_the_file_gives_back_the_document_and_it_grows_the_same_tree(glb):
+    restored = read_document(glb)
+    assert restored == DOCUMENT
+    again = grow(restored)
+    original = grow(DOCUMENT)
+    assert np.array_equal(again.bark.positions, original.bark.positions)
+
+
+def test_a_file_on_disk_is_written_and_read_by_path(tmp_path):
+    path = tmp_path / 'oak.glb'
+    data = write_tree(grow(DOCUMENT), str(path))
+    assert path.read_bytes() == data
+    assert read_document(str(path)) == DOCUMENT
+
+
+def test_a_glb_without_a_tree_document_is_refused(tmp_path):
+    from OpenGLContext.loaders.gltf.writer import SceneNode, write_glb
+    from OpenGLContext.scenegraph.pbrmesh import PBRMesh
+
+    mesh = PBRMesh(positions=np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], np.float32),
+                   indices=np.array([0, 1, 2], np.uint32))
+    with pytest.raises(DocumentError, match='carries no'):
+        read_document(write_glb(SceneNode(mesh=mesh)))
+
+
+def test_bytes_that_are_not_gltf_are_refused():
+    with pytest.raises(DocumentError, match='not a glTF'):
+        read_document(b'\x00\x01 not json')
+
+
+def test_a_tree_without_leaves_is_bark_alone():
+    bare = grow(TreeDocument(SMALL.changed(leaves_per_node=0), seed=5))
+    assert len(gltf_json(tree_bytes(bare))['meshes'][0]['primitives']) == 1
+
+
+def test_bark_maps_repeat_seamlessly_and_pale_bark_is_lighter():
+    dark, pale = bark_maps(0.0, 64, seed=1), bark_maps(1.0, 64, seed=1)
+    assert dark.base.shape == (64, 64, 3) and dark.height.shape == (64, 64)
+    assert pale.base.mean() > dark.base.mean() + 0.1
+    for maps in (dark, pale):
+        wrap = np.abs(maps.height[:, 0] - maps.height[:, -1]).mean()
+        inside = np.abs(maps.height[:, 10] - maps.height[:, 11]).mean()
+        assert wrap < inside * 4 + 0.05

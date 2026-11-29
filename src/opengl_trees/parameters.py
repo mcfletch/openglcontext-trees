@@ -1,0 +1,257 @@
+"""The numbers that make one tree: :class:`TreeParameters`.
+
+Lengths are metres and angles are degrees. Each numeric field carries a
+:class:`Control` (its label, group, range, step and unit), and the editor
+builds its sliders from those, so a parameter added here appears on screen with
+no interface work and cannot be left off it.
+
+The growth parameters follow the self-organizing model of Palubicki et al.
+(SIGGRAPH 2009) as described in Chema Guerra's *Growing trees*
+(brashandplucky.com, 2026-10-15): buds measure light in a voxel grid, light
+summed to the base becomes a growth resource ``v = alpha * Q_base``, the
+resource is shared out at each branch by the Borchert-Honda rule with bias
+``apical_control``, and a bud given at least one unit of resource grows a shoot
+of ``floor(v)`` metamers, at most ``max_shoot``.
+"""
+from __future__ import annotations
+
+import dataclasses
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+from opengl_trees.seasons import HABITS
+
+__all__ = [
+    'LEAF_TYPES', 'PHYLLOTAXIS', 'GROUPS', 'Control', 'ParameterError', 'TreeParameters',
+    'controls',
+]
+
+#: How buds are arranged round a stem: one at each node in a spiral, a pair
+#: crossing each node, or a ring of ``whorl_count`` at the end of each season's
+#: shoot.
+PHYLLOTAXIS = ('spiral', 'opposite', 'whorl')
+
+#: The foliage kinds the card maker draws (:mod:`opengl_trees.foliage`).
+LEAF_TYPES = (
+    'broadleaf', 'heart', 'maple', 'maple_red', 'maple_silver', 'maple_japanese', 'oak', 'compound',
+    'needle_pine', 'needle_spruce', 'needle_flat', 'scale',
+)
+
+#: The sections the editor shows, in order.
+GROUPS = ('Growth', 'Light', 'Direction', 'Branching', 'Shedding', 'Girth', 'Foliage', 'Mesh')
+
+
+class ParameterError(ValueError):
+    """A parameter outside its range, or naming something that does not exist."""
+
+
+@dataclass(frozen=True)
+class Control:
+    """How one numeric parameter is presented and bounded."""
+
+    label: str
+    group: str
+    minimum: float
+    maximum: float
+    step: float
+    unit: str = ''
+    help: str = ''
+
+
+def _number(default: float | int, label: str, group: str, minimum: float, maximum: float,
+            step: float, unit: str = '', help: str = '') -> Any:
+    return field(default=default, metadata={
+        'control': Control(label, group, minimum, maximum, step, unit, help)})
+
+
+@dataclass(frozen=True)
+class TreeParameters:
+    """Everything a grown tree is made from, apart from the seed and the site."""
+
+    # -- Growth -----------------------------------------------------------
+    seasons: int = _number(
+        22, 'Seasons', 'Growth', 1, 300, 1, '',
+        'Growing seasons simulated. Each adds a shoot to every bud given enough resource.')
+    alpha: float = _number(
+        2.0, 'Resource per light', 'Growth', 0.2, 8.0, 0.1, '',
+        'alpha: the growth resource v = alpha * Q_base the whole tree is given each season.')
+    apical_control: float = _number(
+        0.52, 'Apical control', 'Growth', 0.2, 0.8, 0.01, '',
+        'lambda of the Borchert-Honda split. 0.5 follows the light; above it the leader is '
+        'favoured, below it the side branches.')
+    max_shoot: int = _number(
+        6, 'Longest shoot', 'Growth', 1, 24, 1, 'metamers',
+        'The most metamers one shoot grows in a season, however much resource arrives.')
+    lateral_vigor: float = _number(
+        1.0, 'Branch vigor', 'Growth', 0.2, 1.0, 0.05, '',
+        'The longest shoot a side branch grows, as a fraction of Longest shoot. Low values keep '
+        'the limbs short and the crown narrow.')
+    internode_length: float = _number(
+        0.35, 'Internode length', 'Growth', 0.05, 1.5, 0.01, 'm',
+        'The length of one metamer. A shoot of floor(v) metamers is stretched to at most twice it.')
+
+    height_limit: float = _number(
+        30.0, 'Height limit', 'Growth', 3.0, 150.0, 0.5, 'm',
+        'Growth stops at this height. It also sizes the light grid.')
+    crown_limit: float = _number(
+        10.0, 'Crown limit', 'Growth', 1.0, 40.0, 0.5, 'm',
+        'Growth stops this far from the trunk. It also sizes the light grid.')
+
+    # -- Light ------------------------------------------------------------
+    voxel_scale: float = _number(
+        1.0, 'Voxel size', 'Light', 0.5, 4.0, 0.1, 'internodes',
+        'Edge of the light grid, in internode lengths.')
+    shadow_depth: int = _number(
+        8, 'Shadow depth', 'Light', 2, 20, 1, 'voxels',
+        'How many voxels below a bud its shadow reaches, widening by one voxel a side each step.')
+    shadow_decay: float = _number(
+        1.5, 'Shadow decay', 'Light', 1.05, 3.0, 0.05, '',
+        'b: the shadow a bud casts is divided by b for each voxel below it.')
+    shadow_strength: float = _number(
+        0.3, 'Shadow strength', 'Light', 0.05, 1.0, 0.05, '',
+        'a: the shadow one bud casts in its own voxel, as a fraction of full light.')
+    perception_angle: float = _number(
+        100.0, 'Perception cone', 'Light', 20.0, 180.0, 5.0, 'deg',
+        'The full angle round its growth direction within which a bud looks for the best-lit voxel.')
+    perception_radius: int = _number(
+        2, 'Perception reach', 'Light', 1, 3, 1, 'voxels',
+        'How far from itself a bud looks for light.')
+
+    # -- Direction --------------------------------------------------------
+    inertia: float = _number(
+        1.0, 'Inertia', 'Direction', 0.0, 2.0, 0.05, '',
+        'Weight of the previous direction in the next one.')
+    light_seeking: float = _number(
+        0.45, 'Light seeking', 'Direction', 0.0, 2.0, 0.05, '',
+        'Weight of the direction toward the best-lit voxel.')
+    tropism: float = _number(
+        0.12, 'Tropism', 'Direction', -1.0, 1.0, 0.02, '',
+        'Upward (positive) or downward (negative) pull on every new metamer.')
+    plagiotropism: float = _number(
+        0.0, 'Horizontal spread', 'Direction', 0.0, 1.0, 0.02, '',
+        'Pull of side shoots toward the horizontal, which spreads them into tiers.')
+    noise: float = _number(
+        0.12, 'Wander', 'Direction', 0.0, 1.0, 0.01, '',
+        'Weight of a random direction, which makes a crooked tree.')
+
+    # -- Branching --------------------------------------------------------
+    phyllotaxis: str = 'spiral'
+    divergence: float = _number(
+        137.5, 'Divergence', 'Branching', 0.0, 180.0, 0.5, 'deg',
+        'Angle round the stem between one node and the next.')
+    whorl_count: int = _number(
+        4, 'Whorl size', 'Branching', 2, 8, 1, 'buds',
+        'Buds in a ring, for whorled branching.')
+    branching_angle: float = _number(
+        50.0, 'Branching angle', 'Branching', 10.0, 120.0, 1.0, 'deg',
+        'Angle between a side bud and the stem it sits on.')
+
+    # -- Shedding ---------------------------------------------------------
+    shed_threshold: float = _number(
+        0.12, 'Shed below', 'Shedding', 0.0, 1.0, 0.01, 'light/metamer',
+        'A side branch whose light per metamer falls below this is dropped.')
+    grace_seasons: int = _number(
+        3, 'Grace period', 'Shedding', 0, 12, 1, 'seasons',
+        'Seasons a new branch is safe from shedding.')
+    bud_lifetime: int = _number(
+        6, 'Bud lifetime', 'Shedding', 1, 30, 1, 'seasons',
+        'Seasons a bud waits for resource before it dies.')
+
+    # -- Girth ------------------------------------------------------------
+    tip_radius: float = _number(
+        0.004, 'Twig radius', 'Girth', 0.001, 0.03, 0.001, 'm',
+        'Radius of a branch tip. Every radius below is built up from it.')
+    girth_rate: float = _number(
+        0.012, 'Trunk growth', 'Girth', 0.0, 0.05, 0.001, 'm',
+        'How fast every branch thickens with age, whatever it carries: its radius is at least the '
+        'twig radius plus this times age (in seasons) to the power 0.7.')
+    pipe_exponent: float = _number(
+        2.0, 'Pipe exponent', 'Girth', 1.5, 3.5, 0.05, '',
+        'n of the pipe model, r_parent^n = sum r_child^n. Higher values give a slimmer trunk.')
+
+    # -- Foliage ----------------------------------------------------------
+    leaf_type: str = 'broadleaf'
+    leaf_size: float = _number(
+        0.14, 'Leaf size', 'Foliage', 0.02, 1.5, 0.01, 'm',
+        'Length of a leaf, or of a spray of needles.')
+    leaf_habit: str = 'deciduous'
+    leaf_tone: float = _number(
+        0.3, 'Leaf colour', 'Foliage', 0.0, 1.0, 0.01, '',
+        'The summer colour, from dark conifer green (0) through fresh green and yellow to autumn red (1).')
+    fall_tone: float = _number(
+        0.85, 'Autumn colour', 'Foliage', 0.0, 1.0, 0.01, '',
+        'The colour the leaves turn to in autumn, on the same scale as the leaf colour.')
+    leaves_per_node: int = _number(
+        2, 'Leaves per twig', 'Foliage', 0, 8, 1, '',
+        'Cards put on each twig node.')
+    foliage_reach: float = _number(
+        2.5, 'Foliage reach', 'Foliage', 1.0, 8.0, 0.1, 'twig radii',
+        'Leaves grow on branches no thicker than this many tip radii.')
+    normal_blend: float = _number(
+        0.6, 'Crown shading', 'Foliage', 0.0, 1.0, 0.05, '',
+        'How far leaf normals are turned toward the crown ellipsoid, so foliage shades as a volume.')
+
+    # -- Mesh -------------------------------------------------------------
+    bark_sides: int = _number(
+        7, 'Bark sides', 'Mesh', 3, 16, 1, '',
+        'Sides of each branch tube.')
+    bark_tone: float = _number(
+        0.25, 'Bark colour', 'Mesh', 0.0, 1.0, 0.01, '',
+        'From dark furrowed brown (0) to pale grey-white (1).')
+    bark_tile: float = _number(
+        0.5, 'Bark repeat', 'Mesh', 0.1, 4.0, 0.1, 'm',
+        'The length of branch one repeat of the bark texture covers.')
+
+    def __post_init__(self) -> None:
+        for name, control in controls().items():
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ParameterError('%s must be a number, not %r' % (name, value))
+            if not math.isfinite(value) or not control.minimum <= value <= control.maximum:
+                raise ParameterError('%s is %r, outside %g to %g'
+                                     % (name, value, control.minimum, control.maximum))
+        if self.phyllotaxis not in PHYLLOTAXIS:
+            raise ParameterError('phyllotaxis %r is not one of %s' % (self.phyllotaxis, PHYLLOTAXIS))
+        if self.leaf_type not in LEAF_TYPES:
+            raise ParameterError('leaf_type %r is not one of %s' % (self.leaf_type, LEAF_TYPES))
+        if self.leaf_habit not in HABITS:
+            raise ParameterError('leaf_habit %r is not one of %s' % (self.leaf_habit, HABITS))
+
+    def changed(self, **changes: Any) -> TreeParameters:
+        """A copy with ``changes`` made; the copy is checked like any other."""
+        known = {f.name for f in dataclasses.fields(self)}
+        for name in changes:
+            if name not in known:
+                raise ParameterError('%s is not a tree parameter' % name)
+        return dataclasses.replace(self, **changes)
+
+    def to_dict(self) -> dict[str, Any]:
+        """The record as JSON-ready values."""
+        return dataclasses.asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any], dropped: list[str] | None = None) -> TreeParameters:
+        """The record a dictionary describes.
+
+        A key the record does not have (written by a later version) is left
+        out and appended to ``dropped`` where one is given. A field the
+        dictionary does not mention keeps its default.
+        """
+        known = {f.name: f for f in dataclasses.fields(cls)}
+        values: dict[str, Any] = {}
+        for name, value in data.items():
+            if name not in known:
+                if dropped is not None:
+                    dropped.append(name)
+                continue
+            if known[name].type in ('int', int) and isinstance(value, float) and value.is_integer():
+                value = int(value)
+            values[name] = value
+        return cls(**values)
+
+
+def controls() -> dict[str, Control]:
+    """Each numeric parameter's :class:`Control`, in declaration order."""
+    return {f.name: f.metadata['control'] for f in dataclasses.fields(TreeParameters)
+            if 'control' in f.metadata}
