@@ -44,6 +44,9 @@ AZIMUTH_JITTER = math.radians(20.0)
 #: How much of a metamer's random bend carries on into the next along a side branch: limbs bend in long
 #: curves, not kinks. The trunk's bends do not carry.
 WANDER_PERSISTENCE = 0.9
+#: The share of a tree's live wood a side branch may carry and still be shed for standing in the clear trunk
+#: zone: one carrying more is a stem of the tree.
+STEM_SHARE = 0.25
 #: The light grid is never larger than this many cells; a grid that would be is made of
 #: larger voxels instead.
 MAXIMUM_CELLS = 8_000_000
@@ -327,7 +330,7 @@ class Grove:
             & (metamers[:old] <= p.shed_limit)
             & (q_sub[:old] < p.shed_threshold * np.maximum(metamers[:old], 1.0)))
         if p.crown_base > 0.0:
-            eligible |= self._below_the_crown(old)
+            eligible |= self._below_the_crown(old, metamers)
         if not eligible.any():
             return 0
         dead = inherit(sk['parent'], eligible) & alive
@@ -335,7 +338,7 @@ class Grove:
         bd['alive'][~alive[bd['node']]] = False
         return int(dead.sum())
 
-    def _below_the_crown(self, old: int) -> np.ndarray:
+    def _below_the_crown(self, old: int, metamers: np.ndarray) -> np.ndarray:
         """The branches that stand in the clear trunk zone, ``crown_base`` of their tree's height up from the ground.
 
         That is the side branches, past their grace period, that start below the
@@ -343,6 +346,10 @@ class Grove:
         branch that droops, or grew down) bar the trunk itself. Where a branch
         dips in, it is cut at the metamer that crosses the line and what lies
         above stays.
+
+        A side branch that carries at least :data:`STEM_SHARE` of its tree's wood, or
+        that the tree's highest metamer grows from, is a stem and part of the trunk, and
+        stays: a crown that rises from low limbs is not shed whole when the line passes them.
         """
         p = self.parameters
         sk = self.skeleton
@@ -352,7 +359,9 @@ class Grove:
         line = p.crown_base * top[sk['tree']]
         below = np.zeros(sk.n, bool)
         low = sk['base'][:old, 1] < line[:old]
-        below[:old] = (sk['lateral'][:old] & alive[:old] & low
+        wood = np.bincount(sk['tree'][alive], minlength=len(self.positions)).astype(float)
+        small = metamers[:old] < STEM_SHARE * np.maximum(wood[sk['tree'][:old]], 1.0)
+        below[:old] = (sk['lateral'][:old] & alive[:old] & low & small
                        & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
         hanging = alive & (sk['end'][:, 1] < line)
         trunk = np.zeros(sk.n, bool)
@@ -364,7 +373,7 @@ class Grove:
             while node >= 0:
                 trunk[node] = True
                 node = int(sk['parent'][node])
-        return np.asarray(below | (hanging & ~trunk))
+        return np.asarray((below & ~trunk) | (hanging & ~trunk))
 
     def compact(self) -> None:
         """Remove shed metamers and dead buds from the arrays.

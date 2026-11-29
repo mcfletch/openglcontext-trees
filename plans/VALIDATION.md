@@ -81,9 +81,11 @@ Open: the spruce crown is 0.65 times as wide as it is tall, which is a young ope
 - Foliage in the lower third is thinner than in photographs of open-grown maples.
 - A maple has 20 000 to 70 000 cards. That is too many for a game asset without the LOD chain in phase 4 of TREE-GROWTH-EDITOR.md.
 
-## Brittle: the clear-trunk rule on plagiotropic crowns
+## Collapse by the clear-trunk rule, 2026-11-29
 
-For a tree whose crown is its laterals, such as the Japanese maple, `crown_base` of 0.1 or more sheds the whole crown as the highest lateral raises the line it is measured against. The Japanese maple uses 0.05. Measuring the line from the trunk's top in place of the tallest branch's keeps that crown but moves the line for every other species, so `crown_base` stays a share of the tallest metamer's height.
+A silver maple at 21 seasons and a bigleaf maple lost nearly all their wood in one season: a trunk with a few tufts, or a crown on a thin pole. The clear-trunk rule shed every side branch starting below `crown_base` of the tree's height, with its whole subtree, and a limb that carries the crown is such a branch. The highest metamer of a silver maple grows from a limb, so the chain that protects the trunk ran along the limb and the limb itself was not protected. One season shed 10 209 of 10 215 metamers.
+
+A side branch that holds a quarter of its tree's live wood (`growth.STEM_SHARE`), or that the highest metamer grows from, is now a stem: the rule does not shed it. `tests/test_growth.py` grows the silver and sugar maple at wind 0.37 for three seeds and holds each season's shed to 70 percent of the wood. The Japanese maple, whose crown is its side branches, and the oak were retuned for the stems that now stay: the Japanese maple has 7 seasons, 2 metamers a shoot, internodes of 0.5 m and `shadow_strength` 0.25, an open layered crown where it had a thicket of 54 000 twigs.
 
 ## Next
 

@@ -52,8 +52,8 @@ PRESETS: dict[str, TreeParameters] = {
     'oak': _species(
         shed_limit=40, girth_rate=0.016, bud_lifetime=3, phyllotaxis='spiral', branching_angle=46.0,
         apical_control=0.50, tropism=0.45, noise=0.15, light_seeking=0.9, shadow_depth=2,
-        shadow_strength=0.10, shadow_decay=2.5, crown_base=0.05, grace_seasons=2, shed_threshold=0.15,
-        internode_length=0.62, seasons=10, tip_radius=0.01, fall_tone=0.78, leaf_type='oak',
+        shadow_strength=0.15, shadow_decay=2.5, crown_base=0.0, grace_seasons=2, shed_threshold=0.15,
+        internode_length=0.72, seasons=10, tip_radius=0.01, fall_tone=0.78, leaf_type='oak',
         leaf_size=0.38, leaf_spray=16, leaves_per_node=24, foliage_reach=8.0, height_limit=24.0,
         crown_limit=14.0),
     # A dense, regular, egg-shaped crown of heart-shaped leaves.
@@ -129,11 +129,11 @@ PRESETS: dict[str, TreeParameters] = {
     'Japanese maple': _species(
         shed_limit=60,        lateral_vigor=0.6,        phyllotaxis='opposite', divergence=90.0, branching_angle=60.0, apical_control=0.42,
         plagiotropism=0.45, tropism=0.0, noise=0.20, alpha=2.2, light_seeking=0.9,
-        shadow_depth=2, shadow_strength=0.10, shadow_decay=2.5, crown_base=0.05, grace_seasons=2,
-        shed_threshold=0.05, internode_length=0.16, max_shoot=3, seasons=18, tip_radius=0.0015,
-        leaf_type='maple_japanese', leaf_tone=0.40, fall_tone=1.0, leaf_size=0.26,
-        leaves_per_node=2, foliage_reach=4.0, leaf_spray=25, bark_tone=0.40, height_limit=8.0,
-        crown_limit=4.8),
+        shadow_depth=2, shadow_strength=0.25, shadow_decay=2.5, crown_base=0.05, grace_seasons=2,
+        shed_threshold=0.5, internode_length=0.5, max_shoot=2, seasons=7, tip_radius=0.004,
+        leaf_type='maple_japanese', leaf_tone=0.40, fall_tone=1.0, leaf_size=0.4,
+        leaves_per_node=24, foliage_reach=4.0, leaf_spray=25, bark_tone=0.40, height_limit=9.0,
+        crown_limit=5.0),
 }
 
 

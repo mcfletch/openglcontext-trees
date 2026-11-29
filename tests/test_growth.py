@@ -2,7 +2,9 @@
 import numpy as np
 import pytest
 
-from opengl_trees.growth import Grove
+from opengl_trees.allocation import subtree_sums
+from opengl_trees.document import TreeDocument
+from opengl_trees.growth import STEM_SHARE, Grove
 from opengl_trees.parameters import TreeParameters
 from opengl_trees.presets import preset
 from opengl_trees.skeleton import AXILLARY, TERMINAL
@@ -339,7 +341,11 @@ def test_a_clear_trunk_sheds_the_branches_that_start_below_it():
     assert height > 5.0
     # a branch younger than its grace period may still be there, so only the older ones are held to it
     sk = grove.skeleton
-    old = sk['alive'] & sk['lateral'] & (grove.season - sk['born'] > parameters.grace_seasons)
+    wood = subtree_sums(sk['parent'], sk['alive'].astype(float))
+    # a limb that carries a quarter of the tree's wood or more is a stem, and is not shed for where it starts
+    old = (sk['alive'] & sk['lateral'] & (grove.season - sk['born'] > parameters.grace_seasons)
+           & (wood < STEM_SHARE * sk['alive'].sum()))
+    assert old.any()
     assert sk['base'][old][:, 1].min() >= 0.35 * height - 1e-3
 
 
@@ -473,3 +479,18 @@ def test_a_limb_whorl_of_zero_is_the_trunks_ring():
     ring = np.bincount(sk['parent'][sk['lateral']], minlength=sk.n)
     assert ring[sk['order'] >= 1].max() == 4
 
+
+
+@pytest.mark.parametrize('species', ['silver maple', 'sugar maple'])
+def test_a_tree_does_not_lose_most_of_its_wood_in_one_season(species):
+    """The clear trunk takes small branches, and a limb that carries the crown is a trunk."""
+    from opengl_trees.environment import Environment
+
+    for seed in (1, 2, 3):
+        document = TreeDocument(preset(species), Environment(wind=0.37), seed, species=species)
+        grove = Grove(document.resolved(), seed=seed)
+        for season in range(preset(species).seasons):
+            before = int(grove.skeleton['alive'].sum())
+            report = grove.step()
+            if season >= 3:
+                assert report.shed <= 0.7 * (before + report.grown), (species, seed, season + 1, report)
