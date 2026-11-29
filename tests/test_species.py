@@ -42,8 +42,18 @@ def test_the_mesh_holds_the_bark_and_the_foliage_under_the_keys_the_field_reads(
         for keys, expected in ((SOLID_KEYS, tree.bark), (FOLIAGE_KEYS, tree.foliage)):
             positions, normals, uvs, indices = (arrays[key] for key in keys)
             assert len(positions) == len(normals) == len(uvs) == len(expected.positions)
+            assert positions[:, 1].max() <= 1.0 + 1e-6, 'one unit tall: the field scales it by the tree height'
             assert len(indices) == len(expected.indices)
             assert positions.dtype == np.float32 and indices.max() < len(positions)
+
+
+@needs_gl
+@needs_gl
+def test_the_wood_or_the_leaves_reach_one_unit_up(written):
+    species, directory = written
+    with np.load(os.path.join(directory, species.mesh)) as arrays:
+        top = max(arrays[SOLID_KEYS[0]][:, 1].max(), arrays[FOLIAGE_KEYS[0]][:, 1].max())
+    assert top == pytest.approx(1.0)
 
 
 @needs_gl

@@ -5,7 +5,8 @@ the near tree as a ``.npz`` of named arrays (the wood, and the cards the leaves 
 for each, and the card the tree becomes at a distance. :func:`write_species` writes those files for a
 grown tree and the species that names them.
 
-The field's meshes carry no vertex colours, so the leaf texture is the leaf picture painted in the
+The field scales each tree by its height in metres, so the near mesh is written one unit tall and the
+caller says how tall each tree stands. The field's meshes carry no vertex colours, so the leaf texture is the leaf picture painted in the
 tree's own leaf colour.
 """
 from __future__ import annotations
@@ -31,9 +32,9 @@ __all__ = ['write_species']
 LEAF_BRIGHTNESS = 1.15
 
 
-def _arrays(keys: tuple[str, ...], mesh: MeshArrays) -> dict[str, np.ndarray]:
+def _arrays(keys: tuple[str, ...], mesh: MeshArrays, height: float) -> dict[str, np.ndarray]:
     positions, normals, texcoords, indices = keys
-    return {positions: mesh.positions.astype(np.float32), normals: mesh.normals.astype(np.float32),
+    return {positions: (mesh.positions / height).astype(np.float32), normals: mesh.normals.astype(np.float32),
             texcoords: mesh.texcoords.astype(np.float32), indices: mesh.indices.astype(np.uint32)}
 
 
@@ -56,7 +57,8 @@ def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAUL
     """
     os.makedirs(directory, exist_ok=True)
     mesh = '%s.npz' % name
-    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, tree.bark), **_arrays(FOLIAGE_KEYS, tree.foliage)}
+    height = float(max(tree.bark.positions[:, 1].max(), tree.foliage.positions[:, 1].max(initial=0.0), 1e-3))
+    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, tree.bark, height), **_arrays(FOLIAGE_KEYS, tree.foliage, height)}
     with staged_file(os.path.join(directory, mesh)) as handle:
         np.savez_compressed(handle, **arrays)
     parameters = tree.grove.parameters
