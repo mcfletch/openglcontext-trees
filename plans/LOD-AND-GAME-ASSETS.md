@@ -57,6 +57,9 @@ coverage figures are arguments of the exporter.
 
 ## What landed
 
+- A forest of 230 000 trees (`forest.py`, `oglc-trees-forest`) is the scale to test at, as the forest demo's is. The
+  near mesh of a species has a triangle budget (`level_within`, 8 000 by default); the 5 to 8 ms frame and the
+  20 ms choice are in docs/game-assets.md.
 - `lod.py`, `impostor.py`, `export.py` (`write_tree_lod`), `export_cli.py` (`oglc-trees-export`), `species.py`
   (`--vegetation`), `lod_demo.py` (`oglc-trees-lod`), the editor's Level of detail list and Save LOD.
 - A chain chooses its level for where it stands, so each copy in a scene is its own scene from one decode.
@@ -70,5 +73,6 @@ coverage figures are arguments of the exporter.
 - The impostor's baked lighting is fixed; a tree lit by a sun from another side shows the baked shading.
 - Stands of several trees get one chain for the stand and one impostor.
 - A level 0 of 200 000 triangles is a hero tree; a game tree needs fewer leaf cards from the parameters.
+- `VegetationField.update` over 230 000 trees takes 18 to 24 ms when the camera has moved far enough to choose again.
 - Coverage figures are fixed numbers. Measured thresholds from rendered pop, as
   `OpenGLContext_editor.meshlod.measure_chain` makes them, would place each switch where it is least seen.

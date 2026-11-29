@@ -10,6 +10,7 @@ window's height it is drawn from, which is what ``MSFT_screencoverage`` carries.
 """
 from __future__ import annotations
 
+import dataclasses
 import math
 from dataclasses import dataclass
 
@@ -19,7 +20,7 @@ from opengl_trees.allocation import subtree_sums
 from opengl_trees.build import GrownTree
 from opengl_trees.mesh import MeshArrays, bark_mesh
 
-__all__ = ['LodLevel', 'lod_levels', 'merge_cards', 'DEFAULT_SHARES', 'DEFAULT_COVERAGE', 'DEFAULT_SIDES']
+__all__ = ['LodLevel', 'lod_levels', 'level_within', 'merge_cards', 'DEFAULT_SHARES', 'DEFAULT_COVERAGE', 'DEFAULT_SIDES']
 
 #: The share of level 0's triangles each level has.
 DEFAULT_SHARES = (1.0, 0.3, 0.1)
@@ -31,6 +32,8 @@ DEFAULT_SIDES = (None, 5, 4)
 #: The power of the number of cards merged that a merged card's width and height grow by: 1 keeps
 #: their combined area and less allows for the overlap among them.
 COVERAGE_KEPT = 0.9
+#: The share of a budgeted level's triangles spent on wood: the leaves are what a forest's near trees are seen by.
+WOOD_BUDGET = 0.3
 
 
 @dataclass
@@ -160,14 +163,16 @@ def merge_cards(foliage: MeshArrays, target: int) -> MeshArrays:
                                 base + np.array([0, 2, 1, 0, 3, 2])], axis=1).reshape(-1).astype(np.uint32))
 
 
-def _level(tree: GrownTree, share: float, sides: int, coverage: float) -> LodLevel:
+def _level(tree: GrownTree, share: float, sides: int, coverage: float,
+           card_share: float | None = None) -> LodLevel:
     parameters = tree.grove.parameters
     skeleton = tree.grove.skeleton
     live = int(skeleton['alive'].sum())
     target = share * tree.bark.triangles / (2.0 * sides)
     wood = _kept_wood(tree, int(max(1, min(live, round(target)))))
     bark = bark_mesh(skeleton.masked(wood), tree.radii, sides, parameters.bark_tile, parameters.twig_darkening)
-    foliage = merge_cards(tree.foliage, int(round(share * tree.foliage.triangles / 4)))
+    cards = share if card_share is None else card_share
+    foliage = merge_cards(tree.foliage, int(round(cards * tree.foliage.triangles / 4)))
     return LodLevel(bark, foliage, share, sides, coverage)
 
 
@@ -188,3 +193,21 @@ def lod_levels(tree: GrownTree, shares: tuple[float, ...] = DEFAULT_SHARES,
     for share, cover, count in zip(shares[1:], coverage[1:], sides[1:], strict=True):
         levels.append(_level(tree, share, count if count is not None else parameters.bark_sides, cover))
     return levels
+
+
+def level_within(tree: GrownTree, triangles: int, sides: int = 5) -> LodLevel:
+    """The level of ``tree`` with about ``triangles`` triangles, its branches drawn in ``sides`` sides.
+
+    The budget is spent 30% on wood and 70% on leaf cards. A tree already within ``triangles`` is its own level. This is the level for a draw that cannot
+    choose among levels, such as a forest's near trees, which are one mesh instanced hundreds of times.
+    """
+    total = tree.bark.triangles + tree.foliage.triangles
+    parameters = tree.grove.parameters
+    if total <= triangles:
+        return LodLevel(tree.bark, tree.foliage, 1.0, parameters.bark_sides, 1.0)
+    if not tree.foliage.triangles:
+        return _level(tree, triangles / total, sides, 0.0)
+    wood = WOOD_BUDGET * triangles / max(tree.bark.triangles, 1)
+    leaves = (1.0 - WOOD_BUDGET) * triangles / tree.foliage.triangles
+    level = _level(tree, min(wood, 1.0), sides, 0.0, card_share=min(leaves, 1.0))
+    return dataclasses.replace(level, share=triangles / total)

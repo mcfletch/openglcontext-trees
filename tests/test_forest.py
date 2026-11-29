@@ -1,0 +1,107 @@
+"""A forest of hundreds of thousands of grown trees, chosen from and drawn by the engine's vegetation field."""
+import time
+
+import numpy as np
+import pytest
+from OpenGLContext.scenegraph.vegetation import VegetationField
+from OpenGLContext.testing.glcontext import gl_available
+
+from opengl_trees.build import grow
+from opengl_trees.document import TreeDocument
+from opengl_trees.forest import Measure, build_forest, stand, tree_height
+from opengl_trees.forest import main as forest_main
+from opengl_trees.presets import preset
+from opengl_trees.species import write_species
+
+needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
+SMALL = preset('maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
+#: Trees in the forest the selection test chooses from: the order of the forest demo's.
+HUNDREDS_OF_THOUSANDS = 300_000
+
+
+def test_a_stand_keeps_every_tree_clear_of_the_others_by_a_fifth_of_the_spacing():
+    ground = stand(1500, kinds=3, spacing=10.0, seed=1)
+    assert ground.positions.shape == (1500, 3) and not ground.positions[:, 1].any()
+    flat = ground.positions[:, [0, 2]]
+    apart = np.linalg.norm(flat[:, None, :] - flat[None, :, :], axis=-1) + np.eye(len(flat)) * 1e9
+    assert apart.min() >= 0.19 * 10.0, apart.min()
+    assert set(np.unique(ground.kinds)) == {0, 1, 2}
+    assert ground.extent == pytest.approx(10.0 * np.ceil(np.sqrt(1500)))
+
+
+def test_a_stand_is_the_same_for_the_same_seed_and_differs_for_another():
+    first, again, other = stand(100, 2, seed=4), stand(100, 2, seed=4), stand(100, 2, seed=5)
+    assert np.array_equal(first.positions, again.positions) and np.array_equal(first.yaws, again.yaws)
+    assert not np.array_equal(first.positions, other.positions)
+
+
+def test_a_forest_needs_a_tree_and_a_kind_of_tree():
+    with pytest.raises(ValueError, match='forest needs'):
+        stand(0, 1)
+    with pytest.raises(ValueError, match='forest needs'):
+        stand(10, 0)
+
+
+def test_a_stand_of_a_million_trees_is_made_in_a_fraction_of_a_second():
+    started = time.perf_counter()
+    ground = stand(1_000_000, 8)
+    assert time.perf_counter() - started < 2.0
+    assert len(ground.positions) == 1_000_000
+
+
+def test_the_measure_reports_each_cost_and_what_was_drawn():
+    measure = Measure(4, np.array([0.1, 0.2, 0.1, 3.0]), np.array([5.0, 6.0, 5.5, 9.0]), 2, 80, 2000, 410.0)
+    lines = measure.summary()
+    assert 'selection' in lines[0] and 'worst 3.0 ms' in lines[0]
+    assert 'frame' in lines[1] and '80 near trees and 2000 cards' in lines[2] and '410 MB' in lines[3]
+
+
+@pytest.fixture(scope='module')
+def species_files(tmp_path_factory):
+    """Three kinds of the same tree, written without an offscreen context."""
+    directory = tmp_path_factory.mktemp('species')
+    card = (np.full((8, 4, 4), 255, np.uint8), 0.5)
+    kinds = []
+    for seed in range(3):
+        tree = grow(TreeDocument(SMALL, seed=seed))
+        kinds.append(write_species(tree, str(directory), 'tree%d' % seed, card_picture=card).beside(str(directory)))
+    return kinds, tree_height(tree)
+
+
+def test_the_field_chooses_what_to_draw_from_hundreds_of_thousands_of_trees_in_milliseconds(species_files):
+    kinds, height = species_files
+    ground = stand(HUNDREDS_OF_THOUSANDS, len(kinds), spacing=7.0)
+    field = VegetationField(ground.positions, ground.yaws, np.full(len(ground.yaws), height, np.float32),
+                            kinds, species_id=ground.kinds, shadows=False)
+    assert field.tree_count == HUNDREDS_OF_THOUSANDS
+    timings = []
+    for step in range(30):
+        at = (0.0, 1.7, -50.0 - 4.0 * step)
+        started = time.perf_counter()
+        field.update(at)
+        timings.append((time.perf_counter() - started) * 1000.0)
+    assert field.selections > 5, 'the camera moved far enough to choose again'
+    assert np.median(timings) < 5.0, np.median(timings)
+    assert max(timings) < 250.0, max(timings)
+
+
+@needs_gl
+def test_a_small_forest_is_walked_and_drawn_in_an_offscreen_context(tmp_path, capsys):
+    status = forest_main(['--species', 'maple', '--seasons', '6', '--count', '600', '--variants', '2',
+                          '--spacing', '9', '--benchmark', '8', '--picture', str(tmp_path / 'walk.png')])
+    printed = capsys.readouterr().out
+    assert status == 0, printed
+    assert '600 trees of 2 kinds' in printed and 'selection:' in printed and 'frame:' in printed
+    from PIL import Image
+    picture = np.asarray(Image.open(tmp_path / 'walk.png').convert('RGB')).astype(int)
+    assert (picture[..., 1] > picture[..., 0] + 15).mean() > 0.02, 'ground and leaves are in the frame'
+
+
+def test_the_forest_is_built_from_variants_of_the_document(tmp_path):
+    if not gl_available():
+        pytest.skip('no GL context here')
+    document = TreeDocument(SMALL, seed=3, species='maple')
+    field, ground, heights = build_forest(document, 200, 2, str(tmp_path), near_triangles=3000)
+    assert isinstance(field, VegetationField) and field.tree_count == 200 and len(heights) == 2
+    assert len(field.species) == 2 and field.species[0].name != field.species[1].name
+    assert ground.kinds.max() == 1

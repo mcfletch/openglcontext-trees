@@ -23,11 +23,14 @@ from PIL import Image
 from opengl_trees.build import GrownTree
 from opengl_trees.foliage import leaf_atlas, tone_colours
 from opengl_trees.impostor import DEFAULT_CARD, bake_card
+from opengl_trees.lod import level_within
 from opengl_trees.mesh import MeshArrays
 from opengl_trees.textures import bark_maps
 
-__all__ = ['write_species']
+__all__ = ['write_species', 'DEFAULT_NEAR_TRIANGLES']
 
+#: The triangles of a species' near mesh, which the field draws once for every tree within its near radius.
+DEFAULT_NEAR_TRIANGLES = 8000
 #: The brightness the leaf picture is painted at, matching the mid-crown card of the tree's own meshes.
 LEAF_BRIGHTNESS = 1.15
 
@@ -48,24 +51,33 @@ def _leaf_picture(tree: GrownTree) -> Image.Image:
     return Image.fromarray(painted.astype(np.uint8), 'RGBA')
 
 
-def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAULT_CARD) -> TreeSpecies:
+def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAULT_CARD,
+                  near_triangles: int = DEFAULT_NEAR_TRIANGLES,
+                  card_picture: tuple[np.ndarray, float] | None = None) -> TreeSpecies:
     """Write ``tree`` into ``directory`` as the files of a species called ``name``; the species, files beside it.
 
     Writes ``<name>.npz`` (the near tree), ``<name>_bark.png``, ``<name>_leaf.png``, ``<name>_card.png`` (the
     tree seen from the side, ``card`` pixels along its longer side) and ``<name>.json``, the species as a
     baked world carries one. The species names the files as given here, relative to ``directory``.
+
+    The near mesh is the level of the tree with about ``near_triangles`` triangles
+    (:func:`~opengl_trees.lod.level_within`): the field draws it for every tree within its near radius,
+    so a forest of hundreds of thousands of trees has some hundreds of them on screen at a time.
+    ``card_picture`` is a card already made, as :func:`~opengl_trees.impostor.bake_card` returns it, which
+    spares a species the offscreen context.
     """
     os.makedirs(directory, exist_ok=True)
     mesh = '%s.npz' % name
+    near = level_within(tree, near_triangles)
     height = float(max(tree.bark.positions[:, 1].max(), tree.foliage.positions[:, 1].max(initial=0.0), 1e-3))
-    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, tree.bark, height), **_arrays(FOLIAGE_KEYS, tree.foliage, height)}
+    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, near.bark, height), **_arrays(FOLIAGE_KEYS, near.foliage, height)}
     with staged_file(os.path.join(directory, mesh)) as handle:
         np.savez_compressed(handle, **arrays)
     parameters = tree.grove.parameters
     bark = np.clip(bark_maps(parameters.bark_tone, seed=tree.document.seed).base * 255.0, 0, 255).astype(np.uint8)
     Image.fromarray(bark, 'RGB').save(os.path.join(directory, '%s_bark.png' % name))
     _leaf_picture(tree).save(os.path.join(directory, '%s_leaf.png' % name))
-    picture, width = bake_card(tree, size=card)
+    picture, width = card_picture if card_picture is not None else bake_card(tree, size=card)
     Image.fromarray(picture, 'RGBA').save(os.path.join(directory, '%s_card.png' % name))
     species = TreeSpecies(name=name, mesh=mesh, solidTexture='%s_bark.png' % name,
                           foliageTexture='%s_leaf.png' % name, impostor='%s_card.png' % name, cardWidth=width)

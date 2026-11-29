@@ -19,7 +19,7 @@ from opengl_trees.editor.app import add_document_arguments, starting_document
 from opengl_trees.export import write_tree_lod
 from opengl_trees.impostor import DEFAULT_SUPERSAMPLE, DEFAULT_TILE, DEFAULT_VIEWS, ImpostorError
 from opengl_trees.lod import DEFAULT_COVERAGE, DEFAULT_SHARES, DEFAULT_SIDES, lod_levels
-from opengl_trees.species import write_species
+from opengl_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
 
 __all__ = ['build_parser', 'main']
 
@@ -41,6 +41,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help='how many times larger than a tile a view is drawn')
     parser.add_argument('--vegetation', default=None, metavar='DIRECTORY',
                         help="also write the files of the engine's vegetation field species to DIRECTORY")
+    parser.add_argument('--near-triangles', type=int, default=DEFAULT_NEAR_TRIANGLES,
+                        help="triangles in the species' near mesh, which the field draws for every near tree "
+                        '(default %d)' % DEFAULT_NEAR_TRIANGLES)
     parser.add_argument('--sidecars', action='store_true',
                         help='keep the finer levels in files beside the .glb, read when a tree is near')
     return parser
@@ -60,7 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         levels = lod_levels(tree, tuple(arguments.shares), tuple(arguments.coverage), sides[:count])
         out = arguments.out or path.replace('.glb', '_lod.glb')
         if arguments.vegetation:
-            species = write_species(tree, arguments.vegetation, document.species or 'tree')
+            species = write_species(tree, arguments.vegetation, document.species or 'tree',
+                                    near_triangles=arguments.near_triangles)
             print('species %s in %s' % (species.name, arguments.vegetation))
         written = write_tree_lod(tree, out, levels, views=arguments.views, tile=arguments.tile,
                                  supersample=arguments.supersample, impostor=not arguments.no_impostor,

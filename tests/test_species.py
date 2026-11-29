@@ -24,7 +24,7 @@ def tree():
 @pytest.fixture(scope='module')
 def written(tree, tmp_path_factory):
     directory = tmp_path_factory.mktemp('species')
-    return write_species(tree, str(directory), 'linden', card=32), directory
+    return write_species(tree, str(directory), 'linden', card=32, near_triangles=10**9), directory
 
 
 @needs_gl
@@ -73,3 +73,13 @@ def test_the_card_is_as_wide_as_the_picture_is_and_the_species_reads_back_from_i
     with open(os.path.join(directory, 'linden.json')) as handle:
         again = TreeSpecies.from_json(json.load(handle)).beside(str(directory))
     assert again.name == 'linden' and again.mesh == os.path.join(str(directory), species.mesh)
+
+
+@needs_gl
+def test_the_near_mesh_is_within_the_triangle_budget_asked(tree, tmp_path):
+    species = write_species(tree, str(tmp_path), 'linden', card=16, near_triangles=3000)
+    with np.load(tmp_path / species.mesh) as arrays:
+        triangles = (len(arrays[SOLID_KEYS[3]]) + len(arrays[FOLIAGE_KEYS[3]])) // 3
+        top = max(arrays[SOLID_KEYS[0]][:, 1].max(), arrays[FOLIAGE_KEYS[0]][:, 1].max())
+    assert 1500 < triangles < 4500, triangles
+    assert top == pytest.approx(1.0, abs=0.05), 'the coarser mesh stands as tall as the tree'

@@ -15,6 +15,7 @@ oglc-trees --species pine --seed 4 --trees 5 --region "Canadian Shield" --soil "
 oglc-trees mytree.glb                        # open a tree saved by the editor
 oglc-trees-export --species oak --out oak_lod.glb   # a game asset: levels of detail and an impostor
 oglc-trees-lod --species oak                 # walk a field of one tree at every distance
+oglc-trees-forest --species maple --count 230000 --benchmark 120   # a forest of 230 000 trees, timed
 ```
 
 Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
@@ -51,7 +52,7 @@ Region, biome, nutrients and wind change how a species grows. Poor ground lowers
 
 ## Game assets
 
-`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk. [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
+`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk, and `oglc-trees-forest` draws hundreds of thousands of grown trees with the engine's vegetation field and times a walk through them. [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
 
 ## The saved file
 

@@ -31,3 +31,11 @@ Fix: a reserved-edge setting on `ViewLayout` that the named arrangements respect
 ## Examine camera needs placing by hand
 
 `MultiViewContext` frames the orthographic views from `sceneBox()` and leaves the window camera where it was. The editor places the perspective camera with `viewer.framing.look_from`. A `frameViews` that also places the window camera would remove the call.
+
+## A vegetation field chooses what to draw by scanning every tree
+
+`VegetationField.update` runs on the render thread and reads all of the forest each time the camera has moved or turned enough to choose again: `InstancedMeshLOD.compute_pending` for the near trees and `_cards_in_view` with the instance rows for each species' cards. For 230 000 trees that is 6 to 8 ms without a view matrix and 18 to 24 ms with one (`oglc-trees-forest --benchmark`, four such frames in 120 at a walking pace), a frame in which a 60 fps game misses its time. The cost is linear in the trees, so a million-tree forest would be about 80 ms.
+
+Workaround here: none; the benchmark reports it.
+
+Fix: a spatial grid over the trees so a choice reads the cells near the camera and the cells in the view, or the choice made on a worker thread as `BackgroundCompute` does for ground cover.

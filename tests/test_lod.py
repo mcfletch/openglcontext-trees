@@ -80,3 +80,21 @@ def test_a_tree_without_leaves_still_has_every_level(oak):
     winter = grow(TreeDocument(preset('oak'), seed=2, time_of_year=0.0))
     for level in lod_levels(winter):
         assert level.foliage.triangles == 0 and level.bark.triangles > 0
+
+
+def test_a_level_can_be_asked_for_by_its_triangle_budget(oak):
+    from opengl_trees.lod import level_within
+
+    total = oak.bark.triangles + oak.foliage.triangles
+    level = level_within(oak, 8000)
+    assert 0.5 * 8000 < level.triangles < 1.5 * 8000
+    assert level.share == pytest.approx(8000 / total)
+    assert level_within(oak, 10 * total).triangles == total, 'a tree already within budget is its own level'
+
+
+def test_a_budgeted_level_spends_most_of_it_on_leaves(oak):
+    from opengl_trees.lod import level_within
+
+    level = level_within(oak, 8000)
+    assert level.foliage.triangles > 1.2 * level.bark.triangles
+    assert level.bark.triangles > 0

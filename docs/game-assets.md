@@ -96,6 +96,37 @@ forest by instancing, trees near as meshes and far as cards:
 The field scales a tree by its height, so the arrays are one unit tall and the caller gives each instance's
 height in metres.
 
+## A forest of hundreds of thousands
+
+The `MSFT_lod` chain is for trees placed one by one: each copy is its own scene that chooses its own level, so
+a scene of 100 000 of them is 100 000 scenes. A forest of that size is drawn by `VegetationField` from species
+files, which draw the trees within the near radius (about 50 m) as one instanced mesh each and the rest as cards
+chosen against the view. `oglc-trees-forest` builds a forest of grown trees that way and walks a camera across it:
+
+```bash
+oglc-trees-forest --species maple --count 230000                    # walk it
+oglc-trees-forest --species maple --count 230000 --benchmark 120    # offscreen: what a frame and a selection cost
+oglc-trees-forest --species oak --count 230000 --spacing 7 --near-triangles 24000 --benchmark 120 --picture walk.png
+```
+
+The trees are one tree grown from `--variants` seeds (6 by default), each written as a species whose near mesh has
+`--near-triangles` triangles (8 000 by default), scattered on a jittered grid `--spacing` metres apart with heights
+within 20% of the grown tree's. The near mesh is the level of the tree with that many triangles, spent 30% on wood
+and 70% on leaf cards.
+
+Measured on a Radeon 8060S at 960 by 540, 230 000 trees, 120 frames of a walk at 6 m/s:
+
+| Spacing | Near triangles | Near trees | Cards drawn | Frame median / p95 | Memory |
+|---|---|---|---|---|---|
+| 14 m | 8 000 | 108 | 103 073 | 5.1 / 9.3 ms | 668 MB |
+| 14 m | 60 000 | 108 | 103 073 | 4.8 / 7.3 ms | 736 MB |
+| 7 m | 8 000 | 415 | 229 279 | 6.2 / 7.9 ms | 715 MB |
+| 7 m | 60 000 | 415 | 229 279 | 7.8 / 10.3 ms | 790 MB |
+
+Choosing what to draw takes 0.1 ms in the median frame and 18 to 24 ms in the four frames of 120 where the camera
+has moved far enough to choose again. The forest is made in about 25 seconds, most of it growing the 6 trees and
+baking their cards. The tests choose from 300 000 trees in `tests/test_forest.py`.
+
 ## Limits
 
 - The impostor's lighting is the one it was baked with. A tree lit by a sun at another angle shows the
@@ -103,5 +134,7 @@ height in metres.
 - A level draws about a third of the leaves of the one before it, larger. A leaf card that stands out from a
   crown at level 0 is merged into its neighbours at level 1.
 - The bake needs an offscreen GL context (`egl` on Linux). Where none can be made it raises `ImpostorError`.
+- The field chooses what to draw on the render thread, and a choice over 230 000 trees takes about 20 ms, a
+  frame in which a 60 fps game misses its time. See plans/ENGINE-FINDINGS.md.
 - Level 0 has every card of the tree as grown. A tree for a game is grown with fewer (Leaves per twig, Leaf
   spray) or exported with a smaller `--shares` for level 1 onward.
