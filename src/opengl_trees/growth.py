@@ -167,6 +167,10 @@ class Grove:
                 resource_of = resource_of / (1.0 + self.season / p.vigor_halflife)
             resource_of = resource_of * self._vigor_near_limits(sk['end'][node].astype(float), sk['tree'][node])
             grows = resource_of >= 1.0
+            resting = np.zeros(len(live), bool)
+            if p.flush < 1.0 and self.season > 0:
+                resting = grows & (self.rng.random(len(live)) >= p.flush)
+                grows &= ~resting
             ready = live[grows]
             if ready.size:
                 aimed = self.grid.best_direction(
@@ -174,7 +178,7 @@ class Grove:
                     p.perception_radius)
                 shoots = self._grow_shoots(ready, resource_of[grows], aimed)
             grown = sk.n - before
-            self._age_buds(live)
+            self._age_buds(live[~resting])
             shed = self._shed(before, q_sub, metamers)
             dead = int((~sk['alive']).sum())
             if dead >= COMPACT_ABOVE and dead > sk.n - dead:

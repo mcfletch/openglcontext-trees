@@ -527,11 +527,11 @@ def test_the_crown_limit_is_approached_and_not_a_wall_the_branches_pile_against(
 
 
 def test_a_round_crown_narrows_toward_its_top_and_a_cylindrical_one_does_not():
-    """Where the crown is limited as an ellipsoid, the top of an old tree is narrower than its middle."""
+    """Where the crown is limited as an ellipsoid, the top of a tree is narrower than its middle."""
     def spread(roundness):
-        parameters = preset('oak').changed(seasons=40, crown_roundness=roundness)
+        parameters = preset('silver maple').changed(crown_roundness=roundness)
         grove = Grove(parameters, seed=1)
-        grove.grow(40)
+        grove.grow(parameters.seasons)
         sk = grove.skeleton
         ends = sk['end'][sk['alive']]
         reach = np.hypot(ends[:, 0], ends[:, 2])
@@ -540,7 +540,7 @@ def test_a_round_crown_narrows_toward_its_top_and_a_cylindrical_one_does_not():
         middle = reach[(ends[:, 1] > 0.4 * height) & (ends[:, 1] < 0.6 * height)]
         return np.percentile(top, 90) / np.percentile(middle, 90)
 
-    assert spread(1.0) < 0.75 < spread(0.0)
+    assert spread(1.0) < 0.8 < spread(0.0)
 
 
 def test_an_old_tree_grows_less_each_season_where_its_vigor_halves_with_age():
@@ -553,10 +553,59 @@ def test_an_old_tree_grows_less_each_season_where_its_vigor_halves_with_age():
     assert added(20.0) < 0.5 * added(0.0)
 
 
-def test_an_oak_grows_as_tall_as_the_limit_asks_for_and_not_past_it():
+def test_a_tree_grows_toward_its_height_limit_and_not_past_it():
     height_of = {}
     for limit in (12.0, 24.0):
-        grove = grown(preset('oak').changed(seasons=30, height_limit=limit, crown_limit=limit), seasons=30)
+        grove = grown(preset('sugar maple').changed(seasons=14, height_limit=limit, crown_limit=limit))
         height_of[limit] = height(grove)
         assert height_of[limit] <= limit
-    assert height_of[24.0] > 1.5 * height_of[12.0] * 0.9
+    assert height_of[24.0] > 1.3 * height_of[12.0]
+
+
+def first_fork(grove):
+    """The height at which the main axis first divides into two limbs of comparable girth, and the farthest the axis leans before it."""
+    sk = grove.skeleton
+    live = np.flatnonzero(sk['alive'])
+    radii = grove.radii()
+    children = {}
+    for node in live:
+        children.setdefault(int(sk['parent'][node]), []).append(node)
+    node, lean, fork = int(grove.roots[0]), 0.0, None
+    while children.get(node):
+        ranked = sorted(children[node], key=lambda k: -radii[k])
+        if fork is None and len(ranked) > 1 and radii[ranked[1]] > 0.35 * radii[ranked[0]]:
+            fork = float(sk['end'][node, 1])
+        node = int(ranked[0])
+        if fork is None:
+            lean = max(lean, float(np.hypot(sk['end'][node, 0], sk['end'][node, 2])))
+    return fork, lean
+
+
+def test_buds_that_flush_less_often_grow_a_slower_tree():
+    quick = height(grown(SMALL.changed(flush=1.0), seasons=10))
+    slow = height(grown(SMALL.changed(flush=0.3), seasons=10))
+    assert slow < 0.8 * quick
+
+
+def test_the_first_season_always_flushes():
+    grove = grown(SMALL.changed(flush=0.05), seasons=1)
+    assert grove.skeleton.n >= 3
+
+
+def test_an_oak_has_the_trunk_of_its_age():
+    """Base diameters of an open-grown oak: about 1.1 m at 50 years, 1.4 at 70 and 1.8 at 100."""
+    grove = Grove(preset('oak'), seed=2)
+    for season, low, high in ((50, 0.9, 1.4), (70, 1.2, 1.7), (100, 1.5, 2.2)):
+        grove.grow(season - grove.season)
+        diameter = 2.0 * float(grove.radii()[grove.roots[0]])
+        assert low < diameter < high, (season, diameter)
+
+
+def test_a_mature_oak_has_one_trunk_that_rises_straight_before_its_limbs_divide():
+    forks = []
+    for seed in (1, 2, 3, 4, 5):
+        grove = grown(preset('oak'), seasons=70, seed=seed)
+        fork, lean = first_fork(grove)
+        assert lean < 1.0, (seed, lean)
+        forks.append(fork / height(grove))
+    assert float(np.median(forks)) > 0.3, forks

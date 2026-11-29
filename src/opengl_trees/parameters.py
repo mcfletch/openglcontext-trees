@@ -91,6 +91,10 @@ class TreeParameters:
         0.0, 'Vigor half-life', 'Growth', 0.0, 200.0, 1.0, 'seasons',
         'The age at which a tree grows half as long a shoot as a young one does; its growth then slows '
         'until a mature crown only fills out. 0 keeps its vigor for ever.')
+    flush: float = _number(
+        1.0, 'Flush share', 'Growth', 0.05, 1.0, 0.05, '',
+        'The share of buds with enough resource that grow in a season; the rest wait and keep their age. '
+        'Below 1 a tree grows more slowly, so that a season is nearer a year. The first season always grows.')
     crown_roundness: float = _number(
         0.0, 'Crown roundness', 'Growth', 0.0, 1.0, 0.05, '',
         'How far the space a crown grows in is an ellipsoid and not a cylinder: 0 lets branches reach the crown '

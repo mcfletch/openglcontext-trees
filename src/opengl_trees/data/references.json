@@ -138,7 +138,7 @@
   "bands": {
    "width_over_height": [
     0.7,
-    1.4
+    1.7
    ],
    "leaf_length": [
     0.1,
@@ -154,7 +154,7 @@
    ],
    "crown_base_fraction": [
     0.1,
-    0.4
+    0.5
    ]
   },
   "sources": [
@@ -163,11 +163,11 @@
    "https://plantdatabase.uconn.edu/detail.php?pid=379"
   ],
   "evidence": {
-   "width_over_height": "open-grown US landscape trees, spread 12.2 to 21.3 m against height 12 to 21 m, spread equal to height (https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/) [crown_spread_m] \"grows 40 to 70 feet tall and equally as wide\"",
+   "width_over_height": "open-grown US landscape trees, spread 12.2 to 21.3 m against height 12 to 21 m, spread equal to height (https://plants.ces.ncsu.edu/plants/quercus-robur/common-name/english-oak/) [crown_spread_m] \"grows 40 to 70 feet tall and equally as wide\". Two photographs of open-grown mature oaks supplied for this project (greatplainsnursery.com oak-tree-pic.jpg and thegaragespecialist.com oak-tree-in-full-leaf) measure about 1.75 and 1.5 of crown width to total height",
    "leaf_length": "leaf length 10 to 12 cm (https://en.wikipedia.org/wiki/Quercus_robur) [leaf_length_cm] \"broadly oblong or ovate, 10\u201312 cm long by 7\u20138 cm wide\"",
    "branch_angle": "upright and spreading branching: 35 to 80 degrees from the trunk (https://plantdatabase.uconn.edu/detail.php?pid=379) [branch_angle_or_habit] \"branching is upright and spreading\"",
    "branch_cover": "photograph supplied by the user, the share of dark branch pixels inside the crown outline of two winter oak photographs supplied for this project (Otsu threshold on the luminance): 0.48 and 0.51, and 0.59 and 0.49 on smaller outlines; cloud behind the crown counts as branch, so these are upper bounds, and the band's upper edge sits below them: a rendered oak measuring 0.63 to 0.68 read as far denser than the photographs",
-   "crown_base_fraction": "photograph supplied by the user, three photographs supplied for this project, measured on the images: a healthy 20 year old pin oak (lowest foliage at 0.16 of the height), a sick 20 year old oak (0.30 to 0.35) and a 20 year old oak in winter (lowest branches at 0.28)"
+   "crown_base_fraction": "photograph supplied by the user, three photographs supplied for this project, measured on the images: a healthy 20 year old pin oak (lowest foliage at 0.16 of the height), a sick 20 year old oak (0.30 to 0.35) and a 20 year old oak in winter (lowest branches at 0.28). An old oak carries one nearly vertical trunk for a long distance before its large limbs divide (the maintainer's description, 2026-11-29), so the upper edge of the band is 0.5"
   },
   "unchecked": {
    "trunk_diameter_per_height": "the sources give girth, not diameter at breast height, and no paired height"
