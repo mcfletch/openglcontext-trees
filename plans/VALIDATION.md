@@ -87,6 +87,16 @@ A silver maple at 21 seasons and a bigleaf maple lost nearly all their wood in o
 
 A side branch that holds a quarter of its tree's live wood (`growth.STEM_SHARE`), or that the highest metamer grows from, is now a stem: the rule does not shed it. `tests/test_growth.py` grows the silver and sugar maple at wind 0.37 for three seeds and holds each season's shed to 70 percent of the wood. The Japanese maple, whose crown is its side branches, and the oak were retuned for the stems that now stay: the Japanese maple has 7 seasons, 2 metamers a shoot, internodes of 0.5 m and `shadow_strength` 0.25, an open layered crown where it had a thicket of 54 000 twigs.
 
+## Silver maple, bigleaf maple, old oak and the Japanese maple, 2026-11-29
+
+- The trunk of a silver maple was torn into ribbons with gaps. Its trunk radius came from a pipe model of tips of 6 mm each, 55 000 of them counting those shed: 1.65 m, with tubes that turned 45 degrees between rings. The maples have a `pipe_exponent` of 2.3 to 2.5, which gives trunks of 0.4 to 1.1 m.
+- A stalled leader that a limb overtook was shed with the clear trunk, as it ended below the line. The rule now leaves the trunk's own wood alone.
+- Branches stopped at the crown limit in a straight edge: 5 percent of a silver maple's metamers lay within 3 percent of it. A metamer nearing the crown or height limit is now turned back from it (the trunk is not turned down from the height limit).
+- `crown_roundness` limits the growth to an ellipsoid and not a cylinder, for the deciduous presets. An old oak filled the whole cylinder of its limits with branches that the age floor drew 10 cm thick: `limb_girth` 0.7 keeps old twigs thin, and the oak at 59 seasons is a round crown of limbs and not a solid mass. It still fills the ellipsoid; `vigor_halflife` slows a tree's growth with age, and a half-life short enough to stop the crown filling collapses it, so no preset sets one.
+- Conifer needles read as leaves: the pictures were broad strokes in a mid green. They are fine strokes (8 to 12 pixels of 256 at most) and the conifers are dark, with `leaf_blue` shifting the spruce, pine and redwood toward a blue-green.
+- The Japanese maple has red leaves from leafing out, a bare trunk of a fifth of its height and a rounded crown 6 to 7 m tall.
+- The generic maple is removed: it looked like no maple.
+
 ## Next
 
 - Obtain leaf area index and live crown ratio from government sources (now allowed in the settings), then add bands.

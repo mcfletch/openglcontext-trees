@@ -122,13 +122,13 @@ PRESETS: dict[str, TreeParameters] = {
     # Acer palmatum: a small tree of layered, horizontal branches and fine, slender-lobed leaves
     # that turn crimson.
     'Japanese maple': _species(
-        shed_limit=60,        lateral_vigor=0.6,        phyllotaxis='opposite', divergence=90.0, branching_angle=60.0, apical_control=0.42,
-        plagiotropism=0.45, tropism=0.0, noise=0.20, alpha=2.2, light_seeking=0.9,
-        shadow_depth=2, shadow_strength=0.25, shadow_decay=2.5, crown_base=0.05, grace_seasons=2,
-        shed_threshold=0.5, internode_length=0.5, max_shoot=2, seasons=7, tip_radius=0.004,
-        leaf_type='maple_japanese', leaf_tone=0.40, fall_tone=1.0, leaf_size=0.4,
-        leaves_per_node=24, foliage_reach=4.0, leaf_spray=25, bark_tone=0.40, height_limit=9.0,
-        crown_limit=5.0, crown_roundness=0.6, limb_girth=0.7),
+        shed_limit=60,        lateral_vigor=0.6,        phyllotaxis='opposite', divergence=90.0, branching_angle=60.0, apical_control=0.5,
+        plagiotropism=0.2, tropism=0.1, noise=0.20, alpha=2.2, light_seeking=0.9,
+        shadow_depth=2, shadow_strength=0.2, shadow_decay=2.5, crown_base=0.2, grace_seasons=2,
+        shed_threshold=0.5, internode_length=0.35, max_shoot=2, seasons=8, tip_radius=0.004,
+        leaf_type='maple_japanese', leaf_tone=0.97, fall_tone=1.0, leaf_size=0.4,
+        leaves_per_node=24, foliage_reach=4.0, leaf_spray=25, bark_tone=0.40, height_limit=8.0,
+        crown_limit=4.0, crown_roundness=0.8, limb_girth=0.7),
 }
 
 
