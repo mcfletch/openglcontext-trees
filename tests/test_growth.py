@@ -529,16 +529,19 @@ def test_the_crown_limit_is_approached_and_not_a_wall_the_branches_pile_against(
 def test_a_round_crown_narrows_toward_its_top_and_a_cylindrical_one_does_not():
     """Where the crown is limited as an ellipsoid, the top of a tree is narrower than its middle."""
     def spread(roundness):
-        parameters = preset('silver maple').changed(crown_roundness=roundness)
-        grove = Grove(parameters, seed=1)
-        grove.grow(parameters.seasons)
-        sk = grove.skeleton
-        ends = sk['end'][sk['alive']]
-        reach = np.hypot(ends[:, 0], ends[:, 2])
-        height = ends[:, 1].max()
-        top = reach[ends[:, 1] > 0.85 * height]
-        middle = reach[(ends[:, 1] > 0.4 * height) & (ends[:, 1] < 0.6 * height)]
-        return np.percentile(top, 90) / np.percentile(middle, 90)
+        ratios = []
+        for seed in (1, 2, 3):
+            parameters = preset('silver maple').changed(crown_roundness=roundness)
+            grove = Grove(parameters, seed=seed)
+            grove.grow(parameters.seasons)
+            sk = grove.skeleton
+            ends = sk['end'][sk['alive']]
+            reach = np.hypot(ends[:, 0], ends[:, 2])
+            height = ends[:, 1].max()
+            top = reach[ends[:, 1] > 0.85 * height]
+            middle = reach[(ends[:, 1] > 0.4 * height) & (ends[:, 1] < 0.6 * height)]
+            ratios.append(np.percentile(top, 90) / np.percentile(middle, 90))
+        return float(np.mean(ratios))
 
     assert spread(1.0) < 0.8 < spread(0.0)
 
@@ -546,7 +549,7 @@ def test_a_round_crown_narrows_toward_its_top_and_a_cylindrical_one_does_not():
 def test_an_old_tree_grows_less_each_season_where_its_vigor_halves_with_age():
     """With a half-life of vigor a tree that has stopped needing to grow adds far less wood a season."""
     def added(halflife):
-        grove = Grove(preset('oak').changed(seasons=60, vigor_halflife=halflife), seed=1)
+        grove = Grove(preset('sugar maple').changed(seasons=60, vigor_halflife=halflife), seed=1)
         grove.grow(40)
         return grove.step().grown
 
@@ -581,15 +584,23 @@ def first_fork(grove):
     return fork, lean
 
 
-def test_buds_that_flush_less_often_grow_a_slower_tree():
+def test_a_grove_that_rests_in_some_seasons_grows_a_slower_tree():
     quick = height(grown(SMALL.changed(flush=1.0), seasons=10))
     slow = height(grown(SMALL.changed(flush=0.3), seasons=10))
     assert slow < 0.8 * quick
 
 
-def test_the_first_season_always_flushes():
+def test_the_first_season_always_grows():
     grove = grown(SMALL.changed(flush=0.05), seasons=1)
     assert grove.skeleton.n >= 3
+
+
+def test_a_resting_season_adds_and_sheds_nothing():
+    grove = Grove(SMALL.changed(flush=0.05), seed=1)
+    grove.grow(1)
+    before = grove.skeleton.n
+    report = grove.step()
+    assert grove.skeleton.n == before and report.grown == 0 and report.shed == 0 and grove.season == 2
 
 
 def test_an_oak_has_the_trunk_of_its_age():
@@ -602,10 +613,21 @@ def test_an_oak_has_the_trunk_of_its_age():
 
 
 def test_a_mature_oak_has_one_trunk_that_rises_straight_before_its_limbs_divide():
-    forks = []
     for seed in (1, 2, 3, 4, 5):
         grove = grown(preset('oak'), seasons=70, seed=seed)
         fork, lean = first_fork(grove)
         assert lean < 1.0, (seed, lean)
-        forks.append(fork / height(grove))
-    assert float(np.median(forks)) > 0.3, forks
+        assert fork / height(grove) > 0.3, (seed, fork, height(grove))
+
+
+def test_the_trunk_height_keeps_limbs_off_the_lower_trunk_and_a_clear_trunk_stays_straight():
+    parameters = preset('sugar maple').changed(seasons=40, crown_base=0.0, trunk_height=8.0, trunk_control=0.75,
+                                               height_limit=25.0)
+    grove = grown(parameters, seasons=40)
+    sk = grove.skeleton
+    line = float(grove._clear_line()[0])
+    limbs = np.flatnonzero(sk['alive'] & sk['lateral'] & (sk['order'] == 1)
+                           & (grove.season - sk['born'] > parameters.grace_seasons))
+    assert line > 3.0
+    assert (sk['base'][limbs, 1] > 0.6 * line).all(), sk['base'][limbs, 1].min()
+    assert first_fork(grove)[1] < 1.0

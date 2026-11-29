@@ -49,6 +49,10 @@ WANDER_PERSISTENCE = 0.9
 STEM_SHARE = 0.25
 #: The share of the height limit at which a round crown is widest.
 CROWN_MIDDLE = 0.45
+#: The most of a young tree's height that its clear trunk is held to while it grows toward ``trunk_height``.
+TRUNK_SHARE = 0.5
+#: How far, as a share of the clear trunk's height, the height at which one limb is shed differs from another's, so the underside of a crown is not a flat line.
+LINE_RAGGEDNESS = 0.3
 #: The share of the height or crown limit from which a bud's resource falls away, reaching none at the limit.
 TAPER_START = 0.8
 #: The light grid is never larger than this many cells; a grid that would be is made of
@@ -72,6 +76,12 @@ class SeasonReport:
 def _unit(vectors: np.ndarray, fallback: np.ndarray) -> np.ndarray:
     length = np.linalg.norm(vectors, axis=1, keepdims=True)
     return np.asarray(np.where(length > 1e-9, vectors / np.maximum(length, 1e-9), fallback))
+
+
+def _scatter(points: np.ndarray) -> np.ndarray:
+    """A repeatable value from -1 to 1 for each of ``points``, the same wherever the point sits in the arrays."""
+    mixed = np.sin(points @ np.array([12.9898, 78.233, 37.719])) * 43758.5453
+    return np.asarray(2.0 * (mixed - np.floor(mixed)) - 1.0)
 
 
 class Grove:
@@ -149,10 +159,13 @@ class Grove:
 
     # -- a season ---------------------------------------------------------
     def step(self) -> SeasonReport:
-        """Grow one season."""
+        """Grow one season, or let the grove rest through it when ``flush`` says so."""
         p = self.parameters
         sk, bd = self.skeleton, self.buds
         before = sk.n
+        if p.flush < 1.0 and self.season > 0 and self.rng.random() >= p.flush:
+            self.season += 1
+            return SeasonReport(self.season, before, 0, 0, 0)
         live = np.flatnonzero(bd['alive'])
         shoots = grown = shed = 0
         if live.size:
@@ -167,10 +180,6 @@ class Grove:
                 resource_of = resource_of / (1.0 + self.season / p.vigor_halflife)
             resource_of = resource_of * self._vigor_near_limits(sk['end'][node].astype(float), sk['tree'][node])
             grows = resource_of >= 1.0
-            resting = np.zeros(len(live), bool)
-            if p.flush < 1.0 and self.season > 0:
-                resting = grows & (self.rng.random(len(live)) >= p.flush)
-                grows &= ~resting
             ready = live[grows]
             if ready.size:
                 aimed = self.grid.best_direction(
@@ -178,7 +187,7 @@ class Grove:
                     p.perception_radius)
                 shoots = self._grow_shoots(ready, resource_of[grows], aimed)
             grown = sk.n - before
-            self._age_buds(live[~resting])
+            self._age_buds(live)
             shed = self._shed(before, q_sub, metamers)
             dead = int((~sk['alive']).sum())
             if dead >= COMPACT_ABOVE and dead > sk.n - dead:
@@ -215,7 +224,12 @@ class Grove:
         bud_light = np.bincount(node[~terminal], weights=light[~terminal], minlength=n)
         q_main = np.where(main_child >= 0, q_sub[np.maximum(main_child, 0)], tip_light)
         q_side = bud_light + side_light
-        to_main, to_side = borchert_honda(np.ones(n), q_main, q_side, p.apical_control)
+        control = np.full(n, p.apical_control)
+        if p.trunk_control > 0.0:
+            reach = np.maximum(self._clear_line(), p.trunk_height)[sk['tree']]
+            clear = (sk['order'] == 0) & (sk['end'][:, 1] < reach)
+            control[clear] = p.trunk_control
+        to_main, to_side = borchert_honda(np.ones(n), q_main, q_side, control)
         factor = np.zeros(n)
         factor[main] = to_main[parent[main]]
         side_total = q_side[parent[side]]
@@ -364,7 +378,7 @@ class Grove:
             & (self.season + 1 - sk['born'][:old] > p.grace_seasons)
             & (metamers[:old] <= p.shed_limit)
             & (q_sub[:old] < p.shed_threshold * np.maximum(metamers[:old], 1.0)))
-        if p.crown_base > 0.0:
+        if p.crown_base > 0.0 or p.trunk_height > 0.0:
             eligible |= self._below_the_crown(old, metamers)
         if not eligible.any():
             return 0
@@ -373,8 +387,19 @@ class Grove:
         bd['alive'][~alive[bd['node']]] = False
         return int(dead.sum())
 
+    def _clear_line(self) -> np.ndarray:
+        """The height, for each tree, below which the trunk is kept clear of limbs: ``crown_base`` of its height, or
+        ``trunk_height`` metres where that is higher, though never more than :data:`TRUNK_SHARE` of the height."""
+        p = self.parameters
+        sk = self.skeleton
+        alive = sk['alive']
+        top = np.zeros(len(self.positions))
+        np.maximum.at(top, sk['tree'][alive], sk['end'][alive][:, 1])
+        return np.asarray(np.maximum(p.crown_base * top, np.minimum(p.trunk_height, TRUNK_SHARE * top)))
+
     def _below_the_crown(self, old: int, metamers: np.ndarray) -> np.ndarray:
-        """The branches that stand in the clear trunk zone, ``crown_base`` of their tree's height up from the ground.
+        """The branches that stand in the clear trunk zone: ``crown_base`` of their tree's height up from the ground, or ``trunk_height`` metres
+        where that is higher, though never more than :data:`TRUNK_SHARE` of the height.
 
         That is the side branches, past their grace period, that start below the
         line, and any live metamer of a branch that has come down below it (a
@@ -382,20 +407,21 @@ class Grove:
         dips in, it is cut at the metamer that crosses the line and what lies
         above stays.
 
-        A side branch that carries at least :data:`STEM_SHARE` of its tree's wood, or
+        A side branch that carries at least :data:`STEM_SHARE` of its tree's wood (every one is
+        shed when ``trunk_height`` is set: the leader is kept and a limb does not rival it), or
         that the tree's highest metamer grows from, is a stem and part of the trunk, and
         stays, and so does the trunk's own wood, a leader a limb has overtaken among it: a crown that rises from low limbs is not shed whole when the line passes them.
         """
         p = self.parameters
         sk = self.skeleton
         alive = sk['alive']
-        top = np.zeros(len(self.positions))
-        np.maximum.at(top, sk['tree'][alive], sk['end'][alive][:, 1])
-        line = p.crown_base * top[sk['tree']]
+        line = self._clear_line()[sk['tree']]
         below = np.zeros(sk.n, bool)
-        low = sk['base'][:old, 1] < line[:old]
+        low = sk['base'][:old, 1] < line[:old] * (1.0 + LINE_RAGGEDNESS * _scatter(sk['base'][:old]))
         wood = np.bincount(sk['tree'][alive], minlength=len(self.positions)).astype(float)
         small = metamers[:old] < STEM_SHARE * np.maximum(wood[sk['tree'][:old]], 1.0)
+        if p.trunk_height > 0.0:
+            small = np.ones(old, bool)
         below[:old] = (sk['lateral'][:old] & alive[:old] & low & small
                        & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
         branch = np.ones(sk.n, bool)
@@ -410,6 +436,13 @@ class Grove:
             while node >= 0:
                 trunk[node] = True
                 node = int(sk['parent'][node])
+        if p.trunk_height > 0.0:
+            # A leader the trunk has overtaken is a rival, not the trunk: it goes with the limbs.
+            rival = np.zeros(sk.n, bool)
+            parent = sk['parent'][:old]
+            rival[:old] = (alive[:old] & ~trunk[:old] & (parent >= 0) & trunk[np.maximum(parent, 0)]
+                           & low & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
+            below |= rival
         return np.asarray((below & ~trunk) | (hanging & ~trunk))
 
     def compact(self) -> None:

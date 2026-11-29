@@ -13,11 +13,11 @@ __all__ = ['borchert_honda', 'subtree_sums', 'resource_down', 'inherit']
 
 
 def borchert_honda(v: np.ndarray, q_main: np.ndarray, q_lateral: np.ndarray,
-                   apical_control: float) -> tuple[np.ndarray, np.ndarray]:
+                   apical_control: float | np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Split resource ``v`` between the main axis and the laterals at a branch point.
 
     The main axis receives ``v * lam * Q_m / (lam * Q_m + (1 - lam) * Q_l)``, with
-    ``lam`` the apical control, and the laterals the remainder. A branch point
+    ``lam`` the apical control (one value, or one for each branch point), and the laterals the remainder. A branch point
     with no light on either side shares nothing.
     """
     v = np.asarray(v, float)

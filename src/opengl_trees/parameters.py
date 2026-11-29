@@ -80,6 +80,10 @@ class TreeParameters:
         0.52, 'Apical control', 'Growth', 0.2, 0.8, 0.01, '',
         'lambda of the Borchert-Honda split. 0.5 follows the light; above it the leader is '
         'favoured, below it the side branches.')
+    trunk_control: float = _number(
+        0.0, 'Trunk apical control', 'Growth', 0.0, 0.9, 0.01, '',
+        'Apical control on the clear trunk alone, below the height kept free of limbs; the limbs and the crown keep '
+        'Apical control. A strong leader there keeps one trunk rising. 0 uses Apical control throughout.')
     max_shoot: int = _number(
         6, 'Longest shoot', 'Growth', 1, 24, 1, 'metamers',
         'The most metamers one shoot grows in a season, however much resource arrives.')
@@ -92,13 +96,17 @@ class TreeParameters:
         'The age at which a tree grows half as long a shoot as a young one does; its growth then slows '
         'until a mature crown only fills out. 0 keeps its vigor for ever.')
     flush: float = _number(
-        1.0, 'Flush share', 'Growth', 0.05, 1.0, 0.05, '',
-        'The share of buds with enough resource that grow in a season; the rest wait and keep their age. '
-        'Below 1 a tree grows more slowly, so that a season is nearer a year. The first season always grows.')
+        1.0, 'Growing seasons', 'Growth', 0.05, 1.0, 0.05, '',
+        'The share of seasons the trees grow in; in the rest they stand still. Below 1 a tree grows more slowly, '
+        'so that a season is nearer a year. The first season always grows.')
     crown_roundness: float = _number(
         0.0, 'Crown roundness', 'Growth', 0.0, 1.0, 0.05, '',
         'How far the space a crown grows in is an ellipsoid and not a cylinder: 0 lets branches reach the crown '
         'limit at every height, 1 narrows the crown toward the ground and the top, as a deciduous crown is round.')
+    trunk_height: float = _number(
+        0.0, 'Trunk height', 'Growth', 0.0, 40.0, 0.5, 'm',
+        'The height of bare trunk a tree keeps as it grows: side branches below it are shed while they are small, '
+        'though no more than half the tree is bare while it is young. 0 leaves the clear trunk to Crown base alone.')
     internode_length: float = _number(
         0.35, 'Internode length', 'Growth', 0.05, 1.5, 0.01, 'm',
         'The length of one metamer. A shoot of floor(v) metamers is stretched to at most twice it.')
