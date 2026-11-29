@@ -53,6 +53,7 @@ oglc-trees = "opengl_trees.editor.app:main"
 oglc-trees-validate = "opengl_trees.validate_cli:main"
 oglc-trees-export = "opengl_trees.export_cli:main"
 oglc-trees-lod = "opengl_trees.lod_demo:main"
+oglc-trees-forest = "opengl_trees.forest:main"
 
 [project.urls]
 Homepage = "https://github.com/mcfletch/opengl_trees"
