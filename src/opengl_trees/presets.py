@@ -46,7 +46,7 @@ PRESETS: dict[str, TreeParameters] = {
     'maple': _species(
         phyllotaxis='opposite', divergence=90.0, branching_angle=48.0, apical_control=0.50,
         tropism=0.10, shed_threshold=0.12, internode_length=0.34, seasons=18, leaf_type='maple', leaf_tone=0.38, fall_tone=0.88, bark_tone=0.35,
-        leaf_size=0.32, leaves_per_node=4, noise=0.12),
+        leaf_size=0.5, leaves_per_node=2, leaf_spray=6, noise=0.12),
     # Broad, crooked limbs and a spreading crown.
     'oak': _species(
         phyllotaxis='spiral', branching_angle=58.0, apical_control=0.45, tropism=0.05,
@@ -73,35 +73,36 @@ PRESETS: dict[str, TreeParameters] = {
     # Acer saccharum: a dense, oval to round crown on a straight trunk; five-lobed leaves that
     # turn orange and red.
     'sugar maple': _species(
-        phyllotaxis='opposite', divergence=90.0, branching_angle=46.0, apical_control=0.465,
-        tropism=0.10, noise=0.12, alpha=2.3, shed_threshold=0.12, internode_length=0.34, seasons=20,
-        leaf_type='maple', leaf_tone=0.36, fall_tone=0.90, leaf_size=0.34, leaves_per_node=4,
+        phyllotaxis='opposite', divergence=90.0, branching_angle=42.0, apical_control=0.50,
+        tropism=0.30, noise=0.12, alpha=2.3, light_seeking=0.9, shadow_depth=3,
+        shadow_strength=0.25, shed_threshold=0.05, internode_length=0.34, seasons=14,
+        leaf_type='maple', leaf_tone=0.36, fall_tone=0.90, leaf_size=0.55, leaves_per_node=2, foliage_reach=4.0, leaf_spray=6,
         bark_tone=0.30, height_limit=30.0, crown_limit=11.0),
     # Acer rubrum: an oval crown; three-lobed, toothed leaves; the earliest and reddest fall colour.
     'red maple': _species(
         phyllotaxis='opposite', divergence=90.0, branching_angle=52.0, apical_control=0.48,
         tropism=0.10, noise=0.14, shed_threshold=0.12, internode_length=0.32, seasons=20,
-        leaf_type='maple_red', leaf_tone=0.34, fall_tone=1.0, leaf_size=0.30, leaves_per_node=4,
+        leaf_type='maple_red', leaf_tone=0.34, fall_tone=1.0, leaf_size=0.5, leaves_per_node=2, foliage_reach=4.0, leaf_spray=6,
         bark_tone=0.45, height_limit=26.0, crown_limit=9.0, alpha=2.1),
     # Acer saccharinum: fast and wide, with limbs that rise and arch and tips that hang; deeply
     # cut leaves, pale yellow in autumn.
     'silver maple': _species(
         phyllotaxis='opposite', divergence=90.0, branching_angle=40.0, apical_control=0.44,
         tropism=0.02, noise=0.20, light_seeking=0.55, shed_threshold=0.10, internode_length=0.38,
-        seasons=18, leaf_type='maple_silver', leaf_tone=0.40, fall_tone=0.68, leaf_size=0.36,
-        leaves_per_node=4, bark_tone=0.50, height_limit=28.0, crown_limit=14.0),
+        seasons=18, leaf_type='maple_silver', leaf_tone=0.40, fall_tone=0.68, leaf_size=0.55,
+        leaves_per_node=2, foliage_reach=4.0, leaf_spray=6, bark_tone=0.50, height_limit=28.0, crown_limit=14.0),
     # Acer macrophyllum: the Pacific coast's maple, with a broad crown of heavy limbs and the
     # largest leaves of any maple; dark furrowed bark.
     'bigleaf maple': _species(
         phyllotaxis='opposite', divergence=90.0, branching_angle=55.0, apical_control=0.40,
         tropism=0.06, noise=0.22, shed_threshold=0.10, internode_length=0.36, seasons=20,
-        leaf_type='maple', leaf_tone=0.33, fall_tone=0.78, leaf_size=0.75, leaves_per_node=3,
+        leaf_type='maple', leaf_tone=0.33, fall_tone=0.78, leaf_size=1.0, leaves_per_node=2, foliage_reach=4.0, leaf_spray=4,
         bark_tone=0.12, tip_radius=0.006, girth_rate=0.014, height_limit=28.0, crown_limit=14.0),
     # Acer platanoides: a dense, rounded crown that casts deep shade; broad leaves, yellow in autumn.
     'Norway maple': _species(
         phyllotaxis='opposite', divergence=90.0, branching_angle=50.0, apical_control=0.48,
         tropism=0.10, noise=0.10, alpha=2.3, shed_threshold=0.13, internode_length=0.30, seasons=18,
-        leaf_type='maple', leaf_tone=0.30, fall_tone=0.72, leaf_size=0.34, leaves_per_node=4,
+        leaf_type='maple', leaf_tone=0.30, fall_tone=0.72, leaf_size=0.55, leaves_per_node=2, foliage_reach=4.0, leaf_spray=6,
         bark_tone=0.25, height_limit=22.0, crown_limit=8.0),
     # Acer palmatum: a small tree of layered, horizontal branches and fine, slender-lobed leaves
     # that turn crimson.
@@ -109,7 +110,7 @@ PRESETS: dict[str, TreeParameters] = {
         phyllotaxis='opposite', divergence=90.0, branching_angle=60.0, apical_control=0.34,
         plagiotropism=0.45, tropism=0.0, noise=0.20, shed_threshold=0.10, internode_length=0.16,
         max_shoot=3, seasons=18, leaf_type='maple_japanese', leaf_tone=0.28, fall_tone=1.0,
-        leaf_size=0.24, leaves_per_node=5, tip_radius=0.003, bark_tone=0.40, height_limit=8.0,
+        leaf_size=0.4, leaves_per_node=2, foliage_reach=4.0, leaf_spray=8, tip_radius=0.003, bark_tone=0.40, height_limit=8.0,
         crown_limit=5.0),
 }
 

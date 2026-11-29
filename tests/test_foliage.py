@@ -106,7 +106,8 @@ def test_normals_are_unit_and_a_full_blend_points_out_of_the_crown(grove):
     centre = (round_.positions.max(axis=0) + round_.positions.min(axis=0)) / 2
     outward = round_.positions - centre
     outward /= np.maximum(np.linalg.norm(outward, axis=1, keepdims=True), 1e-9)
-    assert (np.einsum('ij,ij->i', outward, round_.normals) > 0).mean() > 0.85
+    assert (np.einsum('ij,ij->i', outward, round_.normals) > 0).mean() > 0.7
+    assert round_.normals[:, 1].mean() > outward[:, 1].mean()
     assert not np.allclose(flat.normals, round_.normals)
 
 
@@ -209,3 +210,38 @@ def test_an_evergreens_foliage_does_not_follow_the_year(grove):
     summer = with_state(grove, foliage_state(0.42, 'evergreen'))
     winter = with_state(grove, foliage_state(0.0, 'evergreen'))
     assert np.array_equal(summer.colors, winter.colors) and len(summer.positions) == len(winter.positions)
+
+
+@pytest.mark.parametrize('kind', ['maple', 'maple_red', 'maple_silver', 'maple_japanese', 'oak', 'broadleaf'])
+def test_a_spray_card_shows_a_twig_of_leaves_that_are_smaller_toward_its_tip(kind):
+    single = np.asarray(leaf_atlas(kind, size=96, seed=2))[..., 3] > 127
+    spray = np.asarray(leaf_atlas(kind, size=96, seed=2, spray=6))[..., 3] > 127
+    assert spray.shape == single.shape and not np.array_equal(spray, single)
+    assert 0.05 < spray.mean() < 0.9
+    for variant in range(VARIANTS):
+        tile = spray[:, variant * 96:(variant + 1) * 96]
+        assert tile.any()
+        # the leaves are largest in the middle of the twig and smaller toward its tip
+        assert tile[32:64].sum() > 1.1 * tile[:32].sum()
+        # a bare stalk runs down to the foot of the card, and the twig reaches its top
+        assert tile[:12].any() and tile[84:].any()
+        assert tile[64:].sum() < tile[32:64].sum()
+
+
+def test_a_spray_of_one_leaf_is_the_leaf_alone():
+    assert np.array_equal(np.asarray(leaf_atlas('maple', 64, seed=3, spray=1)),
+                          np.asarray(leaf_atlas('maple', 64, seed=3)))
+
+
+def test_a_spray_is_the_same_for_the_same_seed():
+    a, b = (np.asarray(leaf_atlas('maple', 64, seed=3, spray=5)) for _ in range(2))
+    assert np.array_equal(a, b)
+
+
+def test_a_card_with_a_spray_is_as_wide_as_a_spray_is():
+    from opengl_trees.foliage import card_aspect
+
+    assert card_aspect('maple', 1) == pytest.approx(1.0)
+    assert card_aspect('oak', 1) < card_aspect('oak', 6)
+    assert card_aspect('maple', 6) == pytest.approx(1.0)
+    assert card_aspect('needle_pine', 6) == card_aspect('needle_pine', 1)

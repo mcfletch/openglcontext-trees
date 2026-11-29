@@ -15,7 +15,7 @@ The spike follows Chema Guerra, "Growing trees" (brashandplucky.com, 2026-10-15)
 - Edits every parameter through sliders in a panel docked down the right of the window. The panel is built from the parameter definitions, so a new parameter gets its slider with no interface work.
 - Shows four views (plan, front, left, perspective) with the perspective view in examine mode, a ruler marked in metres and a 1.8 m person. The grid and the scale figures each switch off.
 - Offers 14 species: pine, spruce, redwood, oak, linden, acacia, birch, a generic maple and six maples (sugar, red, silver, bigleaf, Norway, Japanese).
-- Offers 12 foliage kinds: broadleaf, heart, three further maple leaves, oak, compound, three needle kinds and scale.
+- Offers 12 foliage kinds, each as a single leaf or as a spray card (a twig of up to 9 leaves standing for a clump): broadleaf, heart, three further maple leaves, oak, compound, three needle kinds and scale.
 - Applies a site: 12 regions, 6 biomes, nutrients from bare rock (0) to alluvial soil (1) and a wind exposure.
 - Shows the tree at a time of year (see Seasons).
 - Saves a `.glb` carrying the document in `extras.opengl_trees`. Opening that file grows the same tree again from its seed.
@@ -41,6 +41,14 @@ Girth follows the pipe model (`girth.py`): `r_parent^n` is the sum of `r_child^n
 - Grid cap. The light grid never exceeds 8 million cells. A smaller `internode_length` or a larger height limit gives larger voxels instead.
 - Canopy shadow. See ENGINE-FINDINGS.md. Leaf cards cast no engine shadow, and the editor draws a density-based shadow on the ground.
 - Seasons, root flare and vertex-coloured leaves are additions the article does not describe.
+- Spray cards. The article draws twig sprays on its cards. A single-leaf card covers about 20 percent of its square, which gave a sugar maple an effective leaf area index near 1.7 against a real 4 to 6 and a see-through crown. The maples use 6-leaf sprays at 0.5 m.
+- Foliage lighting. Card normals blend toward a crown ellipsoid lifted toward up by 0.8, because leaves are translucent and a crown's underside is lit through it. Vertex colours use a power of 1.7 and not the display's 2.2 so leaves glow.
+
+## Calibration notes
+
+- Sugar maple reference: a 10 to 11 m open-grown tree has a trunk of 35 to 45 cm, a round crown about as wide as it is tall, and dense foliage from about a quarter of the height up. The preset gives 11 m tall, 11 m wide, trunk 42 cm.
+- Known gap: foliage starts at about 45 percent of the height, against 25 percent in a photographed tree. The light grid casts shadow straight down only, so branches under the crown are shaded as if the tree stood in a closed stand, and side light on an open-grown tree is missing. Candidate fix: an open-grown flag that spreads shadow less with depth.
+- Parameters that moved crown shape most (sugar maple, 10.5 m): `apical_control` (0.47 gives w/h 1.17, 0.50 gives 0.98, 0.53 gives 0.5), `shadow_depth` (3 against 5 moved the leaf base from 0.57 to 0.24 of the height) and `tropism`. `lateral_vigor` had no effect while resource limited growth.
 
 ## Seasons
 

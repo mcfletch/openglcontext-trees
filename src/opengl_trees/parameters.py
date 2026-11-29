@@ -182,6 +182,10 @@ class TreeParameters:
     fall_tone: float = _number(
         0.85, 'Autumn colour', 'Foliage', 0.0, 1.0, 0.01, '',
         'The colour the leaves turn to in autumn, on the same scale as the leaf colour.')
+    leaf_spray: int = _number(
+        1, 'Leaves per card', 'Foliage', 1, 9, 1, '',
+        'Leaves drawn on one card. Above 1 a card shows a twig of leaves and stands for a clump, '
+        'so fewer, larger cards make a dense crown.')
     leaves_per_node: int = _number(
         2, 'Leaves per twig', 'Foliage', 0, 8, 1, '',
         'Cards put on each twig node.')

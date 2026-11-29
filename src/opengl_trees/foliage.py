@@ -30,7 +30,7 @@ from opengl_trees.parameters import TreeParameters
 from opengl_trees.seasons import FoliageState
 from opengl_trees.skeleton import Skeleton
 
-__all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'leaf_atlas', 'leaf_cards', 'tone_colour',
+__all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'SPRAYED', 'card_aspect', 'leaf_atlas', 'leaf_cards', 'tone_colour',
            'tone_colours']
 
 #: Variants of a leaf drawn side by side in an atlas.
@@ -40,10 +40,10 @@ SUPERSAMPLE = 4
 #: How far a card leans from the branch it grows from, degrees.
 CARD_TILT = 50.0
 
-#: Colours ``tone`` runs through: conifer green, leaf green, yellow-green, gold, autumn red.
+#: Colours ``tone`` runs through: conifer green, leaf green, yellow-green, gold, orange, red.
 _TONES = np.array([
-    (0.05, 0.18, 0.07), (0.16, 0.38, 0.08), (0.42, 0.50, 0.10), (0.80, 0.60, 0.10),
-    (0.68, 0.22, 0.07)])
+    (0.07, 0.22, 0.08), (0.22, 0.50, 0.12), (0.50, 0.62, 0.14), (0.92, 0.70, 0.12),
+    (0.95, 0.42, 0.08), (0.82, 0.18, 0.06)])
 
 Colour = tuple[float, float, float]
 #: Draws the veins of a leaf on a layer of its own; the layer is cut to the leaf's outline afterwards.
@@ -64,16 +64,24 @@ def tone_colour(tone: float) -> Colour:
 def tone_colours(tones: np.ndarray) -> np.ndarray:
     """The RGB (N, 3) of each tone in ``tones``, as the linear colours a vertex colour multiplies by.
 
-    The tones are colours as they are seen, so they are brought into linear light.
+    The tones are colours as they are seen, so they are brought into linear light, less steeply than
+    a display's curve (:data:`LINEAR_POWER`) because leaves are lit from behind as well as in front and
+    glow more than a matte surface of the same colour.
     """
     positions = np.clip(np.asarray(tones, float), 0.0, 1.0) * (len(_TONES) - 1)
     steps = np.arange(len(_TONES))
     seen = np.stack([np.interp(positions, steps, _TONES[:, channel]) for channel in range(3)], axis=-1)
-    return np.asarray(seen ** 2.2)
+    return np.asarray(seen ** LINEAR_POWER)
 
 
 #: The colour a picture is drawn in, which a card's vertex colour then gives its own.
 NEUTRAL: Colour = (1.0, 1.0, 1.0)
+#: How far the crown's rounded normals are lifted toward up before they are blended in. A leaf is
+#: translucent, so the underside of a crown is lit through its leaves and is not as dark as a
+#: surface that faces down.
+NORMAL_LIFT = 0.8
+#: The power a tone is raised to for a vertex colour. 2.2 is the display's curve.
+LINEAR_POWER = 1.7
 #: Leaves of a card are tinted toward this tone as they open in spring.
 SPRING_TONE = 0.42
 #: How much later than the first one the last leaf of a tree turns, as a share of the turning.
@@ -301,10 +309,55 @@ def _with_veins(leaf: Image.Image, veins: Veins) -> Image.Image:
     return Image.alpha_composite(leaf, layer)
 
 
-def leaf_atlas(kind: str, size: int = 256, seed: int = 0) -> Image.Image:
+#: The kinds of leaf a spray is made of: a single leaf, as opposed to needles or fronds that are already a spray.
+SPRAYED = ('broadleaf', 'heart', 'maple', 'maple_red', 'maple_silver', 'maple_japanese', 'oak')
+
+
+def card_aspect(kind: str, spray: int = 1) -> float:
+    """Width over height of a card: that of its leaf, or 1 for a twig of leaves, whose picture is square."""
+    return 1.0 if spray > 1 and kind in SPRAYED else LEAF_ASPECT[kind]
+
+
+def _sprayed(kind: str, count: int, size: int, rng: np.random.Generator) -> Image.Image:
+    """A twig bearing ``count`` leaves of ``kind``, in pairs along it, filling a ``size`` square."""
+    paint = _PAINTERS[kind]
+    tile = Image.new('RGBA', (size, size), _rgb(NEUTRAL) + (0,))
+    draw = ImageDraw.Draw(tile)
+    stem = _rgb((0.45, 0.45, 0.45))
+    bend = rng.uniform(-0.04, 0.04) * size
+    _line(draw, [(size / 2, size * 0.98), (size / 2 + bend, size * 0.5), (size / 2 + 2 * bend, size * 0.06)],
+          size * 0.016, stem)
+    steps = max(1, (count + 1) // 2)
+    placed = 0
+    for step in reversed(range(steps)):
+        t = (step + 0.5) / steps
+        for side in (-1, 1):
+            if placed >= count:
+                break
+            placed += 1
+            leaf_size = int(size * (0.50 - 0.18 * t) * rng.uniform(0.9, 1.1))
+            leaf = Image.new('RGBA', (leaf_size, leaf_size), _rgb(NEUTRAL) + (0,))
+            veins = paint(ImageDraw.Draw(leaf), leaf_size, rng, NEUTRAL)
+            if veins is not None:
+                leaf = _with_veins(leaf, veins)
+            # the leaf's base sits at the centre of a canvas twice its size, and is turned about it
+            canvas = Image.new('RGBA', (2 * leaf_size, 2 * leaf_size), _rgb(NEUTRAL) + (0,))
+            canvas.paste(leaf, (leaf_size // 2, int(leaf_size * 0.04)))
+            angle = side * rng.uniform(32.0, 70.0) * (1.0 - 0.35 * t)
+            canvas = canvas.rotate(-angle, resample=Image.Resampling.BICUBIC)
+            x = size / 2 + bend * 2 * (1.0 - t) + side * size * 0.015
+            y = size * (0.92 - 0.82 * t)
+            tile.alpha_composite(canvas, dest=(int(x - leaf_size), int(y - leaf_size)),
+                                 source=(0, 0))
+    return tile
+
+
+def leaf_atlas(kind: str, size: int = 256, seed: int = 0, spray: int = 1) -> Image.Image:
     """``VARIANTS`` pictures of ``kind`` side by side, each ``size`` pixels square, RGBA, in grey.
 
     The base of a leaf is at the bottom of its picture and the tip at the top.
+    With ``spray`` above 1 a broad leaf is drawn as a twig bearing that many, which
+    stands for a clump of foliage; needles and fronds are a spray already.
     """
     paint = _PAINTERS[kind]
     colour = NEUTRAL
@@ -314,10 +367,13 @@ def leaf_atlas(kind: str, size: int = 256, seed: int = 0) -> Image.Image:
     # darken its edge with the colour of nothing.
     canvas = Image.new('RGBA', (big * VARIANTS, big), _rgb(colour) + (0,))
     for variant in range(VARIANTS):
-        tile = Image.new('RGBA', (big, big), _rgb(colour) + (0,))
-        veins = paint(ImageDraw.Draw(tile), big, rng, colour)
-        if veins is not None:
-            tile = _with_veins(tile, veins)
+        if spray > 1 and kind in SPRAYED:
+            tile = _sprayed(kind, spray, big, rng)
+        else:
+            tile = Image.new('RGBA', (big, big), _rgb(colour) + (0,))
+            veins = paint(ImageDraw.Draw(tile), big, rng, colour)
+            if veins is not None:
+                tile = _with_veins(tile, veins)
         canvas.paste(tile, (variant * big, 0))
     return canvas.resize((size * VARIANTS, size), Image.Resampling.LANCZOS)
 
@@ -363,7 +419,7 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     kept, staggered, shade = rng.random(count), rng.random(count), rng.uniform(-1.0, 1.0, count)
 
     height = height * state.size
-    half = 0.5 * height * LEAF_ASPECT[parameters.leaf_type]
+    half = 0.5 * height * card_aspect(parameters.leaf_type, parameters.leaf_spray)
     corners = np.stack([
         root - sideways * half[:, None],
         root + sideways * half[:, None],
@@ -375,7 +431,7 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     radii_of_crown = np.maximum((ends.max(axis=0) - ends.min(axis=0)) / 2, 0.25)
     middle = corners.mean(axis=1)
     face = np.where((np.einsum('ij,ij->i', face, middle - centre) < 0)[:, None], -face, face)
-    rounded = _unit((corners - centre) / radii_of_crown ** 2)
+    rounded = _unit(_unit((corners - centre) / radii_of_crown ** 2) + NORMAL_LIFT * np.array([0.0, 1.0, 0.0]))
     blend = parameters.normal_blend
     normals = _unit((1.0 - blend) * face[:, None, :] + blend * rounded)
 
@@ -387,7 +443,7 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     turned = np.clip(state.autumn * (1.0 + STAGGER) - staggered * STAGGER, 0.0, 1.0)
     tone = parameters.leaf_tone + (parameters.fall_tone - parameters.leaf_tone) * turned
     tone = tone * (1.0 - state.spring) + SPRING_TONE * state.spring + 0.03 * shade
-    brightness = np.clip(1.0 + 0.15 * shade + 0.25 * state.spring, 0.0, 1.4)
+    brightness = np.clip(1.15 + 0.15 * shade + 0.25 * state.spring, 0.0, 1.5)
     rgb = np.clip(tone_colours(tone) * brightness[:, None], 0.0, 1.0)
     colours = np.concatenate([rgb, np.ones((count, 1))], axis=1)
 

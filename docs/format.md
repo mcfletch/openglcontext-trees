@@ -11,7 +11,7 @@ The editor writes a binary glTF 2.0 file (`.glb`). Any glTF reader draws it. The
 ## Materials
 
 - Bark: metallic-roughness PBR with a base colour map, a metallic-roughness map and a normal map, 256 by 256 and repeating. Texture coordinates run in metres of branch over `bark_tile`.
-- Foliage: a grey leaf atlas of 4 variants side by side (1024 by 256), alpha mode MASK with cutoff 0.5. The colour of each card is its `COLOR_0` vertex colour. Both faces of a card are in the index buffer with the same normals, so the mesh draws with back-face culling on.
+- Foliage: a grey leaf atlas of 4 variants side by side (1024 by 256), each a single leaf or a twig of leaves (`leaf_spray`), alpha mode MASK with cutoff 0.5. The colour of each card is its `COLOR_0` vertex colour. Both faces of a card are in the index buffer with the same normals, so the mesh draws with back-face culling on.
 
 ## The document
 

@@ -34,6 +34,8 @@ The tree grows a few seasons a frame inside a 30 ms budget, so a slider drag on 
 
 pine, spruce, redwood, oak, linden, acacia, birch, maple, sugar maple, red maple, silver maple, bigleaf maple, Norway maple, Japanese maple.
 
+The maples draw each foliage card as a twig of leaves (Leaves per card), so a crown is dense with a few thousand cards.
+
 A species is a starting point. Every parameter stays editable after choosing it.
 
 ## The site

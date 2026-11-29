@@ -14,7 +14,8 @@ Enhancement ideas with no plan of their own yet. Each line names the idea and th
 ## Looks
 
 - Leaf pictures with a mid-rib normal map, so cards shade as folded leaves.
-- Twig spray atlases drawn with several leaves each, as the article does. The spike draws single leaves and needle clusters.
+- Spray atlases for oak, linden and acacia presets (the maples use them).
+- Translucency: a leaf lit from behind should glow. Lifted normals approximate it. A transmission term in the PBR material would do it properly.
 - Bark texture per species (plates, ridges, peeling).
 - Moss and lichen on the north side.
 - Autumn colour that varies by tree within a stand (the same species turning a week apart).

@@ -50,9 +50,9 @@ def _bark_appearance(tone: float, seed: int) -> Appearance:
 
 
 @functools.lru_cache(maxsize=16)
-def _leaf_appearance(kind: str, seed: int) -> Appearance:
+def _leaf_appearance(kind: str, seed: int, spray: int) -> Appearance:
     # The picture is neutral; each card's colour is its vertex colour.
-    atlas = leaf_atlas(kind, seed=seed)
+    atlas = leaf_atlas(kind, seed=seed, spray=spray)
     leaf = PhysicalMaterial(baseTexture=ImageDataTexture(image=atlas), baseColor=(1.0, 1.0, 1.0),
                             metallic=0.0, roughness=0.75)
     return Appearance(material=leaf, alphaMode='MASK', alphaCutoff=LEAF_CUTOFF)
@@ -69,7 +69,7 @@ def tree_meshes(tree: GrownTree) -> list[PBRMesh]:
     meshes = [_mesh(tree.bark, _bark_appearance(parameters.bark_tone, seed))]
     if tree.foliage.triangles:
         meshes.append(_mesh(tree.foliage,
-                            _leaf_appearance(parameters.leaf_type, seed)))
+                            _leaf_appearance(parameters.leaf_type, seed, parameters.leaf_spray)))
     return meshes
 
 
