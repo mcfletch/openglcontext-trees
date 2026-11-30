@@ -283,6 +283,12 @@ class TreeParameters:
         1, 'Leafless branches', 'Mesh', 0, 1, 1, '',
         'Whether branches that carry no leaves are drawn: 1 draws every live branch, 0 only those that lead to a twig '
         'with leaves, as a crown that has shed its leafless wood.')
+    branch_support: int = _number(
+        1, 'Branch support', 'Mesh', 1, 12, 1, 'twigs',
+        'The fewest twigs carrying leaves a branch must lead to for it to be drawn, where Leafless branches is 0, on a '
+        'crown of 5000 such twigs; more on a larger crown and fewer on a smaller one, in proportion to the square root of '
+        'their number. The finest chains that lead to a few leaves are left off, and the leaves sit at the ends of the '
+        'branches that remain.')
     bark_tone: float = _number(
         0.25, 'Bark colour', 'Mesh', 0.0, 1.0, 0.01, '',
         'From dark furrowed brown (0) to pale grey-white (1).')

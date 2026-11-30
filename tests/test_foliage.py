@@ -319,3 +319,16 @@ def test_a_tree_on_which_no_twig_carries_leaves_keeps_all_its_wood():
     twigs = np.flatnonzero(sk['alive'])
     bearing = leaf_bearing(sk, (twigs, np.zeros(len(twigs))))
     assert bearing.sum() == sk['alive'].sum()
+
+
+def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk():
+    from opengl_trees.foliage import leaf_bearing, twig_shares
+    grove = Grove(PARAMETERS.changed(seasons=14), seed=3)
+    grove.grow(14)
+    sk = grove.skeleton
+    shares = twig_shares(sk, grove.pipe_radii(), grove.parameters, 3)
+    plain = leaf_bearing(sk, shares)
+    bare = leaf_bearing(sk, shares, support=9)
+    assert (bare & ~plain).sum() == 0
+    assert bare.sum() < plain.sum()
+    assert bare[grove.roots[0]]

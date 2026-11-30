@@ -429,6 +429,8 @@ def _lit(ends: np.ndarray, parameters: TreeParameters) -> np.ndarray:
     return np.asarray(fraction * fraction * (3.0 - 2.0 * fraction))
 
 
+#: The number of twigs carrying leaves at which ``branch_support`` is the number of twigs a branch must lead to.
+SUPPORT_CROWN = 5000
 #: A twig carries leaves where the share of them it keeps is above this, and none below it, so that every leaf
 #: has a branch drawn to it.
 LEAF_SHARE_MIN = 0.6
@@ -447,19 +449,22 @@ def twig_shares(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameter
     return twigs, None if shown is None else np.where(shown > LEAF_SHARE_MIN, shown, 0.0)
 
 
-def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None]) -> np.ndarray:
+def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None], support: int = 1) -> np.ndarray:
     """The live metamers with a twig that carries leaves somewhere on or beyond them, as a mask.
 
     A branch none of whose twigs carries leaves leads nowhere: it is the wood a crown sheds. The
-    answer is the same in every season, from the leaves at their fullest. A tree on which no twig
-    carries leaves keeps all its wood.
+    answer is the same in every season, from the leaves at their fullest. A branch is one only where
+    at least ``support`` twigs, for a crown of :data:`SUPPORT_CROWN` twigs carrying leaves and more or fewer in
+    proportion to the square root of the count for a larger or smaller one, that carry leaves are on or beyond it. A tree on which no
+    twig carries leaves keeps all its wood.
     """
     twigs, shown = shares
     carrying = np.zeros(skeleton.n)
     carrying[twigs] = 1.0 if shown is None else (shown > LEAF_SHARE_MIN)
     if not carrying.any():
         return np.asarray(skeleton['alive']).copy()
-    return np.asarray((subtree_sums(skeleton['parent'], carrying) > 0.0) & skeleton['alive'])
+    needed = max(1, round(support * math.sqrt(float(carrying.sum()) / SUPPORT_CROWN)))
+    return np.asarray((subtree_sums(skeleton['parent'], carrying) >= needed) & skeleton['alive'])
 
 
 def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarray | None:

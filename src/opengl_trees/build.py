@@ -38,7 +38,7 @@ def build_meshes(document: TreeDocument, grove: Grove) -> GrownTree:
     parameters = grove.parameters
     radii = grove.radii()
     shares = twig_shares(grove.skeleton, grove.pipe_radii(), parameters, document.seed)
-    wood = leaf_bearing(grove.skeleton, shares) if parameters.dead_wood == 0 else grove.skeleton['alive'].copy()
+    wood = leaf_bearing(grove.skeleton, shares, parameters.branch_support) if parameters.dead_wood == 0 else grove.skeleton['alive'].copy()
     bark = bark_mesh(grove.skeleton.masked(wood), tapered_ends(grove.skeleton, radii, parameters.tip_radius, wood),
                      parameters.bark_sides, parameters.bark_tile,
                      parameters.twig_darkening, parameters.trunk_flare)
