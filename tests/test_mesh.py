@@ -113,3 +113,18 @@ def test_twig_darkening_tints_thin_branches_and_leaves_the_trunk_alone(grove):
     assert brightness.min() < 0.5, 'the thinnest branches are tinted dark'
     assert brightness.max() == pytest.approx(1.0), 'the thickest wood keeps the texture as it is'
     assert np.all(mesh.colors[:, 3] == 1.0)
+
+
+def test_a_flared_trunk_swells_toward_the_ground_and_only_there(grove):
+    plain = bark_mesh(grove.skeleton, grove.radii(), sides=6, tile=0.5)
+    flared = bark_mesh(grove.skeleton, grove.radii(), sides=6, tile=0.5, flare=0.5)
+    assert plain.positions.shape == flared.positions.shape
+
+    def width_below(mesh, top):
+        low = mesh.positions[mesh.positions[:, 1] < top]
+        return float(np.ptp(low[:, 0]))
+
+    assert width_below(flared, 0.1) > 1.15 * width_below(plain, 0.1)
+    high = grove.skeleton['end'][:, 1].max() * 0.8
+    above = flared.positions[:, 1] > high
+    assert np.allclose(flared.positions[above], plain.positions[above], atol=0.02)

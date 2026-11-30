@@ -54,7 +54,7 @@ def _arc_lengths(parent: np.ndarray, length: np.ndarray) -> np.ndarray:
 
 
 def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float,
-              twig_darkening: float = 0.0) -> MeshArrays:
+              twig_darkening: float = 0.0, flare: float = 0.0) -> MeshArrays:
     """A tube of ``sides`` sides along each live metamer, its radius the one in ``radii``.
 
     A metamer's tube runs from the ring at the end of its parent, where it
@@ -65,7 +65,8 @@ def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float,
     (in whole repeats, so it closes) round it. With ``twig_darkening`` above
     zero, branches thinner than :data:`TWIG_RADIUS` take vertex colours that
     shade them toward :data:`TWIG_COLOUR` by that share, the thinnest most, and
-    wood thicker than :data:`WOOD_RADIUS` keeps the texture as it is.
+    wood thicker than :data:`WOOD_RADIUS` keeps the texture as it is. With ``flare`` above zero the
+    trunk swells toward the ground: its radius is multiplied by ``1 + flare * exp(-height / (2 r))``.
     """
     parent = skeleton['parent']
     alive = np.flatnonzero(skeleton['alive'])
@@ -83,6 +84,9 @@ def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float,
     centre = np.concatenate([skeleton['end'][alive], skeleton['base'][owners]]).astype(float)
     radius = radii[nodes].copy()
     radius[len(alive):] *= np.where(parent[owners] < 0, ROOT_FLARE, 1.0)
+    if flare > 0.0:
+        trunk = skeleton['order'][nodes] == 0
+        radius = np.where(trunk, radius * (1.0 + flare * np.exp(-centre[:, 1] / (2.0 * radius))), radius)
     direction = skeleton['direction'][nodes].astype(float)
     across = skeleton['frame'][nodes].astype(float)
     around = np.cross(direction, across)

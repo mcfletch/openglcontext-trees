@@ -170,7 +170,8 @@ def _level(tree: GrownTree, share: float, sides: int, coverage: float,
     live = int(skeleton['alive'].sum())
     target = share * tree.bark.triangles / (2.0 * sides)
     wood = _kept_wood(tree, int(max(1, min(live, round(target)))))
-    bark = bark_mesh(skeleton.masked(wood), tree.radii, sides, parameters.bark_tile, parameters.twig_darkening)
+    bark = bark_mesh(skeleton.masked(wood), tree.radii, sides, parameters.bark_tile, parameters.twig_darkening,
+                     parameters.trunk_flare)
     cards = share if card_share is None else card_share
     foliage = merge_cards(tree.foliage, int(round(cards * tree.foliage.triangles / 4)))
     return LodLevel(bark, foliage, share, sides, coverage)

@@ -36,7 +36,7 @@ def build_meshes(document: TreeDocument, grove: Grove) -> GrownTree:
     parameters = grove.parameters
     radii = grove.radii()
     bark = bark_mesh(grove.skeleton, radii, parameters.bark_sides, parameters.bark_tile,
-                     parameters.twig_darkening)
+                     parameters.twig_darkening, parameters.trunk_flare)
     state = with_health(foliage_state(document.time_of_year, parameters.leaf_habit), document.health)
     foliage = leaf_cards(grove.skeleton, grove.pipe_radii(), parameters, seed=document.seed, state=state)
     return GrownTree(document, grove, radii, bark, foliage)

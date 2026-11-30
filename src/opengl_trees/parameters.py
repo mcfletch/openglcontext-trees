@@ -263,6 +263,10 @@ class TreeParameters:
     bark_sides: int = _number(
         7, 'Bark sides', 'Mesh', 3, 16, 1, '',
         'Sides of each branch tube.')
+    trunk_flare: float = _number(
+        0.0, 'Trunk flare', 'Mesh', 0.0, 1.0, 0.05, '',
+        'How far the trunk swells toward the ground, as a share of its radius at the ground, falling away over about '
+        'two trunk radii of height. 0 keeps the trunk a plain taper.')
     bark_tone: float = _number(
         0.25, 'Bark colour', 'Mesh', 0.0, 1.0, 0.01, '',
         'From dark furrowed brown (0) to pale grey-white (1).')
