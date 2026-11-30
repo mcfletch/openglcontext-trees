@@ -429,8 +429,9 @@ def _lit(ends: np.ndarray, parameters: TreeParameters) -> np.ndarray:
     return np.asarray(fraction * fraction * (3.0 - 2.0 * fraction))
 
 
-#: A twig carries leaves where the share of them it keeps is above this.
-LEAF_SHARE_MIN = 0.2
+#: A twig carries leaves where the share of them it keeps is above this, and none below it, so that every leaf
+#: has a branch drawn to it.
+LEAF_SHARE_MIN = 0.6
 
 
 def twig_shares(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters,
@@ -442,7 +443,8 @@ def twig_shares(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameter
     twigs = np.flatnonzero(skeleton['alive'] & (radii <= parameters.foliage_reach * parameters.tip_radius))
     if not twigs.size:
         return twigs, None
-    return twigs, _shown(skeleton['end'][twigs].astype(float), parameters, seed)
+    shown = _shown(skeleton['end'][twigs].astype(float), parameters, seed)
+    return twigs, None if shown is None else np.where(shown > LEAF_SHARE_MIN, shown, 0.0)
 
 
 def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None]) -> np.ndarray:

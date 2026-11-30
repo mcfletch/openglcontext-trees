@@ -107,6 +107,10 @@ class TreeParameters:
         0.0, 'Limb spacing', 'Shedding', 0.0, 10.0, 0.1, 'm',
         'The least distance along the trunk between two primary limbs on the same side of it: where two are closer, '
         'the one carrying fewer metamers is shed, so a few large limbs carry the crown. 0 sheds none for crowding.')
+    buds_by_length: int = _number(
+        0, 'Buds by length', 'Branching', 0, 1, 1, '',
+        'Whether a metamer carries a bud for each internode length it is stretched to, so that a vigorous shoot '
+        'that grows long metamers has as many buds a metre as a slow one. 0 gives every metamer one bud (spiral only).')
     limb_variation: float = _number(
         0.0, 'Limb variation', 'Growth', 0.0, 1.0, 0.05, '',
         'How much one primary limb differs in vigor from another: the spread of the log of the factor on the resource '

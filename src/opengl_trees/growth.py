@@ -144,7 +144,12 @@ class Grove:
         across = sk['frame'][nodes].astype(float)
         around = np.cross(heading, across)
         turn = np.radians(p.divergence) * sk['phyllo'][nodes]
-        if p.phyllotaxis == 'spiral':
+        if p.phyllotaxis == 'spiral' and p.buds_by_length:
+            count = np.maximum(1, np.round(sk['length'][nodes] / p.internode_length).astype(int))
+            chosen = np.repeat(np.arange(len(nodes)), count)
+            place = np.arange(len(chosen)) - np.repeat(np.cumsum(count) - count, count)
+            azimuth = turn[chosen] + place * (2.0 * math.pi / count[chosen])
+        elif p.phyllotaxis == 'spiral':
             chosen, azimuth = np.arange(len(nodes)), turn
         elif p.phyllotaxis == 'opposite':
             chosen = np.tile(np.arange(len(nodes)), 2)

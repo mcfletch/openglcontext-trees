@@ -688,3 +688,16 @@ def test_the_stem_that_carries_the_crown_thickens_as_a_trunk_whichever_branch_it
     if taken.any():
         trunk_like = grove.parameters.girth_rate * 1.0 * (grove.season - sk['born'][taken]) ** grove.parameters.girth_age
         assert (radii[taken] >= trunk_like - 1e-9).all()
+
+
+def test_a_stretched_metamer_carries_a_bud_for_each_internode_length_when_buds_go_by_length():
+    parameters = SMALL.changed(buds_by_length=1, phyllotaxis='spiral', alpha=6.0, max_shoot=2)
+    grove = grown(parameters, seasons=6)
+    sk, bd = grove.skeleton, grove.buds
+    on = np.bincount(bd['node'][bd['kind'] == AXILLARY], minlength=sk.n)[:sk.n]
+    wanted = np.maximum(1, np.round(sk['length'] / parameters.internode_length).astype(int))
+    assert (wanted >= 2).any()
+    assert (on == wanted).all()
+    plain = grown(SMALL.changed(phyllotaxis='spiral', alpha=6.0, max_shoot=2), seasons=6)
+    one = np.bincount(plain.buds['node'][plain.buds['kind'] == AXILLARY], minlength=plain.skeleton.n)
+    assert one.max() == 1
