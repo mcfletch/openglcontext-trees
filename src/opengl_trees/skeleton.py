@@ -103,7 +103,8 @@ class Skeleton(Columns):
     ``r ** n`` of branches shed from this metamer and since removed from the
     arrays, which keeps its radius what it was with them on. ``wander`` is the
     direction the branch's random bend was last drawn toward, carried along it so
-    the bends are long curves.
+    the bends are long curves. ``limb`` is the factor on the resource of every bud on the
+    primary limb this metamer is part of: 1 where limbs do not differ.
     """
 
     def masked(self, alive: np.ndarray) -> Skeleton:
@@ -134,6 +135,7 @@ class Skeleton(Columns):
             'phyllo': (np.int32, (), 0),
             'carried': (np.float64, (), 0.0),
             'wander': (np.float32, (3,), 0.0),
+            'limb': (np.float32, (), 1.0),
         }, capacity)
 
 

@@ -142,3 +142,21 @@ def test_the_branch_cover_of_a_tree_is_the_same_for_the_same_tree_and_is_measure
 def test_the_cover_a_validated_species_reports_is_in_the_metrics():
     m = metrics_of()
     assert 0.0 < m.branch_cover < 1.0
+
+
+def test_the_convex_hull_area_of_a_unit_square_with_a_point_inside_is_one():
+    from opengl_trees.validation import _hull_area
+    assert _hull_area(np.array([[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]], float)) == pytest.approx(1.0)
+    assert _hull_area(np.array([[0, 0], [1, 1]], float)) == 0.0
+
+
+def test_the_solidity_of_a_crown_is_the_share_of_its_hull_its_leaves_fill_and_a_lobed_crown_has_less():
+    from opengl_trees.validation import crown_solidity
+    ball = crown_solidity(grow_to_height(TreeDocument(SMALL.changed(foliage_light=0.0, clump_size=0.0), seed=1), 6.0))
+    lobed = crown_solidity(grow_to_height(
+        TreeDocument(SMALL.changed(foliage_light=0.2, clump_size=2.5, clump_gaps=0.8), seed=1), 6.0))
+    assert 0.5 < lobed < ball <= 1.0, (lobed, ball)
+
+
+def test_measure_reports_the_crown_solidity():
+    assert 0.5 < metrics_of().crown_solidity <= 1.0

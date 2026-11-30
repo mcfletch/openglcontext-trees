@@ -178,7 +178,7 @@ class Grove:
             q_sub, metamers, resource_of = self._resource(parent, alive, node, light, terminal)
             if p.vigor_halflife > 0.0:
                 resource_of = resource_of / (1.0 + self.season / p.vigor_halflife)
-            resource_of = resource_of * self._vigor_near_limits(sk['end'][node].astype(float), sk['tree'][node])
+            resource_of = resource_of * sk['limb'][node] * self._vigor_near_limits(sk['end'][node].astype(float), sk['tree'][node])
             grows = resource_of >= 1.0
             ready = live[grows]
             if ready.size:
@@ -316,6 +316,10 @@ class Grove:
         wander = np.where(terminal[:, None], sk['wander'][node].astype(float),
                           _unit(self.rng.normal(size=(len(node), 3)), np.zeros(3)))
         tree = sk['tree'][node]
+        limb = sk['limb'][node].astype(float)
+        if p.limb_variation > 0.0:
+            starts = ~terminal & (sk['order'][node] == 0)
+            limb[starts] = np.exp(p.limb_variation * self.rng.normal(size=int(starts.sum())))
         previous = node.copy()
         position = sk['end'][node].astype(float)
         last = np.full(len(node), -1)
@@ -344,7 +348,8 @@ class Grove:
                 len(picked), parent=previous[picked], tree=tree[picked], base=position[picked],
                 end=end, direction=direction, frame=across, length=length[picked],
                 born=self.season + 1, order=order[picked],
-                lateral=(step == 0) & ~terminal[picked], phyllo=phyllo[picked], wander=wander[picked])
+                lateral=(step == 0) & ~terminal[picked], phyllo=phyllo[picked], wander=wander[picked],
+                limb=limb[picked])
             made = np.arange(start, start + len(picked))
             previous[picked] = made
             last[picked] = made

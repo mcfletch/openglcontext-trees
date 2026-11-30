@@ -632,3 +632,15 @@ def test_the_trunk_height_keeps_limbs_off_the_lower_trunk_and_a_clear_trunk_stay
     assert line > 3.0
     assert (sk['base'][limbs, 1] > 0.6 * line).all(), sk['base'][limbs, 1].min()
     assert first_fork(grove)[1] < 1.0
+
+
+def test_primary_limbs_differ_in_vigor_by_limb_variation_and_a_limb_passes_its_factor_on():
+    flat = grown(SMALL, seasons=10)
+    assert (flat.skeleton['limb'] == 1.0).all()
+    varied = grown(SMALL.changed(limb_variation=0.6), seasons=10)
+    sk = varied.skeleton
+    primary = np.flatnonzero(sk['lateral'] & (sk['order'] == 1))
+    assert 0.3 < float(np.log(sk['limb'][primary]).std()) < 0.9
+    children = np.flatnonzero((sk['order'] >= 1) & ~(sk['lateral'] & (sk['order'] == 1)))
+    assert (sk['limb'][children] == sk['limb'][sk['parent'][children]]).all()
+    assert (sk['limb'][sk['order'] == 0] == 1.0).all()

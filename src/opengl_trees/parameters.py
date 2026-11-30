@@ -99,6 +99,10 @@ class TreeParameters:
         1.0, 'Growing seasons', 'Growth', 0.05, 1.0, 0.05, '',
         'The share of seasons the trees grow in, spread evenly through the run; in the rest they stand still. '
         'Below 1 a tree grows more slowly, so that a season is nearer a year. The first season always grows.')
+    limb_variation: float = _number(
+        0.0, 'Limb variation', 'Growth', 0.0, 1.0, 0.05, '',
+        'How much one primary limb differs in vigor from another: the spread of the log of the factor on the resource '
+        'of every bud on it. Limbs of unequal vigor reach unequal distances, so a crown is lobed. 0 makes them alike.')
     crown_roundness: float = _number(
         0.0, 'Crown roundness', 'Growth', 0.0, 1.0, 0.05, '',
         'How far the space a crown grows in is an ellipsoid and not a cylinder: 0 lets branches reach the crown '
