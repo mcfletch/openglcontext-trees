@@ -128,3 +128,22 @@ def test_a_flared_trunk_swells_toward_the_ground_and_only_there(grove):
     high = grove.skeleton['end'][:, 1].max() * 0.8
     above = flared.positions[:, 1] > high
     assert np.allclose(flared.positions[above], plain.positions[above], atol=0.02)
+
+
+def test_a_thick_branch_end_with_nothing_drawn_beyond_it_is_narrowed_and_thin_ends_are_not(grove):
+    from opengl_trees.mesh import END_TAPER, tapered_ends
+    sk = grove.skeleton
+    radii = grove.radii()
+    tip = grove.parameters.tip_radius
+    narrowed = tapered_ends(sk, radii, tip)
+    drawn = sk['alive']
+    children = np.bincount(sk['parent'][drawn & (sk['parent'] >= 0)], minlength=sk.n)
+    ends = drawn & (children == 0)
+    thick = ends & (radii > 4.0 * tip)
+    assert (narrowed[~thick] == radii[~thick]).all()
+    if thick.any():
+        assert (narrowed[thick] < radii[thick]).all()
+        assert np.allclose(narrowed[thick], np.maximum(radii[thick] * END_TAPER, tip))
+    wood = drawn.copy()
+    wood[np.flatnonzero(drawn)[-1]] = False
+    assert tapered_ends(sk, radii, tip, wood).shape == radii.shape

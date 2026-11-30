@@ -672,3 +672,19 @@ def test_primary_limbs_on_one_side_of_the_trunk_stand_limb_spacing_apart():
     crowded = grown(parameters.changed(limb_spacing=0.0), seasons=30)
     count = int((crowded.skeleton['alive'] & crowded.skeleton['lateral'] & (crowded.skeleton['order'] == 1)).sum())
     assert count > len(limbs)
+
+
+def test_the_stem_that_carries_the_crown_thickens_as_a_trunk_whichever_branch_it_was():
+    grove = grown(preset('oak').changed(seasons=60, crown_control=0.3), seasons=60, seed=5)
+    sk = grove.skeleton
+    path = grove._leader_path()
+    assert path[grove.roots[0]] and path.sum() > 5
+    top = int(np.flatnonzero(sk['alive'])[np.argmax(sk['end'][sk['alive']][:, 1])])
+    assert path[top]
+    radii = grove.radii()
+    off = grove.parameters.changed(girth_rate=0.0)  # radii of the pipe model alone, for the comparison below
+    assert off.girth_rate == 0.0
+    taken = path & (sk['order'] >= 1)
+    if taken.any():
+        trunk_like = grove.parameters.girth_rate * 1.0 * (grove.season - sk['born'][taken]) ** grove.parameters.girth_age
+        assert (radii[taken] >= trunk_like - 1e-9).all()

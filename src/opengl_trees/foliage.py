@@ -26,6 +26,7 @@ from collections.abc import Callable
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
+from opengl_trees.allocation import subtree_sums
 from opengl_trees.exposure import clump_pattern, sky_exposure
 from opengl_trees.mesh import MeshArrays
 from opengl_trees.parameters import TreeParameters
@@ -428,6 +429,37 @@ def _lit(ends: np.ndarray, parameters: TreeParameters) -> np.ndarray:
     return np.asarray(fraction * fraction * (3.0 - 2.0 * fraction))
 
 
+#: A twig carries leaves where the share of them it keeps is above this.
+LEAF_SHARE_MIN = 0.2
+
+
+def twig_shares(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters,
+                seed: int = 0) -> tuple[np.ndarray, np.ndarray | None]:
+    """The twigs, live metamers no thicker than ``foliage_reach`` tip radii, and the share of its leaves each keeps.
+
+    The share is ``None`` where every twig keeps them all (no ``foliage_light`` and no ``clump_size``).
+    """
+    twigs = np.flatnonzero(skeleton['alive'] & (radii <= parameters.foliage_reach * parameters.tip_radius))
+    if not twigs.size:
+        return twigs, None
+    return twigs, _shown(skeleton['end'][twigs].astype(float), parameters, seed)
+
+
+def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None]) -> np.ndarray:
+    """The live metamers with a twig that carries leaves somewhere on or beyond them, as a mask.
+
+    A branch none of whose twigs carries leaves leads nowhere: it is the wood a crown sheds. The
+    answer is the same in every season, from the leaves at their fullest. A tree on which no twig
+    carries leaves keeps all its wood.
+    """
+    twigs, shown = shares
+    carrying = np.zeros(skeleton.n)
+    carrying[twigs] = 1.0 if shown is None else (shown > LEAF_SHARE_MIN)
+    if not carrying.any():
+        return np.asarray(skeleton['alive']).copy()
+    return np.asarray((subtree_sums(skeleton['parent'], carrying) > 0.0) & skeleton['alive'])
+
+
 def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarray | None:
     """The share of its leaves each twig at ``ends`` carries, from the light and the pads; ``None`` for all of them.
 
@@ -445,7 +477,8 @@ def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarra
 
 
 def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters, seed: int = 0,
-               state: FoliageState = FULL_LEAF) -> MeshArrays:
+               state: FoliageState = FULL_LEAF,
+               shares: tuple[np.ndarray, np.ndarray | None] | None = None) -> MeshArrays:
     """Cards on the thin live twigs: ``leaves_per_node`` on each, fanned round it.
 
     A twig is a live metamer no thicker than ``foliage_reach`` tip radii. A card
@@ -457,8 +490,9 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
 
     Every card is placed and drawn for from the same random numbers whatever the
     state, so the leaves that are left as the cover falls are always the same ones.
+    ``shares`` is the result of :func:`twig_shares` where the caller has it already.
     """
-    twigs = np.flatnonzero(skeleton['alive'] & (radii <= parameters.foliage_reach * parameters.tip_radius))
+    twigs, shown = shares if shares is not None else twig_shares(skeleton, radii, parameters, seed)
     per_node = parameters.leaves_per_node
     if not twigs.size or per_node == 0 or state.cover <= 0.0:
         return MeshArrays()
@@ -479,7 +513,6 @@ def leaf_cards(skeleton: Skeleton, radii: np.ndarray, parameters: TreeParameters
     height = parameters.leaf_size * rng.uniform(0.8, 1.2, count)
     variant = rng.integers(0, VARIANTS, count)
     kept, staggered, shade = rng.random(count), rng.random(count), rng.uniform(-1.0, 1.0, count)
-    shown = _shown(skeleton['end'][twigs].astype(float), parameters, seed)
     if shown is not None:
         kept = kept / np.maximum(np.repeat(shown, per_node), 1e-6)
 

@@ -84,6 +84,10 @@ class TreeParameters:
         0.0, 'Trunk apical control', 'Growth', 0.0, 0.9, 0.01, '',
         'Apical control on the clear trunk alone, below the height kept free of limbs; the limbs and the crown keep '
         'Apical control. A strong leader there keeps one trunk rising. 0 uses Apical control throughout.')
+    crown_control: float = _number(
+        0.0, 'Crown apical control', 'Growth', 0.0, 0.9, 0.01, '',
+        'Apical control on the trunk above the height kept clear of limbs. Below Apical control the limbs there take '
+        'the resource and overtake the leader, so the trunk ends among the limbs of the crown. 0 uses Apical control.')
     max_shoot: int = _number(
         6, 'Longest shoot', 'Growth', 1, 24, 1, 'metamers',
         'The most metamers one shoot grows in a season, however much resource arrives.')
@@ -271,6 +275,10 @@ class TreeParameters:
         0.0, 'Trunk flare', 'Mesh', 0.0, 1.0, 0.05, '',
         'How far the trunk swells toward the ground, as a share of its radius at the ground, falling away over about '
         'two trunk radii of height. 0 keeps the trunk a plain taper.')
+    dead_wood: int = _number(
+        1, 'Leafless branches', 'Mesh', 0, 1, 1, '',
+        'Whether branches that carry no leaves are drawn: 1 draws every live branch, 0 only those that lead to a twig '
+        'with leaves, as a crown that has shed its leafless wood.')
     bark_tone: float = _number(
         0.25, 'Bark colour', 'Mesh', 0.0, 1.0, 0.01, '',
         'From dark furrowed brown (0) to pale grey-white (1).')

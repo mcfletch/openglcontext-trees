@@ -6,9 +6,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from opengl_trees.document import TreeDocument, planting
-from opengl_trees.foliage import leaf_cards
+from opengl_trees.foliage import leaf_bearing, leaf_cards, twig_shares
 from opengl_trees.growth import Grove
-from opengl_trees.mesh import MeshArrays, bark_mesh
+from opengl_trees.mesh import MeshArrays, bark_mesh, tapered_ends
 from opengl_trees.seasons import foliage_state, with_health
 
 __all__ = ['GrownTree', 'new_grove', 'build_meshes', 'grow']
@@ -23,6 +23,8 @@ class GrownTree:
     radii: np.ndarray
     bark: MeshArrays
     foliage: MeshArrays
+    #: The live metamers drawn as bark, as a mask: all of them, or those that lead to leaves.
+    wood: np.ndarray | None = None
 
 
 def new_grove(document: TreeDocument) -> Grove:
@@ -35,11 +37,15 @@ def build_meshes(document: TreeDocument, grove: Grove) -> GrownTree:
     """Bark and leaf cards for the grove as it now is."""
     parameters = grove.parameters
     radii = grove.radii()
-    bark = bark_mesh(grove.skeleton, radii, parameters.bark_sides, parameters.bark_tile,
+    shares = twig_shares(grove.skeleton, grove.pipe_radii(), parameters, document.seed)
+    wood = leaf_bearing(grove.skeleton, shares) if parameters.dead_wood == 0 else grove.skeleton['alive'].copy()
+    bark = bark_mesh(grove.skeleton.masked(wood), tapered_ends(grove.skeleton, radii, parameters.tip_radius, wood),
+                     parameters.bark_sides, parameters.bark_tile,
                      parameters.twig_darkening, parameters.trunk_flare)
     state = with_health(foliage_state(document.time_of_year, parameters.leaf_habit), document.health)
-    foliage = leaf_cards(grove.skeleton, grove.pipe_radii(), parameters, seed=document.seed, state=state)
-    return GrownTree(document, grove, radii, bark, foliage)
+    foliage = leaf_cards(grove.skeleton, grove.pipe_radii(), parameters, seed=document.seed, state=state,
+                         shares=shares)
+    return GrownTree(document, grove, radii, bark, foliage, wood)
 
 
 def grow(document: TreeDocument, seasons: int | None = None) -> GrownTree:

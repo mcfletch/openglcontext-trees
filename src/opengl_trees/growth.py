@@ -53,6 +53,9 @@ CROWN_MIDDLE = 0.45
 TRUNK_SHARE = 0.5
 #: How far, as a share of the clear trunk's height, the height at which one limb is shed differs from another's, so the underside of a crown is not a flat line.
 LINE_RAGGEDNESS = 0.3
+#: A leader the trunk has overtaken is shed when it forks off below this share of the clear trunk's height; a fork
+#: nearer the crown divides the trunk into stems.
+RIVAL_SHARE = 0.6
 #: Two primary limbs whose horizontal directions have a cosine below this are on opposite sides of the trunk and do not crowd each other.
 OPPOSITE_SIDE = -0.3
 #: The share of the height or crown limit from which a bud's resource falls away, reaching none at the limit.
@@ -231,10 +234,13 @@ class Grove:
         q_main = np.where(main_child >= 0, q_sub[np.maximum(main_child, 0)], tip_light)
         q_side = bud_light + side_light
         control = np.full(n, p.apical_control)
-        if p.trunk_control > 0.0:
+        if p.trunk_control > 0.0 or p.crown_control > 0.0:
             reach = np.maximum(self._clear_line(), p.trunk_height)[sk['tree']]
             clear = (sk['order'] == 0) & (sk['end'][:, 1] < reach)
-            control[clear] = p.trunk_control
+            if p.trunk_control > 0.0:
+                control[clear] = p.trunk_control
+            if p.crown_control > 0.0:
+                control[(sk['order'] == 0) & ~clear] = p.crown_control
         to_main, to_side = borchert_honda(np.ones(n), q_main, q_side, control)
         factor = np.zeros(n)
         factor[main] = to_main[parent[main]]
@@ -480,11 +486,12 @@ class Grove:
                 trunk[node] = True
                 node = int(sk['parent'][node])
         if p.trunk_height > 0.0:
-            # A leader the trunk has overtaken is a rival, not the trunk: it goes with the limbs.
+            # A leader the trunk has overtaken, forking well below the crown, is a rival and goes with the limbs.
             rival = np.zeros(sk.n, bool)
             parent = sk['parent'][:old]
             rival[:old] = (alive[:old] & ~trunk[:old] & (parent >= 0) & trunk[np.maximum(parent, 0)]
-                           & low & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
+                           & (sk['base'][:old, 1] < RIVAL_SHARE * line[:old])
+                           & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
             below |= rival
         return np.asarray((below & ~trunk) | (hanging & ~trunk))
 
@@ -522,8 +529,25 @@ class Grove:
         sk = self.skeleton
         return girth.radii(sk['parent'], self.parameters.tip_radius, self.parameters.pipe_exponent,
                            sk['carried'], age=self.season - sk['born'], rate=self.parameters.girth_rate,
-                           order=sk['order'], limb_girth=self.parameters.limb_girth,
+                           order=np.where(self._leader_path(), 0, sk['order']), limb_girth=self.parameters.limb_girth,
                            age_exponent=self.parameters.girth_age)
+
+    def _leader_path(self) -> np.ndarray:
+        """The metamers from each tree's base to its highest live metamer, as a mask: the stem that carries the crown, however it branched."""
+        sk = self.skeleton
+        on = np.zeros(sk.n, bool)
+        alive = sk['alive']
+        if not alive.any():
+            return on
+        for tree in range(len(self.positions)):
+            mine = np.flatnonzero(alive & (sk['tree'] == tree))
+            if not mine.size:
+                continue
+            node = int(mine[np.argmax(sk['end'][mine][:, 1])])
+            while node >= 0:
+                on[node] = True
+                node = int(sk['parent'][node])
+        return on
 
     def pipe_radii(self) -> np.ndarray:
         """The radii the pipe model alone gives, which say how many twigs a branch carries."""

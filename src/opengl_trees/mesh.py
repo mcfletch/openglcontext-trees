@@ -12,7 +12,7 @@ import numpy as np
 
 from opengl_trees.skeleton import Skeleton
 
-__all__ = ['MeshArrays', 'bark_mesh', 'ROOT_FLARE', 'TWIG_RADIUS', 'WOOD_RADIUS', 'TWIG_COLOUR']
+__all__ = ['MeshArrays', 'bark_mesh', 'tapered_ends', 'ROOT_FLARE', 'TWIG_RADIUS', 'WOOD_RADIUS', 'TWIG_COLOUR']
 
 #: The ring at the foot of a trunk is this many times its radius, so a trunk meets the ground
 #: widening rather than going in like a post.
@@ -51,6 +51,26 @@ def _arc_lengths(parent: np.ndarray, length: np.ndarray) -> np.ndarray:
         if up[node] >= 0:
             along[node] += along[up[node]]
     return np.asarray(along)
+
+
+#: A branch end thicker than this many tip radii is tapered where nothing is drawn beyond it.
+BLUNT_END = 4.0
+#: The share of its radius such an end is drawn with.
+END_TAPER = 0.3
+
+
+def tapered_ends(skeleton: Skeleton, radii: np.ndarray, tip_radius: float, wood: np.ndarray | None = None) -> np.ndarray:
+    """``radii`` with each thick branch end that has nothing drawn beyond it narrowed, so it does not end in a flat cut.
+
+    ``wood`` is the mask of metamers that are drawn (the live ones by default). A drawn metamer thicker than
+    :data:`BLUNT_END` tip radii with no drawn child, as the trunk is where its leader has gone, ends at
+    :data:`END_TAPER` of its radius.
+    """
+    drawn = skeleton['alive'] if wood is None else np.asarray(wood, bool)
+    parent = skeleton['parent']
+    children = np.bincount(parent[drawn & (parent >= 0)], minlength=skeleton.n)
+    blunt = drawn & (children == 0) & (radii > BLUNT_END * tip_radius)
+    return np.asarray(np.where(blunt, np.maximum(radii * END_TAPER, tip_radius), radii))
 
 
 def bark_mesh(skeleton: Skeleton, radii: np.ndarray, sides: int, tile: float,

@@ -205,13 +205,14 @@ def branch_cover(tree: GrownTree) -> float:
 
     Every live metamer is drawn as a line on a grid of :data:`PHOTOGRAPH_ROWS`
     cells to the tree's height, at least one cell wide, as it would be in a
-    photograph of the whole tree; the answer is the cells drawn on over the cells
+    photograph of the whole tree (every live metamer that the tree's bark draws); the answer is the cells drawn on over the cells
     of the ellipse that holds the crown. A bare tree with it near 0.25 to 0.4 shows
     sky through its crown; a tangle of twigs reaches 0.8.
     """
     sk = tree.grove.skeleton
     path = _leader(tree)
-    mine = np.flatnonzero(sk['alive'] & (sk['tree'] == sk['tree'][path[-1]]))
+    drawn = sk['alive'] if tree.wood is None else tree.wood
+    mine = np.flatnonzero(drawn & (sk['tree'] == sk['tree'][path[-1]]))
     start, end = sk['base'][mine][:, :2].astype(float), sk['end'][mine][:, :2].astype(float)
     height = float(end[:, 1].max())
     cell = height / PHOTOGRAPH_ROWS

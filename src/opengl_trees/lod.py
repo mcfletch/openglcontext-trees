@@ -18,7 +18,7 @@ import numpy as np
 
 from opengl_trees.allocation import subtree_sums
 from opengl_trees.build import GrownTree
-from opengl_trees.mesh import MeshArrays, bark_mesh
+from opengl_trees.mesh import MeshArrays, bark_mesh, tapered_ends
 
 __all__ = ['LodLevel', 'lod_levels', 'level_within', 'merge_cards', 'DEFAULT_SHARES', 'DEFAULT_COVERAGE', 'DEFAULT_SIDES']
 
@@ -65,7 +65,7 @@ def _outline(tree: GrownTree) -> np.ndarray:
     A coarse level keeps them however thin they are, so its outline stays the tree's.
     """
     skeleton = tree.grove.skeleton
-    alive = np.flatnonzero(skeleton['alive'])
+    alive = np.flatnonzero(skeleton['alive'] if tree.wood is None else tree.wood)
     ends = skeleton['end'][alive].astype(float)
     centre = np.median(ends[:, [0, 2]], axis=0)
     beside = ends[:, [0, 2]] - centre
@@ -83,7 +83,7 @@ def _outline(tree: GrownTree) -> np.ndarray:
 def _kept_wood(tree: GrownTree, count: int) -> np.ndarray:
     """The ``count`` thickest live metamers, the tree's outline and the wood that joins them to the root, as a mask."""
     skeleton = tree.grove.skeleton
-    alive = skeleton['alive']
+    alive = skeleton['alive'] if tree.wood is None else tree.wood
     radii = np.where(alive, tree.radii, -1.0)
     order = np.argsort(-radii, kind='stable')
     kept = np.zeros(skeleton.n, bool)
@@ -167,10 +167,10 @@ def _level(tree: GrownTree, share: float, sides: int, coverage: float,
            card_share: float | None = None) -> LodLevel:
     parameters = tree.grove.parameters
     skeleton = tree.grove.skeleton
-    live = int(skeleton['alive'].sum())
+    live = int((skeleton['alive'] if tree.wood is None else tree.wood).sum())
     target = share * tree.bark.triangles / (2.0 * sides)
     wood = _kept_wood(tree, int(max(1, min(live, round(target)))))
-    bark = bark_mesh(skeleton.masked(wood), tree.radii, sides, parameters.bark_tile, parameters.twig_darkening,
+    bark = bark_mesh(skeleton.masked(wood), tapered_ends(skeleton, tree.radii, parameters.tip_radius, wood), sides, parameters.bark_tile, parameters.twig_darkening,
                      parameters.trunk_flare)
     cards = share if card_share is None else card_share
     foliage = merge_cards(tree.foliage, int(round(cards * tree.foliage.triangles / 4)))

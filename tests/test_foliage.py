@@ -290,3 +290,32 @@ def test_a_needle_picture_is_made_of_fine_strokes(kind):
     edges = np.abs(np.diff(alpha.astype(int), axis=0)).sum() + np.abs(np.diff(alpha.astype(int), axis=1)).sum()
     assert 2.0 * alpha.sum() / edges <= 12.0, 2.0 * alpha.sum() / edges
     assert alpha.mean() > 0.04, 'and a card of them is not bare'
+
+
+def test_a_branch_with_no_twig_carrying_leaves_beyond_it_is_not_leaf_bearing():
+    from opengl_trees.foliage import leaf_bearing, twig_shares
+    grove = Grove(PARAMETERS.changed(clump_size=2.0, clump_gaps=0.8, foliage_light=0.2), seed=3)
+    grove.grow(PARAMETERS.seasons)
+    sk = grove.skeleton
+    shares = twig_shares(sk, grove.pipe_radii(), grove.parameters, 3)
+    bearing = leaf_bearing(sk, shares)
+    twigs, shown = shares
+    carrying = set(twigs[shown > 0.2].tolist())
+    assert 0 < len(carrying) < len(twigs), 'pads leave some twigs bare'
+    for node in np.flatnonzero(bearing):
+        if int(node) not in carrying:
+            assert any(int(child) in carrying or bearing[child]
+                       for child in np.flatnonzero(sk['parent'] == node)), node
+    assert not bearing[~sk['alive']].any()
+    assert bearing[grove.roots[0]]
+    assert leaf_bearing(sk, (twigs, None)).sum() == sk['alive'].sum()
+
+
+def test_a_tree_on_which_no_twig_carries_leaves_keeps_all_its_wood():
+    from opengl_trees.foliage import leaf_bearing
+    grove = Grove(PARAMETERS, seed=3)
+    grove.grow(PARAMETERS.seasons)
+    sk = grove.skeleton
+    twigs = np.flatnonzero(sk['alive'])
+    bearing = leaf_bearing(sk, (twigs, np.zeros(len(twigs))))
+    assert bearing.sum() == sk['alive'].sum()
