@@ -99,6 +99,10 @@ class TreeParameters:
         1.0, 'Growing seasons', 'Growth', 0.05, 1.0, 0.05, '',
         'The share of seasons the trees grow in, spread evenly through the run; in the rest they stand still. '
         'Below 1 a tree grows more slowly, so that a season is nearer a year. The first season always grows.')
+    limb_spacing: float = _number(
+        0.0, 'Limb spacing', 'Shedding', 0.0, 10.0, 0.1, 'm',
+        'The least distance along the trunk between two primary limbs on the same side of it: where two are closer, '
+        'the one carrying fewer metamers is shed, so a few large limbs carry the crown. 0 sheds none for crowding.')
     limb_variation: float = _number(
         0.0, 'Limb variation', 'Growth', 0.0, 1.0, 0.05, '',
         'How much one primary limb differs in vigor from another: the spread of the log of the factor on the resource '

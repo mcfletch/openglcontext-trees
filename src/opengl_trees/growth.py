@@ -53,6 +53,8 @@ CROWN_MIDDLE = 0.45
 TRUNK_SHARE = 0.5
 #: How far, as a share of the clear trunk's height, the height at which one limb is shed differs from another's, so the underside of a crown is not a flat line.
 LINE_RAGGEDNESS = 0.3
+#: Two primary limbs whose horizontal directions have a cosine below this are on opposite sides of the trunk and do not crowd each other.
+OPPOSITE_SIDE = -0.3
 #: The share of the height or crown limit from which a bud's resource falls away, reaching none at the limit.
 TAPER_START = 0.8
 #: The light grid is never larger than this many cells; a grid that would be is made of
@@ -389,12 +391,43 @@ class Grove:
             & (q_sub[:old] < p.shed_threshold * np.maximum(metamers[:old], 1.0)))
         if p.crown_base > 0.0 or p.trunk_height > 0.0:
             eligible |= self._below_the_crown(old, metamers)
+        if p.limb_spacing > 0.0:
+            eligible |= self._crowded_limbs(old, metamers)
         if not eligible.any():
             return 0
         dead = inherit(sk['parent'], eligible) & alive
         alive[dead] = False
         bd['alive'][~alive[bd['node']]] = False
         return int(dead.sum())
+
+    def _crowded_limbs(self, old: int, metamers: np.ndarray) -> np.ndarray:
+        """The primary limbs that stand within ``limb_spacing`` metres, along the trunk, of a stronger one on its side.
+
+        Primary limbs of a tree, past their grace period, are taken in order of the metamers they carry; one is kept
+        unless a kept limb is closer along the trunk than the spacing and leaves the trunk on the same side (within
+        :data:`OPPOSITE_SIDE` of the direction cosine), and then it is shed.
+        """
+        p = self.parameters
+        sk = self.skeleton
+        mask = np.zeros(sk.n, bool)
+        limbs = np.flatnonzero(sk['alive'][:old] & sk['lateral'][:old] & (sk['order'][:old] == 1)
+                               & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
+        if not limbs.size:
+            return mask
+        flat = sk['direction'][limbs][:, [0, 2]].astype(float)
+        flat /= np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
+        height = sk['base'][limbs, 1].astype(float)
+        for tree in range(len(self.positions)):
+            mine = np.flatnonzero(sk['tree'][limbs] == tree)
+            kept: list[int] = []
+            for index in mine[np.argsort(-metamers[limbs[mine]], kind='stable')]:
+                crowded = any(abs(height[index] - height[k]) < p.limb_spacing and float(flat[index] @ flat[k]) > OPPOSITE_SIDE
+                              for k in kept)
+                if crowded:
+                    mask[limbs[index]] = True
+                else:
+                    kept.append(int(index))
+        return mask
 
     def _clear_line(self) -> np.ndarray:
         """The height, for each tree, below which the trunk is kept clear of limbs: ``crown_base`` of its height, or
@@ -435,7 +468,8 @@ class Grove:
                        & (self.season + 1 - sk['born'][:old] > p.grace_seasons))
         branch = np.ones(sk.n, bool)
         branch[:old] = small
-        hanging = alive & (sk['end'][:, 1] < line) & (sk['order'] >= 1) & branch
+        hanging = (alive & (sk['end'][:, 1] < line * (1.0 + LINE_RAGGEDNESS * np.minimum(_scatter(sk['end']), 0.0))) & (sk['order'] >= 1)
+                   & branch)
         trunk = np.zeros(sk.n, bool)
         for tree in range(len(self.positions)):
             mine = np.flatnonzero(alive & (sk['tree'] == tree))

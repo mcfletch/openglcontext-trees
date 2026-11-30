@@ -4,7 +4,7 @@ import pytest
 
 from opengl_trees.allocation import subtree_sums
 from opengl_trees.document import TreeDocument
-from opengl_trees.growth import STEM_SHARE, Grove
+from opengl_trees.growth import LINE_RAGGEDNESS, STEM_SHARE, Grove
 from opengl_trees.parameters import TreeParameters
 from opengl_trees.presets import preset
 from opengl_trees.skeleton import AXILLARY, TERMINAL
@@ -346,7 +346,8 @@ def test_a_clear_trunk_sheds_the_branches_that_start_below_it():
     old = (sk['alive'] & sk['lateral'] & (grove.season - sk['born'] > parameters.grace_seasons)
            & (wood < STEM_SHARE * sk['alive'].sum()))
     assert old.any()
-    assert sk['base'][old][:, 1].min() >= 0.35 * height - 1e-3
+    # the height a limb is shed at varies by up to LINE_RAGGEDNESS of the line, so the underside of a crown is not flat
+    assert sk['base'][old][:, 1].min() >= 0.35 * height * (1.0 - LINE_RAGGEDNESS) - 1e-3
 
 
 def test_with_no_clear_trunk_the_lowest_branch_starts_near_the_ground():
@@ -398,7 +399,7 @@ def test_no_branch_but_a_stem_hangs_into_the_clear_trunk_zone():
                                          branching_angle=70.0, light_seeking=0.0)
     grove = grown(parameters, seed=1)
     sk = grove.skeleton
-    line = 0.3 * tree_height(grove)
+    line = 0.3 * tree_height(grove) * (1.0 - LINE_RAGGEDNESS)
     path = trunk_path(grove)
     wood = subtree_sums(sk['parent'], sk['alive'].astype(float))
     branch = (sk['order'] >= 1) & (wood < STEM_SHARE * sk['alive'].sum())
@@ -654,3 +655,20 @@ def test_trees_of_one_kind_differ_in_size_by_growth_variation_and_do_not_without
     varied = grown(SMALL.changed(growth_variation=0.2), seasons=8, positions=positions)
     heights = [height(varied, tree) for tree in range(4)]
     assert max(heights) > 1.1 * min(heights), heights
+
+
+def test_primary_limbs_on_one_side_of_the_trunk_stand_limb_spacing_apart():
+    parameters = preset('sugar maple').changed(seasons=30, limb_spacing=3.0, crown_base=0.0, height_limit=25.0)
+    grove = grown(parameters, seasons=30)
+    sk = grove.skeleton
+    limbs = np.flatnonzero(sk['alive'] & sk['lateral'] & (sk['order'] == 1)
+                           & (grove.season - sk['born'] > parameters.grace_seasons))
+    flat = sk['direction'][limbs][:, [0, 2]].astype(float)
+    flat /= np.linalg.norm(flat, axis=1, keepdims=True)
+    for i in range(len(limbs)):
+        for j in range(i):
+            close = abs(float(sk['base'][limbs[i], 1] - sk['base'][limbs[j], 1])) < 3.0
+            assert not (close and float(flat[i] @ flat[j]) > -0.3), (i, j)
+    crowded = grown(parameters.changed(limb_spacing=0.0), seasons=30)
+    count = int((crowded.skeleton['alive'] & crowded.skeleton['lateral'] & (crowded.skeleton['order'] == 1)).sum())
+    assert count > len(limbs)
