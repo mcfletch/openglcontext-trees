@@ -108,6 +108,10 @@ class Grove:
             (low[0], 0.0, low[1]), (high[0], top, high[1]), voxel,
             depth=parameters.shadow_depth, decay=parameters.shadow_decay,
             strength=parameters.shadow_strength)
+        #: Each tree's factor on every shoot length: 1 where trees of a kind do not differ in size.
+        self.scale = np.ones(len(self.positions))
+        if parameters.growth_variation > 0.0:
+            self.scale = np.exp(parameters.growth_variation * self.rng.normal(size=len(self.positions)))
         self._plant()
 
     # -- planting ---------------------------------------------------------
@@ -303,7 +307,7 @@ class Grove:
         longest = np.where(order >= 1, np.maximum(1, np.round(p.max_shoot * p.lateral_vigor)),
                            p.max_shoot)
         count = np.minimum(np.floor(resource + 1e-9).astype(int), longest)
-        length = p.internode_length * np.minimum(resource / count, LONGEST_STRETCH)
+        length = p.internode_length * self.scale[sk['tree'][node]] * np.minimum(resource / count, LONGEST_STRETCH)
         heading = bd['direction'][bud_ids].astype(float)
         frame = sk['frame'][node].astype(float)
         # A side branch turns by a random amount about its own axis. Buds laid out in a regular

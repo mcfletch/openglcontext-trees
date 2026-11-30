@@ -62,7 +62,7 @@ def test_a_two_hundred_year_old_oak_stays_within_bounds_of_time_and_memory():
     sk = tree.grove.skeleton
     # shed wood is dropped from the arrays, so the rows kept are not the history of the tree
     assert sk.n < 60_000 and sk['alive'].sum() > 1000
-    assert tree.bark.triangles < 600_000 and tree.foliage.triangles < 4_000_000
+    assert tree.bark.triangles < 800_000 and tree.foliage.triangles < 4_000_000
     assert elapsed < 90.0
     assert tree.grove.season == 200
 

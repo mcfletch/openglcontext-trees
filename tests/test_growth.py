@@ -644,3 +644,13 @@ def test_primary_limbs_differ_in_vigor_by_limb_variation_and_a_limb_passes_its_f
     children = np.flatnonzero((sk['order'] >= 1) & ~(sk['lateral'] & (sk['order'] == 1)))
     assert (sk['limb'][children] == sk['limb'][sk['parent'][children]]).all()
     assert (sk['limb'][sk['order'] == 0] == 1.0).all()
+
+
+def test_trees_of_one_kind_differ_in_size_by_growth_variation_and_do_not_without_it():
+    positions = [(0.0, 0.0), (30.0, 0.0), (60.0, 0.0), (90.0, 0.0)]
+    even = grown(SMALL, seasons=8, positions=positions)
+    level = [height(even, tree) for tree in range(4)]
+    assert max(level) < 1.05 * min(level), level
+    varied = grown(SMALL.changed(growth_variation=0.2), seasons=8, positions=positions)
+    heights = [height(varied, tree) for tree in range(4)]
+    assert max(heights) > 1.1 * min(heights), heights
