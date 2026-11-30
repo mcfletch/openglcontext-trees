@@ -321,8 +321,12 @@ def test_a_tree_on_which_no_twig_carries_leaves_keeps_all_its_wood():
     assert bearing.sum() == sk['alive'].sum()
 
 
-def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk():
+def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk(monkeypatch):
+    from opengl_trees import foliage
     from opengl_trees.foliage import leaf_bearing, twig_shares
+    monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
+    monkeypatch.setattr(foliage, 'SUPPORT_EDGE', 3.0)
+    monkeypatch.setattr(foliage, 'SUPPORT_CORE', 0.0)
     grove = Grove(PARAMETERS.changed(seasons=14), seed=3)
     grove.grow(14)
     sk = grove.skeleton
@@ -332,3 +336,38 @@ def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk
     assert (bare & ~plain).sum() == 0
     assert bare.sum() < plain.sum()
     assert bare[grove.roots[0]]
+
+
+def test_every_drawn_branch_has_a_drawn_parent_whatever_the_branch_support(monkeypatch):
+    from opengl_trees import foliage
+    from opengl_trees.foliage import leaf_bearing, twig_shares
+    monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
+    grove = Grove(PARAMETERS.changed(seasons=14, clump_size=2.0, clump_gaps=0.5, foliage_light=0.2), seed=4)
+    grove.grow(14)
+    sk = grove.skeleton
+    shares = twig_shares(sk, grove.pipe_radii(), grove.parameters, 4)
+    for support in (1, 3, 8):
+        drawn = leaf_bearing(sk, shares, support=support)
+        parent = sk['parent']
+        orphans = np.flatnonzero(drawn & (parent >= 0) & ~drawn[np.maximum(parent, 0)])
+        assert not orphans.size, (support, orphans[:5])
+
+
+def test_branches_in_the_middle_of_the_crown_drop_out_before_those_at_its_edge(monkeypatch):
+    from opengl_trees import foliage
+    from opengl_trees.foliage import leaf_bearing, twig_shares
+    monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
+    grove = Grove(PARAMETERS.changed(seasons=14, clump_size=2.0, clump_gaps=0.5, foliage_light=0.2), seed=4)
+    grove.grow(14)
+    sk = grove.skeleton
+    shares = twig_shares(sk, grove.pipe_radii(), grove.parameters, 4)
+    plain = leaf_bearing(sk, shares, support=1)
+    thinned = leaf_bearing(sk, shares, support=12)
+    dropped = plain & ~thinned
+    assert dropped.any()
+    twigs, shown = shares
+    carrying = twigs[shown > 0.0]
+    at = sk['end'][carrying].astype(float)
+    middle, half = (at.max(axis=0) + at.min(axis=0)) / 2.0, (at.max(axis=0) - at.min(axis=0)) / 2.0
+    depth = np.linalg.norm((sk['end'].astype(float) - middle) / half, axis=1)
+    assert depth[dropped].mean() < depth[thinned].mean()

@@ -430,7 +430,13 @@ def _lit(ends: np.ndarray, parameters: TreeParameters) -> np.ndarray:
 
 
 #: The number of twigs carrying leaves at which ``branch_support`` is the number of twigs a branch must lead to.
-SUPPORT_CROWN = 5000
+SUPPORT_CROWN = 3000
+#: A branch at or beyond this share of the way out to the crown's edge (ellipsoid, from its middle) needs one twig
+#: carrying leaves; one at or inside :data:`SUPPORT_CORE` needs the full count, and between the count rises smoothly.
+SUPPORT_EDGE = 0.95
+SUPPORT_CORE = 0.55
+#: The power of the crown's size the number of twigs a branch must lead to grows by: a crown twice as large asks twice as many.
+SUPPORT_GROWTH = 1.0
 #: A twig carries leaves where the share of them it keeps is above this, and none below it, so that every leaf
 #: has a branch drawn to it.
 LEAF_SHARE_MIN = 0.6
@@ -455,7 +461,9 @@ def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None
     A branch none of whose twigs carries leaves leads nowhere: it is the wood a crown sheds. The
     answer is the same in every season, from the leaves at their fullest. A branch is one only where
     at least ``support`` twigs, for a crown of :data:`SUPPORT_CROWN` twigs carrying leaves and more or fewer in
-    proportion to the square root of the count for a larger or smaller one, that carry leaves are on or beyond it. A tree on which no
+    proportion to the count (to :data:`SUPPORT_GROWTH`) for a larger or smaller one, that carry leaves are on or
+    beyond it; in the outer shell of the crown (:data:`SUPPORT_EDGE`) one is enough, so the branches in the middle
+    drop out first and those at the edge stay dense. A tree on which no
     twig carries leaves keeps all its wood.
     """
     twigs, shown = shares
@@ -463,8 +471,18 @@ def leaf_bearing(skeleton: Skeleton, shares: tuple[np.ndarray, np.ndarray | None
     carrying[twigs] = 1.0 if shown is None else (shown > LEAF_SHARE_MIN)
     if not carrying.any():
         return np.asarray(skeleton['alive']).copy()
-    needed = max(1, round(support * math.sqrt(float(carrying.sum()) / SUPPORT_CROWN)))
-    return np.asarray((subtree_sums(skeleton['parent'], carrying) >= needed) & skeleton['alive'])
+    core = max(1.0, round(support * (float(carrying.sum()) / SUPPORT_CROWN) ** SUPPORT_GROWTH))
+    needed = np.ones(skeleton.n)
+    if core > 1.0:
+        at = skeleton['end'][twigs[carrying[twigs] > 0.0]].astype(float)
+        middle = (at.max(axis=0) + at.min(axis=0)) / 2.0
+        half = np.maximum((at.max(axis=0) - at.min(axis=0)) / 2.0, 1e-6)
+        inward = np.clip((SUPPORT_EDGE - np.linalg.norm((skeleton['end'].astype(float) - middle) / half, axis=1))
+                         / (SUPPORT_EDGE - SUPPORT_CORE), 0.0, 1.0)
+        needed = 1.0 + (core - 1.0) * inward * inward * (3.0 - 2.0 * inward)
+    passing = (subtree_sums(skeleton['parent'], carrying) >= needed) & skeleton['alive']
+    # a branch is drawn with the whole path from the trunk to it, so every drawn metamer has a drawn parent
+    return np.asarray((subtree_sums(skeleton['parent'], passing.astype(float)) > 0.0) & skeleton['alive'])
 
 
 def _shown(ends: np.ndarray, parameters: TreeParameters, seed: int) -> np.ndarray | None:
