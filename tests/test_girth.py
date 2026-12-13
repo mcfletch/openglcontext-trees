@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from opengl_trees.girth import AGE_EXPONENT, radii
+from openglcontext_trees.girth import AGE_EXPONENT, radii
 
 
 def test_a_lone_branch_has_the_tip_radius():

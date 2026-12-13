@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from opengl_trees.mesh import MeshArrays
+from openglcontext_trees.mesh import MeshArrays
 
 __all__ = ['HUMAN_HEIGHT', 'human_mesh', 'ruler_meshes', 'merge']
 

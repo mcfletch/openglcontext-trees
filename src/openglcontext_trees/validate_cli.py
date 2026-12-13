@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from opengl_trees.validation import Reference, load_references, validate
+from openglcontext_trees.validation import Reference, load_references, validate
 
 __all__ = ['main']
 

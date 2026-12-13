@@ -1,4 +1,4 @@
-# opengl_trees
+# openglcontext-trees
 
 A tree growth editor. It grows trees in a light-limited simulation, shows them in four views beside a ruler and a 1.8 m person, and saves them as glTF with the parameters inside so a saved tree can be edited again.
 
@@ -52,19 +52,19 @@ Region, biome, nutrients and wind change how a species grows. Poor ground lowers
 
 ## Game assets
 
-`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk, and `oglc-trees-forest` bakes hundreds of thousands of grown trees as a world, as the forest demo's is, mounts it and times a walk through it (`pip install opengl_trees[forest]`). [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
+`oglc-trees-export` writes a tree as a chain of levels of detail ending in an octahedral impostor, a picture of the tree from each of 64 directions, as one `MSFT_lod` `.glb`. The finest level is drawn only when the tree covers 0.6 of the window's height. `--vegetation DIRECTORY` also writes the files of a species for the engine's `VegetationField`. `oglc-trees-lod` stands the chain at every distance down a field to walk, and `oglc-trees-forest` bakes hundreds of thousands of grown trees as a world, as the forest demo's is, mounts it and times a walk through it (`pip install openglcontext-trees[forest]`). [docs/game-assets.md](docs/game-assets.md) has the levels, the file and the limits.
 
 ## The saved file
 
-A `.glb` with one node named `tree`. Its mesh has two primitives: bark with a procedural PBR material, and foliage cards with vertex colours and alpha-cut leaf pictures. The document is in the file's `extras.opengl_trees`. [docs/format.md](docs/format.md) describes it.
+A `.glb` with one node named `tree`. Its mesh has two primitives: bark with a procedural PBR material, and foliage cards with vertex colours and alpha-cut leaf pictures. The document is in the file's `extras.openglcontext_trees`. [docs/format.md](docs/format.md) describes it.
 
 ## From Python
 
 ```python
-from opengl_trees.document import TreeDocument
-from opengl_trees.presets import preset
-from opengl_trees.build import grow
-from opengl_trees.export import write_tree, read_document
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.presets import preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.export import write_tree, read_document
 
 document = TreeDocument(preset("red maple"), seed=7, time_of_year=0.76)
 tree = grow(document)

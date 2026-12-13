@@ -8,7 +8,7 @@ cards are put on the thin twigs of the crown. :func:`leaf_atlas` draws
 
 A picture is grey: its colour is a card's vertex colour, so the colour of the
 leaves, the turn of the season and the colour they fall in change no texture. A
-card is one of a fixed set for a tree, and the time of year (:mod:`opengl_trees.seasons`)
+card is one of a fixed set for a tree, and the time of year (:mod:`openglcontext_trees.seasons`)
 takes cards away, shrinks them in spring and tints them, leaf by leaf.
 
 The normals of a card are blended toward those of an ellipsoid round the crown
@@ -26,12 +26,12 @@ from collections.abc import Callable
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
-from opengl_trees.allocation import subtree_sums
-from opengl_trees.exposure import clump_pattern, sky_exposure
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.seasons import FoliageState
-from opengl_trees.skeleton import Skeleton
+from openglcontext_trees.allocation import subtree_sums
+from openglcontext_trees.exposure import clump_pattern, sky_exposure
+from openglcontext_trees.mesh import MeshArrays
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.seasons import FoliageState
+from openglcontext_trees.skeleton import Skeleton
 
 __all__ = ['VARIANTS', 'LEAF_ASPECT', 'FULL_LEAF', 'SPRAYED', 'card_aspect', 'card_fill',
            'spray_leaf_share', 'leaf_atlas', 'leaf_cards', 'tone_colour',

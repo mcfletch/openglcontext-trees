@@ -3,8 +3,8 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "opengl_trees"
-# Read from src/opengl_trees/__init__.py: release.yml decides whether to publish
+name = "openglcontext-trees"
+# Read from src/openglcontext_trees/__init__.py: release.yml decides whether to publish
 # by reading `__version__`, and a second copy here could drift from it.
 dynamic = ["version"]
 description = "Tree growth editor: self-organizing tree models grown in the light, meshed and saved as glTF with their parameters"
@@ -31,8 +31,8 @@ classifiers = [
 
 # The growth model, the mesher and the texture makers need only NumPy and
 # Pillow. The engine supplies the glTF writer and the editor's window, and is
-# the one dependency a program reaches through ``opengl_trees.export`` and
-# ``opengl_trees.editor``.
+# the one dependency a program reaches through ``openglcontext_trees.export`` and
+# ``openglcontext_trees.editor``.
 dependencies = [
     "numpy>=1.24",
     "pillow>=10.0",
@@ -44,31 +44,31 @@ dependencies = [
 forest = ["OpenGLContext-editor"]
 test = ["pytest", "pytest-timeout", "OpenGLContext-editor"]
 dev = [
-    "opengl_trees[test]",
+    "openglcontext-trees[test]",
     "mypy",
     "ruff",
     "tox>=4.0",
 ]
 
 [project.scripts]
-oglc-trees = "opengl_trees.editor.app:main"
-oglc-trees-validate = "opengl_trees.validate_cli:main"
-oglc-trees-export = "opengl_trees.export_cli:main"
-oglc-trees-lod = "opengl_trees.lod_demo:main"
-oglc-trees-forest = "opengl_trees.forest:main"
+oglc-trees = "openglcontext_trees.editor.app:main"
+oglc-trees-validate = "openglcontext_trees.validate_cli:main"
+oglc-trees-export = "openglcontext_trees.export_cli:main"
+oglc-trees-lod = "openglcontext_trees.lod_demo:main"
+oglc-trees-forest = "openglcontext_trees.forest:main"
 
 [project.urls]
-Homepage = "https://github.com/mcfletch/opengl_trees"
-Repository = "https://github.com/mcfletch/opengl_trees"
+Homepage = "https://github.com/mcfletch/openglcontext-trees"
+Repository = "https://github.com/mcfletch/openglcontext-trees"
 
 [tool.setuptools.dynamic]
-version = { attr = "opengl_trees.__version__" }
+version = { attr = "openglcontext_trees.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-opengl_trees = ["py.typed", "data/*.json"]
+openglcontext_trees = ["py.typed", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
@@ -110,7 +110,7 @@ ignore = ["E501", "E741", "UP031", "B905", "SIM108", "SIM102"]
 
 [tool.ruff.lint.per-file-ignores]
 # The program's start-up sets the OPENGLCONTEXT_* environment the engine reads at import.
-"src/opengl_trees/editor/app.py" = ["E402", "TID251"]
+"src/openglcontext_trees/editor/app.py" = ["E402", "TID251"]
 # Tests set the process environment of the programs they run, and reach into private names to test them.
 "tests/*" = ["ARG", "SLF001", "PLC0415", "TID251"]
 
@@ -130,4 +130,4 @@ ignore_missing_imports = true
 follow_untyped_imports = false
 
 [tool.uv]
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/opengl_trees/__init__.py" }]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/openglcontext_trees/__init__.py" }]

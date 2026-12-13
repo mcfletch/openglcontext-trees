@@ -8,15 +8,15 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.editor.app import build_parser, starting_document
-from opengl_trees.editor.model import EditorModel
-from opengl_trees.editor.panel import REGION_BIOME, ControlPanel
-from opengl_trees.environment import NUTRIENT_LEVELS
-from opengl_trees.export import write_tree
-from opengl_trees.parameters import controls
-from opengl_trees.presets import preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.editor.app import build_parser, starting_document
+from openglcontext_trees.editor.model import EditorModel
+from openglcontext_trees.editor.panel import REGION_BIOME, ControlPanel
+from openglcontext_trees.environment import NUTRIENT_LEVELS
+from openglcontext_trees.export import write_tree
+from openglcontext_trees.parameters import controls
+from openglcontext_trees.presets import preset
 
 SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 
@@ -163,7 +163,7 @@ def test_the_panel_docks_down_the_right_of_the_window(panel):
 SCRIPT = textwrap.dedent('''
     import sys
     from types import SimpleNamespace
-    from opengl_trees.editor.app import TreeEditorContext, starting_document, build_parser
+    from openglcontext_trees.editor.app import TreeEditorContext, starting_document, build_parser
 
     document, path = starting_document(build_parser().parse_args(['--species', 'sugar maple', '--seasons', '8']))
 

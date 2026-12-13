@@ -2,7 +2,7 @@
 
     oglc-trees-lod --species oak
 
-The tree is grown, written as a level-of-detail ``.glb`` (:func:`opengl_trees.export.write_tree_lod`)
+The tree is grown, written as a level-of-detail ``.glb`` (:func:`openglcontext_trees.export.write_tree_lod`)
 and read back through the engine's glTF loader, which switches the levels itself. Copies stand down
 a field, nearer ones first, so walking along it with the arrow keys shows where each level takes
 over: the finest only within the first tree's reach, then the cheaper meshes, then the impostor.
@@ -23,11 +23,11 @@ from OpenGLContext.contextdefinition import ContextDefinition
 from OpenGLContext.loaders.gltf import load_gltf, parse_gltf
 from OpenGLContext.scenegraph import basenodes, surfaces
 
-from opengl_trees.build import GrownTree, grow
-from opengl_trees.document import DocumentError
-from opengl_trees.editor.app import add_document_arguments, starting_document
-from opengl_trees.export import write_tree_lod
-from opengl_trees.lod import LodLevel, lod_levels
+from openglcontext_trees.build import GrownTree, grow
+from openglcontext_trees.document import DocumentError
+from openglcontext_trees.editor.app import add_document_arguments, starting_document
+from openglcontext_trees.export import write_tree_lod
+from openglcontext_trees.lod import LodLevel, lod_levels
 
 __all__ = ['distance_for', 'tree_positions', 'legend', 'build_scene', 'main']
 
@@ -71,7 +71,7 @@ def build_scene(tree: GrownTree, levels: list[LodLevel], directory: str,
                 **options: Any) -> list[Any]:
     """The nodes of the field: the chain written into ``directory`` and read back, a copy of it at each place down the field.
 
-    ``options`` go to :func:`~opengl_trees.export.write_tree_lod`.
+    ``options`` go to :func:`~openglcontext_trees.export.write_tree_lod`.
     """
     sk = tree.grove.skeleton
     height = float(sk['end'][sk['alive']][:, 1].max())

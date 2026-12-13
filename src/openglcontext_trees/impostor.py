@@ -34,9 +34,9 @@ from OpenGLContext.scenegraph.basenodes import (
 )
 from OpenGLContext.viewer import framing
 
-from opengl_trees.build import GrownTree
-from opengl_trees.drawables import tree_meshes
-from opengl_trees.mesh import MeshArrays
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.drawables import tree_meshes
+from openglcontext_trees.mesh import MeshArrays
 
 __all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'bake_card', 'impostor_card', 'view_frames',
            'DEFAULT_VIEWS', 'DEFAULT_TILE', 'DEFAULT_SUPERSAMPLE']

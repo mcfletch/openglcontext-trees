@@ -23,11 +23,11 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from opengl_trees.build import GrownTree, build_meshes, new_grove
-from opengl_trees.document import TreeDocument
-from opengl_trees.foliage import SPRAYED, card_fill, spray_leaf_share
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.presets import preset
+from openglcontext_trees.build import GrownTree, build_meshes, new_grove
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.foliage import SPRAYED, card_fill, spray_leaf_share
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.presets import preset
 
 __all__ = ['PHOTOGRAPH_ROWS', 'SOLIDITY_ROWS', 'branch_cover', 'crown_solidity', 'Band', 'Finding', 'Reference', 'TreeMetrics', 'effective_leaf_length', 'grow_to_height',
            'load_references', 'measure', 'validate', 'BREAST_HEIGHT', 'DATA']

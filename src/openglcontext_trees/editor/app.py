@@ -45,18 +45,19 @@ from OpenGLContext.move.navigationdefinition import Navigation
 from OpenGLContext.multiview.mixin import quadViews
 from OpenGLContext.viewer import framing
 
-from opengl_trees.build import grow
-from opengl_trees.document import DocumentError, TreeDocument
-from opengl_trees.editor.dock import docked_rects
-from opengl_trees.editor.model import EditorModel
-from opengl_trees.editor.panel import ControlPanel
-from opengl_trees.editor.scene import TreeStage
-from opengl_trees.environment import NUTRIENT_LEVELS, REGIONS, Environment
-from opengl_trees.export import read_document, write_tree, write_tree_lod
-from opengl_trees.impostor import ImpostorError
-from opengl_trees.presets import names as species_names
-from opengl_trees.presets import preset
-from opengl_trees.seasons import SEASON_TIMES
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import DocumentError, TreeDocument
+from openglcontext_trees.editor.dock import docked_rects
+from openglcontext_trees.editor.model import EditorModel
+from openglcontext_trees.editor.panel import ControlPanel
+from openglcontext_trees.editor.scene import TreeStage
+from openglcontext_trees.environment import NUTRIENT_LEVELS, REGIONS, Environment
+from openglcontext_trees.export import read_document, write_tree, write_tree_lod
+from openglcontext_trees.impostor import ImpostorError
+from openglcontext_trees.parameters import parse_assignments
+from openglcontext_trees.presets import names as species_names
+from openglcontext_trees.presets import preset
+from openglcontext_trees.seasons import SEASON_TIMES
 
 log = logging.getLogger(__name__)
 
@@ -239,6 +240,9 @@ def add_document_arguments(parser: argparse.ArgumentParser) -> None:
                         help='the time of year to see the tree at (default summer)')
     parser.add_argument('--health', type=float, default=None,
                         help='how well the tree is, 0 (dying) to 1 (well, the default)')
+    parser.add_argument('--set', action='append', default=[], metavar='NAME=VALUE', dest='assignments',
+                        help='set a tree parameter, as named in the editor panel and docs/parameters.md; '
+                        'repeat it for more (--set apical_control=0.6 --set leaf_type=oak)')
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -271,6 +275,7 @@ def starting_document(arguments: argparse.Namespace) -> tuple[TreeDocument, str]
     parameters = document.parameters
     if arguments.seasons is not None:
         parameters = parameters.changed(seasons=arguments.seasons)
+    parameters = parse_assignments(parameters, arguments.assignments or [])
     site = document.environment
     if arguments.region or arguments.soil:
         site = Environment(

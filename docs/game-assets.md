@@ -68,10 +68,10 @@ that stands on the ground. A stand of several trees is one chain, and the impost
 A `.glb` whose first node carries `MSFT_lod`:
 
 - Node 0 is level 0, a mesh of bark and foliage primitives with the tree's document in the file's
-  `extras.opengl_trees`, so `read_document` and the editor open a level of detail file as they open any other.
+  `extras.openglcontext_trees`, so `read_document` and the editor open a level of detail file as they open any other.
 - Its `extensions.MSFT_lod.ids` name the other levels, finest first, ending in the impostor node. The
   coverage list is `extras.MSFT_screencoverage`, and ends in 0 so the last level is never culled.
-- Each node's `extras.opengl_trees_lod` holds the level's triangle count and share (or the impostor's views
+- Each node's `extras.openglcontext_trees_lod` holds the level's triangle count and share (or the impostor's views
   and radius).
 
 A reader that does not know `MSFT_lod` draws level 0. `--sidecars` writes the levels except the two coarsest
@@ -120,7 +120,7 @@ a game mounts with `TilesTerrain` beside its own terrain tiles. The trees are on
 (6 by default), each written as a species whose near mesh has `--near-triangles` triangles (8 000 by default),
 scattered on a jittered grid `--spacing` metres apart with heights within 20% of the grown tree's. The near mesh is
 the level of the tree with that many triangles, spent 30% on wood and 70% on leaf cards. The command needs
-`OpenGLContext-editor` (`pip install opengl_trees[forest]`).
+`OpenGLContext-editor` (`pip install openglcontext-trees[forest]`).
 
 Measured on a Radeon 8060S at 960 by 540, 230 000 trees, 120 frames of a walk at 6 m/s:
 

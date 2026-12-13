@@ -14,11 +14,11 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from opengl_trees.build import GrownTree, build_meshes, new_grove
-from opengl_trees.document import TreeDocument
-from opengl_trees.growth import Grove
-from opengl_trees.lod import LodLevel, lod_levels
-from opengl_trees.presets import preset
+from openglcontext_trees.build import GrownTree, build_meshes, new_grove
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.lod import LodLevel, lod_levels
+from openglcontext_trees.presets import preset
 
 __all__ = ['EditorModel']
 
@@ -28,7 +28,7 @@ MESH_INTERVAL = 0.12
 
 
 class EditorModel:
-    """A :class:`~opengl_trees.document.TreeDocument` being edited, and the tree grown from it.
+    """A :class:`~openglcontext_trees.document.TreeDocument` being edited, and the tree grown from it.
 
     ``clock`` gives seconds; ``season_interval`` is the time between seasons
     while growth is animated.

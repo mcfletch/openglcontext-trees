@@ -10,11 +10,17 @@ import pytest
 from OpenGLContext.testing.glcontext import gl_available
 from PIL import Image
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.lod import lod_levels
-from opengl_trees.lod_demo import DISTANCES, build_scene, distance_for, legend, tree_positions
-from opengl_trees.presets import preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.lod import lod_levels
+from openglcontext_trees.lod_demo import (
+    DISTANCES,
+    build_scene,
+    distance_for,
+    legend,
+    tree_positions,
+)
+from openglcontext_trees.presets import preset
 
 SMALL = preset('linden').changed(seasons=7, height_limit=7.0, crown_limit=3.0)
 
@@ -56,7 +62,7 @@ def test_the_field_is_a_background_a_light_a_ground_and_a_copy_for_each_distance
 
 SCRIPT = textwrap.dedent('''
     import sys
-    from opengl_trees.lod_demo import main
+    from openglcontext_trees.lod_demo import main
     sys.exit(main(['--species', 'linden', '--seasons', '7']))
 ''')
 

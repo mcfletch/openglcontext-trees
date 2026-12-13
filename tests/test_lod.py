@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.lod import LodLevel, lod_levels
-from opengl_trees.presets import preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.lod import LodLevel, lod_levels
+from openglcontext_trees.presets import preset
 
 
 @pytest.fixture(scope='module')
@@ -83,7 +83,7 @@ def test_a_tree_without_leaves_still_has_every_level(oak):
 
 
 def test_a_level_can_be_asked_for_by_its_triangle_budget(oak):
-    from opengl_trees.lod import level_within
+    from openglcontext_trees.lod import level_within
 
     total = oak.bark.triangles + oak.foliage.triangles
     level = level_within(oak, 8000)
@@ -93,7 +93,7 @@ def test_a_level_can_be_asked_for_by_its_triangle_budget(oak):
 
 
 def test_a_budgeted_level_spends_most_of_it_on_leaves(oak):
-    from opengl_trees.lod import level_within
+    from openglcontext_trees.lod import level_within
 
     level = level_within(oak, 8000)
     assert level.foliage.triangles > 1.2 * level.bark.triangles

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from opengl_trees.foliage import (
+from openglcontext_trees.foliage import (
     _PAINTERS,
     FULL_LEAF,
     VARIANTS,
@@ -12,10 +12,10 @@ from opengl_trees.foliage import (
     leaf_cards,
     tone_colours,
 )
-from opengl_trees.growth import Grove
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.parameters import LEAF_TYPES, TreeParameters
-from opengl_trees.seasons import FoliageState
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.mesh import MeshArrays
+from openglcontext_trees.parameters import LEAF_TYPES, TreeParameters
+from openglcontext_trees.seasons import FoliageState
 
 PARAMETERS = TreeParameters(seasons=6, height_limit=8.0, crown_limit=4.0, internode_length=0.4,
                             leaf_size=0.2, leaves_per_node=2, foliage_reach=4.0)
@@ -205,7 +205,7 @@ def test_leaves_turn_to_the_autumn_colour_a_few_at_a_time(grove):
 
 
 def test_an_evergreens_foliage_does_not_follow_the_year(grove):
-    from opengl_trees.seasons import foliage_state
+    from openglcontext_trees.seasons import foliage_state
 
     summer = with_state(grove, foliage_state(0.42, 'evergreen'))
     winter = with_state(grove, foliage_state(0.0, 'evergreen'))
@@ -239,7 +239,7 @@ def test_a_spray_is_the_same_for_the_same_seed():
 
 
 def test_a_card_with_a_spray_is_as_wide_as_a_spray_is():
-    from opengl_trees.foliage import card_aspect
+    from openglcontext_trees.foliage import card_aspect
 
     assert card_aspect('maple', 1) == pytest.approx(1.0)
     assert card_aspect('oak', 1) < card_aspect('oak', 6)
@@ -248,7 +248,7 @@ def test_a_card_with_a_spray_is_as_wide_as_a_spray_is():
 
 
 def test_a_twig_with_more_leaves_has_smaller_ones():
-    from opengl_trees.foliage import spray_leaf_share
+    from openglcontext_trees.foliage import spray_leaf_share
 
     assert spray_leaf_share(1) == pytest.approx(0.5) and spray_leaf_share(6) == pytest.approx(0.49, abs=0.01)
     assert spray_leaf_share(16) < spray_leaf_share(9) < spray_leaf_share(4) + 1e-9
@@ -264,7 +264,7 @@ def test_the_leaves_of_a_larger_spray_are_drawn_smaller_in_the_same_card():
 
 
 def test_a_sick_tree_has_fewer_yellower_leaves(grove):
-    from opengl_trees.seasons import with_health
+    from openglcontext_trees.seasons import with_health
 
     well = with_state(grove, FULL_LEAF)
     sick = with_state(grove, with_health(FULL_LEAF, 0.3))
@@ -274,7 +274,7 @@ def test_a_sick_tree_has_fewer_yellower_leaves(grove):
 
 
 def test_a_bluish_needle_is_bluer_than_a_green_one_of_the_same_brightness():
-    from opengl_trees.foliage import bluish
+    from openglcontext_trees.foliage import bluish
 
     green = tone_colours(np.array([0.1]))
     blue = bluish(green, 0.5)
@@ -293,7 +293,7 @@ def test_a_needle_picture_is_made_of_fine_strokes(kind):
 
 
 def test_a_branch_with_no_twig_carrying_leaves_beyond_it_is_not_leaf_bearing():
-    from opengl_trees.foliage import leaf_bearing, twig_shares
+    from openglcontext_trees.foliage import leaf_bearing, twig_shares
     grove = Grove(PARAMETERS.changed(clump_size=2.0, clump_gaps=0.8, foliage_light=0.2), seed=3)
     grove.grow(PARAMETERS.seasons)
     sk = grove.skeleton
@@ -312,7 +312,7 @@ def test_a_branch_with_no_twig_carrying_leaves_beyond_it_is_not_leaf_bearing():
 
 
 def test_a_tree_on_which_no_twig_carries_leaves_keeps_all_its_wood():
-    from opengl_trees.foliage import leaf_bearing
+    from openglcontext_trees.foliage import leaf_bearing
     grove = Grove(PARAMETERS, seed=3)
     grove.grow(PARAMETERS.seasons)
     sk = grove.skeleton
@@ -322,8 +322,8 @@ def test_a_tree_on_which_no_twig_carries_leaves_keeps_all_its_wood():
 
 
 def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk(monkeypatch):
-    from opengl_trees import foliage
-    from opengl_trees.foliage import leaf_bearing, twig_shares
+    from openglcontext_trees import foliage
+    from openglcontext_trees.foliage import leaf_bearing, twig_shares
     monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
     monkeypatch.setattr(foliage, 'SUPPORT_EDGE', 3.0)
     monkeypatch.setattr(foliage, 'SUPPORT_CORE', 0.0)
@@ -339,8 +339,8 @@ def test_a_higher_branch_support_leaves_a_subset_of_the_wood_and_keeps_the_trunk
 
 
 def test_every_drawn_branch_has_a_drawn_parent_whatever_the_branch_support(monkeypatch):
-    from opengl_trees import foliage
-    from opengl_trees.foliage import leaf_bearing, twig_shares
+    from openglcontext_trees import foliage
+    from openglcontext_trees.foliage import leaf_bearing, twig_shares
     monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
     grove = Grove(PARAMETERS.changed(seasons=14, clump_size=2.0, clump_gaps=0.5, foliage_light=0.2), seed=4)
     grove.grow(14)
@@ -354,8 +354,8 @@ def test_every_drawn_branch_has_a_drawn_parent_whatever_the_branch_support(monke
 
 
 def test_branches_in_the_middle_of_the_crown_drop_out_before_those_at_its_edge(monkeypatch):
-    from opengl_trees import foliage
-    from opengl_trees.foliage import leaf_bearing, twig_shares
+    from openglcontext_trees import foliage
+    from openglcontext_trees.foliage import leaf_bearing, twig_shares
     monkeypatch.setattr(foliage, 'SUPPORT_CROWN', 10.0)
     grove = Grove(PARAMETERS.changed(seasons=14, clump_size=2.0, clump_gaps=0.5, foliage_light=0.2), seed=4)
     grove.grow(14)

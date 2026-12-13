@@ -3,7 +3,7 @@ import dataclasses
 
 import pytest
 
-from opengl_trees.parameters import (
+from openglcontext_trees.parameters import (
     LEAF_TYPES,
     PHYLLOTAXIS,
     ParameterError,
@@ -77,3 +77,23 @@ def test_integers_stay_integers_through_the_file():
 def test_the_choices_are_listed():
     assert 'spiral' in PHYLLOTAXIS and 'opposite' in PHYLLOTAXIS and 'whorl' in PHYLLOTAXIS
     assert 'needle_pine' in LEAF_TYPES
+
+
+def test_assignments_are_read_as_the_kind_each_parameter_is_and_checked():
+    from openglcontext_trees.parameters import parse_assignments
+    base = TreeParameters()
+    changed = parse_assignments(base, ['apical_control=0.62', 'seasons=40', 'leaf_type=oak', ' flush = 0.5 '])
+    assert (changed.apical_control, changed.seasons, changed.leaf_type, changed.flush) == (0.62, 40, 'oak', 0.5)
+    assert isinstance(changed.seasons, int)
+    assert parse_assignments(base, ['seasons=40.0']).seasons == 40
+    assert parse_assignments(base, []) == base
+
+
+def test_a_bad_assignment_says_what_is_wrong_and_what_was_meant():
+    from openglcontext_trees.parameters import parse_assignments
+    base = TreeParameters()
+    with pytest.raises(ParameterError, match='did you mean .*apical_control'):
+        parse_assignments(base, ['apical_contro=0.6'])
+    for bad in ('apical_control', '=3', 'seasons=forty', 'seasons=4.5', 'apical_control=9', 'leaf_type=cactus'):
+        with pytest.raises(ParameterError):
+            parse_assignments(base, [bad])

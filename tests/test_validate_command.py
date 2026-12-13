@@ -1,8 +1,8 @@
 """The command that reports each preset against its reference."""
 import json
 
-from opengl_trees import validate_cli
-from opengl_trees.validation import load_references
+from openglcontext_trees import validate_cli
+from openglcontext_trees.validation import load_references
 
 
 def write_references(tmp_path):

@@ -13,10 +13,10 @@ from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import pbr_material
 
-from opengl_trees.build import GrownTree
-from opengl_trees.foliage import leaf_atlas
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.textures import bark_maps
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.foliage import leaf_atlas
+from openglcontext_trees.mesh import MeshArrays
+from openglcontext_trees.textures import bark_maps
 
 __all__ = ['LEAF_CUTOFF', 'mesh_of', 'tree_meshes', 'level_meshes']
 

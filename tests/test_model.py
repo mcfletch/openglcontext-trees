@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from opengl_trees.document import TreeDocument
-from opengl_trees.editor.model import EditorModel
-from opengl_trees.environment import Environment
-from opengl_trees.parameters import ParameterError
-from opengl_trees.presets import preset
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.editor.model import EditorModel
+from openglcontext_trees.environment import Environment
+from openglcontext_trees.parameters import ParameterError
+from openglcontext_trees.presets import preset
 
 SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 

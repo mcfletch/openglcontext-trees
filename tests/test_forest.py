@@ -8,12 +8,12 @@ import pytest
 from OpenGLContext.scenegraph.vegetation import VegetationField
 from OpenGLContext.testing.glcontext import gl_available
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.forest import Measure, build_forest, load_forest, stand, tree_height
-from opengl_trees.forest import main as forest_main
-from opengl_trees.presets import preset
-from opengl_trees.species import write_species
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.forest import Measure, build_forest, load_forest, stand, tree_height
+from openglcontext_trees.forest import main as forest_main
+from openglcontext_trees.presets import preset
+from openglcontext_trees.species import write_species
 
 needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
 SMALL = preset('sugar maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)

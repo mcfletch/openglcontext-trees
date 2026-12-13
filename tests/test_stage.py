@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.editor.scene import EMPTY_BOX, TreeStage
-from opengl_trees.presets import preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.editor.scene import EMPTY_BOX, TreeStage
+from openglcontext_trees.presets import preset
 
 SMALL = preset('sugar maple').changed(seasons=5, height_limit=8.0, crown_limit=4.0)
 
@@ -85,7 +85,7 @@ def test_leaf_cards_cast_no_shadow_but_the_bark_does_and_the_canopy_shades_the_g
 
 
 def test_a_tree_without_leaves_leaves_the_ground_unshaded():
-    from opengl_trees.build import grow
+    from openglcontext_trees.build import grow
 
     bare = grow(TreeDocument(SMALL.changed(leaves_per_node=0), seed=2))
     stage = TreeStage()

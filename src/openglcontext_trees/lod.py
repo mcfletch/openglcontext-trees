@@ -16,9 +16,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from opengl_trees.allocation import subtree_sums
-from opengl_trees.build import GrownTree
-from opengl_trees.mesh import MeshArrays, bark_mesh, tapered_ends
+from openglcontext_trees.allocation import subtree_sums
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.mesh import MeshArrays, bark_mesh, tapered_ends
 
 __all__ = ['LodLevel', 'lod_levels', 'level_within', 'merge_cards', 'DEFAULT_SHARES', 'DEFAULT_COVERAGE', 'DEFAULT_SIDES']
 

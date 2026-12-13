@@ -1,4 +1,4 @@
-# opengl_trees project plan
+# openglcontext-trees project plan
 
 Index of the plans for this project. Each plan is one file and keeps its own status.
 

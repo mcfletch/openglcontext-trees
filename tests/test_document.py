@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from opengl_trees import __version__
-from opengl_trees.build import GrownTree, build_meshes, grow, new_grove
-from opengl_trees.document import FORMAT, DocumentError, TreeDocument, planting
-from opengl_trees.environment import Environment
-from opengl_trees.presets import preset
+from openglcontext_trees import __version__
+from openglcontext_trees.build import GrownTree, build_meshes, grow, new_grove
+from openglcontext_trees.document import FORMAT, DocumentError, TreeDocument, planting
+from openglcontext_trees.environment import Environment
+from openglcontext_trees.presets import preset
 
 SMALL = preset('sugar maple').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
 
@@ -20,7 +20,7 @@ def test_a_document_round_trips_through_its_dictionary_form():
 
 
 def test_a_dictionary_of_something_else_is_refused():
-    with pytest.raises(DocumentError, match='opengl_trees'):
+    with pytest.raises(DocumentError, match='openglcontext_trees'):
         TreeDocument.from_dict({'format': 'other'})
     with pytest.raises(DocumentError, match='version'):
         TreeDocument.from_dict({'format': FORMAT, 'version': 99})
@@ -85,7 +85,7 @@ def test_seasons_given_override_those_in_the_parameters():
 
 
 def test_the_time_of_year_travels_with_the_document_and_defaults_to_summer():
-    from opengl_trees.seasons import SEASON_TIMES
+    from openglcontext_trees.seasons import SEASON_TIMES
 
     document = TreeDocument(SMALL, time_of_year=0.8)
     assert TreeDocument.from_dict(document.to_dict()).time_of_year == 0.8

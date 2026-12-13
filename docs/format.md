@@ -15,13 +15,13 @@ The editor writes a binary glTF 2.0 file (`.glb`). Any glTF reader draws it. The
 
 ## The document
 
-`extras.opengl_trees` holds the dictionary that grows the tree.
+`extras.openglcontext_trees` holds the dictionary that grows the tree.
 
 | Key | Meaning |
 |---|---|
-| `format` | `opengl_trees`. |
+| `format` | `openglcontext_trees`. |
 | `version` | Layout of this dictionary. The editor refuses a newer one. |
-| `generator` | The version of opengl_trees that wrote the file. |
+| `generator` | The version of openglcontext-trees that wrote the file. |
 | `species` | Name of the preset the parameters began as. A label only. |
 | `seed` | The random seed. |
 | `trees` | Number of trees in the stand. |
@@ -37,7 +37,7 @@ A key the reader does not know is dropped and reported. A parameter the file doe
 
 The same document grows the same tree, because every random draw comes from the seed. `read_document(path)` returns the `TreeDocument` and `grow(document)` makes the meshes.
 
-The grown tree can differ between versions of opengl_trees if the growth model changes. `generator` says which version wrote the file.
+The grown tree can differ between versions of openglcontext-trees if the growth model changes. `generator` says which version wrote the file.
 
 ## Levels of detail
 

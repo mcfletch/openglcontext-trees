@@ -4,7 +4,7 @@
     oglc-trees-forest --species oak --count 230000 --benchmark 120
 
 A handful of variants of the tree (the seed changes from one to the next) are grown and written as
-species (:func:`opengl_trees.species.write_species`), the trees are scattered over a square of ground,
+species (:func:`openglcontext_trees.species.write_species`), the trees are scattered over a square of ground,
 and the whole is baked as a world by the editor's baker: a tileset with a table of the trees beside it,
 which the engine mounts as ``TilesTerrain`` does for the forest demo. ``VegetationField`` then draws
 them: near trees as one instanced mesh each, the rest as cards chosen against the view. ``--benchmark`` walks a camera across
@@ -35,11 +35,11 @@ from OpenGLContext_editor.bake.driver import bake_world
 from OpenGLContext_editor.bake.vegetation import VegetationLayer
 from PIL import Image
 
-from opengl_trees.build import GrownTree, grow
-from opengl_trees.document import DocumentError, TreeDocument
-from opengl_trees.editor.app import add_document_arguments, starting_document
-from opengl_trees.impostor import ImpostorError
-from opengl_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
+from openglcontext_trees.build import GrownTree, grow
+from openglcontext_trees.document import DocumentError, TreeDocument
+from openglcontext_trees.editor.app import add_document_arguments, starting_document
+from openglcontext_trees.impostor import ImpostorError
+from openglcontext_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
 
 __all__ = ['Stand', 'stand', 'tree_height', 'Forest', 'build_forest', 'load_forest', 'Measure', 'benchmark',
            'main']

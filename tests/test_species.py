@@ -8,10 +8,10 @@ from OpenGLContext.scenegraph.vegetation.field import FOLIAGE_KEYS, SOLID_KEYS, 
 from OpenGLContext.testing.glcontext import gl_available
 from PIL import Image
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.presets import preset
-from opengl_trees.species import write_species
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.presets import preset
+from openglcontext_trees.species import write_species
 
 needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
 

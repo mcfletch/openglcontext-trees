@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from opengl_trees.growth import Grove
-from opengl_trees.mesh import ROOT_FLARE, MeshArrays, bark_mesh
-from opengl_trees.parameters import TreeParameters
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.mesh import ROOT_FLARE, MeshArrays, bark_mesh
+from openglcontext_trees.parameters import TreeParameters
 
 PARAMETERS = TreeParameters(seasons=6, height_limit=8.0, crown_limit=4.0, internode_length=0.4,
                             shed_threshold=0.5, grace_seasons=1)
@@ -131,7 +131,7 @@ def test_a_flared_trunk_swells_toward_the_ground_and_only_there(grove):
 
 
 def test_a_thick_branch_end_with_nothing_drawn_beyond_it_is_narrowed_and_thin_ends_are_not(grove):
-    from opengl_trees.mesh import END_TAPER, tapered_ends
+    from openglcontext_trees.mesh import END_TAPER, tapered_ends
     sk = grove.skeleton
     radii = grove.radii()
     tip = grove.parameters.tip_radius

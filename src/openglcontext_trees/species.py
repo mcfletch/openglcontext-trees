@@ -20,12 +20,12 @@ from OpenGLContext.atomicfiles import staged_file
 from OpenGLContext.scenegraph.vegetation.field import FOLIAGE_KEYS, SOLID_KEYS, TreeSpecies
 from PIL import Image
 
-from opengl_trees.build import GrownTree
-from opengl_trees.foliage import bluish, leaf_atlas, tone_colours
-from opengl_trees.impostor import DEFAULT_CARD, bake_card
-from opengl_trees.lod import level_within
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.textures import bark_maps
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.foliage import bluish, leaf_atlas, tone_colours
+from openglcontext_trees.impostor import DEFAULT_CARD, bake_card
+from openglcontext_trees.lod import level_within
+from openglcontext_trees.mesh import MeshArrays
+from openglcontext_trees.textures import bark_maps
 
 __all__ = ['write_species', 'DEFAULT_NEAR_TRIANGLES']
 
@@ -62,9 +62,9 @@ def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAUL
     baked world carries one. The species names the files as given here, relative to ``directory``.
 
     The near mesh is the level of the tree with about ``near_triangles`` triangles
-    (:func:`~opengl_trees.lod.level_within`): the field draws it for every tree within its near radius,
+    (:func:`~openglcontext_trees.lod.level_within`): the field draws it for every tree within its near radius,
     so a forest of hundreds of thousands of trees has some hundreds of them on screen at a time.
-    ``card_picture`` is a card already made, as :func:`~opengl_trees.impostor.bake_card` returns it, which
+    ``card_picture`` is a card already made, as :func:`~openglcontext_trees.impostor.bake_card` returns it, which
     spares a species the offscreen context.
     """
     os.makedirs(directory, exist_ok=True)

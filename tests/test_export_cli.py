@@ -1,8 +1,8 @@
 """The command that saves a tree as a chain of levels of detail."""
 import pytest
 
-from opengl_trees.export import read_document
-from opengl_trees.export_cli import build_parser, main
+from openglcontext_trees.export import read_document
+from openglcontext_trees.export_cli import build_parser, main
 
 
 def test_the_options_are_the_editors_and_the_exporters():

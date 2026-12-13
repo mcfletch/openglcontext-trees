@@ -27,11 +27,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from opengl_trees import girth
-from opengl_trees.allocation import borchert_honda, inherit, resource_down, subtree_sums
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.skeleton import AXILLARY, TERMINAL, Buds, Skeleton
-from opengl_trees.voxels import LightGrid
+from openglcontext_trees import girth
+from openglcontext_trees.allocation import borchert_honda, inherit, resource_down, subtree_sums
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.skeleton import AXILLARY, TERMINAL, Buds, Skeleton
+from openglcontext_trees.voxels import LightGrid
 
 __all__ = ['Grove', 'SeasonReport']
 

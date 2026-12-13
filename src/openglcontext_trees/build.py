@@ -5,11 +5,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from opengl_trees.document import TreeDocument, planting
-from opengl_trees.foliage import leaf_bearing, leaf_cards, twig_shares
-from opengl_trees.growth import Grove
-from opengl_trees.mesh import MeshArrays, bark_mesh, tapered_ends
-from opengl_trees.seasons import foliage_state, with_health
+from openglcontext_trees.document import TreeDocument, planting
+from openglcontext_trees.foliage import leaf_bearing, leaf_cards, twig_shares
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.mesh import MeshArrays, bark_mesh, tapered_ends
+from openglcontext_trees.seasons import foliage_state, with_health
 
 __all__ = ['GrownTree', 'new_grove', 'build_meshes', 'grow']
 

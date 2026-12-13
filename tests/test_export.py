@@ -6,12 +6,12 @@ import struct
 import numpy as np
 import pytest
 
-from opengl_trees.build import grow
-from opengl_trees.document import DocumentError, TreeDocument
-from opengl_trees.environment import Environment
-from opengl_trees.export import EXTRAS_KEY, read_document, tree_bytes, write_tree
-from opengl_trees.presets import preset
-from opengl_trees.textures import bark_maps
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import DocumentError, TreeDocument
+from openglcontext_trees.environment import Environment
+from openglcontext_trees.export import EXTRAS_KEY, read_document, tree_bytes, write_tree
+from openglcontext_trees.presets import preset
+from openglcontext_trees.textures import bark_maps
 
 SMALL = preset('oak').changed(seasons=6, height_limit=8.0, crown_limit=4.0)
 DOCUMENT = TreeDocument(SMALL, Environment(region='Canadian Shield', nutrients=0.2), seed=5,
@@ -97,8 +97,8 @@ def test_bark_maps_repeat_seamlessly_and_pale_bark_is_lighter():
 # -- the chain of levels of detail -----------------------------------------------------------------
 
 def test_a_level_of_detail_file_chains_the_levels_and_ends_in_the_impostor(tmp_path):
-    from opengl_trees.export import LOD_KEY, write_tree_lod
-    from opengl_trees.lod import lod_levels
+    from openglcontext_trees.export import LOD_KEY, write_tree_lod
+    from openglcontext_trees.lod import lod_levels
 
     tree = grow(TreeDocument(preset('linden').changed(seasons=8, height_limit=7.0, crown_limit=3.0), seed=2))
     path = str(tmp_path / 'linden.glb')
@@ -118,7 +118,7 @@ def test_a_level_of_detail_file_chains_the_levels_and_ends_in_the_impostor(tmp_p
 
 
 def test_a_level_of_detail_file_still_carries_the_document_it_was_grown_from(tmp_path):
-    from opengl_trees.export import write_tree_lod
+    from openglcontext_trees.export import write_tree_lod
 
     tree = grow(TreeDocument(preset('linden').changed(seasons=6, height_limit=6.0, crown_limit=3.0), seed=5))
     path = str(tmp_path / 'linden.glb')
@@ -127,10 +127,21 @@ def test_a_level_of_detail_file_still_carries_the_document_it_was_grown_from(tmp
 
 
 def test_the_finer_levels_can_go_in_files_beside_the_glb(tmp_path):
-    from opengl_trees.export import write_tree_lod
+    from openglcontext_trees.export import write_tree_lod
 
     tree = grow(TreeDocument(preset('linden').changed(seasons=8, height_limit=7.0, crown_limit=3.0), seed=2))
     path = str(tmp_path / 'linden.glb')
     written = write_tree_lod(tree, path, impostor=False, sidecars=True)
     assert [os.path.basename(name) for name in written] == ['linden.glb', 'linden.lod0.bin']
     assert all(os.path.exists(name) for name in written)
+
+
+def test_a_file_written_under_the_earlier_package_name_is_read_as_well(glb):
+    document = gltf_json(glb)
+    earlier = dict(document['extras']['openglcontext_trees'], format='opengl_trees')
+    document['extras'] = {'opengl_trees': earlier}
+    read = read_document(json.dumps(document).encode('utf-8'))
+    assert read.parameters == DOCUMENT.parameters and read.seed == DOCUMENT.seed
+    document['extras'] = {'something_else': earlier}
+    with pytest.raises(DocumentError):
+        read_document(json.dumps(document).encode('utf-8'))

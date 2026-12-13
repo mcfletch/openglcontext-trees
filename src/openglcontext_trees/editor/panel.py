@@ -1,9 +1,9 @@
 """The control panel: every parameter of the document on screen, docked down the right of the window.
 
 The panel is built from the data the document is made of: the species, the
-site's regions and biomes, and each parameter's :class:`~opengl_trees.parameters.Control`.
-A parameter added to :class:`~opengl_trees.parameters.TreeParameters` has
-its slider with no work here. Every widget calls the :class:`~opengl_trees.editor.model.EditorModel`
+site's regions and biomes, and each parameter's :class:`~openglcontext_trees.parameters.Control`.
+A parameter added to :class:`~openglcontext_trees.parameters.TreeParameters` has
+its slider with no work here. Every widget calls the :class:`~openglcontext_trees.editor.model.EditorModel`
 and the model's listener keeps the widgets in step when a species or a file
 replaces the values.
 """
@@ -31,11 +31,11 @@ from OpenGLContext.ui.widgets import (
     Widget,
 )
 
-from opengl_trees.editor.model import EditorModel
-from opengl_trees.environment import BIOMES, NUTRIENT_LEVELS, REGIONS
-from opengl_trees.parameters import GROUPS, LEAF_TYPES, PHYLLOTAXIS, controls
-from opengl_trees.presets import names as species_names
-from opengl_trees.seasons import HABITS, SEASON_TIMES, season_name
+from openglcontext_trees.editor.model import EditorModel
+from openglcontext_trees.environment import BIOMES, NUTRIENT_LEVELS, REGIONS
+from openglcontext_trees.parameters import GROUPS, LEAF_TYPES, PHYLLOTAXIS, controls
+from openglcontext_trees.presets import names as species_names
+from openglcontext_trees.seasons import HABITS, SEASON_TIMES, season_name
 
 __all__ = ['DockedPanel', 'ControlPanel', 'REGION_BIOME', 'LOD_CHOICES']
 

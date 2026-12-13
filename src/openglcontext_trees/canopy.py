@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from opengl_trees.mesh import MeshArrays
+from openglcontext_trees.mesh import MeshArrays
 
 __all__ = ['CanopyShadow', 'canopy_shadow', 'card_footprints']
 

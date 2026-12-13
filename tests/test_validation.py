@@ -4,11 +4,11 @@ import json
 import numpy as np
 import pytest
 
-from opengl_trees.build import build_meshes
-from opengl_trees.document import TreeDocument
-from opengl_trees.growth import Grove
-from opengl_trees.presets import PRESETS, preset
-from opengl_trees.validation import (
+from openglcontext_trees.build import build_meshes
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.presets import PRESETS, preset
+from openglcontext_trees.validation import (
     Band,
     Finding,
     TreeMetrics,
@@ -123,7 +123,7 @@ def test_each_validated_preset_grows_a_tree_that_real_trees_of_its_species_could
 
 
 def test_a_bare_crown_with_more_branches_covers_more_of_the_sky_behind_it():
-    from opengl_trees.validation import branch_cover
+    from openglcontext_trees.validation import branch_cover
 
     # the same tree, with and without the shedding that thins a crown
     thin = grow_to_height(TreeDocument(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seed=1), 6.0)
@@ -132,7 +132,7 @@ def test_a_bare_crown_with_more_branches_covers_more_of_the_sky_behind_it():
 
 
 def test_the_branch_cover_of_a_tree_is_the_same_for_the_same_tree_and_is_measured_at_the_photographs_scale():
-    from opengl_trees.validation import PHOTOGRAPH_ROWS, branch_cover
+    from openglcontext_trees.validation import PHOTOGRAPH_ROWS, branch_cover
 
     tree = grow_to_height(TreeDocument(SMALL, seed=2), 6.0)
     assert branch_cover(tree) == branch_cover(tree)
@@ -145,13 +145,13 @@ def test_the_cover_a_validated_species_reports_is_in_the_metrics():
 
 
 def test_the_convex_hull_area_of_a_unit_square_with_a_point_inside_is_one():
-    from opengl_trees.validation import _hull_area
+    from openglcontext_trees.validation import _hull_area
     assert _hull_area(np.array([[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]], float)) == pytest.approx(1.0)
     assert _hull_area(np.array([[0, 0], [1, 1]], float)) == 0.0
 
 
 def test_the_solidity_of_a_crown_is_the_share_of_its_hull_its_leaves_fill_and_a_lobed_crown_has_less():
-    from opengl_trees.validation import crown_solidity
+    from openglcontext_trees.validation import crown_solidity
     ball = crown_solidity(grow_to_height(TreeDocument(SMALL.changed(foliage_light=0.0, clump_size=0.0), seed=1), 6.0))
     lobed = crown_solidity(grow_to_height(
         TreeDocument(SMALL.changed(foliage_light=0.2, clump_size=2.5, clump_gaps=0.8), seed=1), 6.0))

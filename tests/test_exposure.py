@@ -1,7 +1,7 @@
 """Sky exposure through a crown's leaves, and the pads that foliage grows in."""
 import numpy as np
 
-from opengl_trees.exposure import clump_pattern, sky_exposure
+from openglcontext_trees.exposure import clump_pattern, sky_exposure
 
 
 def test_a_lone_twig_sees_the_whole_sky():

@@ -7,7 +7,7 @@ evergreen does none of it.
 
 :func:`foliage_state` says, for a time, what share of the leaves are on the
 tree, how large they are, how far they are from their spring colour and how far
-they have turned. The cards (:mod:`opengl_trees.foliage`) stagger each leaf
+they have turned. The cards (:mod:`openglcontext_trees.foliage`) stagger each leaf
 within those numbers, so a tree turns and drops its leaves a few at a time and
 not all at once.
 """

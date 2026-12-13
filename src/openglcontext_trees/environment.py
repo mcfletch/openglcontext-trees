@@ -19,7 +19,7 @@ import dataclasses
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
-from opengl_trees.parameters import TreeParameters, controls
+from openglcontext_trees.parameters import TreeParameters, controls
 
 __all__ = ['REGIONS', 'BIOMES', 'NUTRIENT_LEVELS', 'Region', 'Biome', 'Environment', 'resolve']
 

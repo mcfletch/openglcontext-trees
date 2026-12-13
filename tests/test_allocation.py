@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from opengl_trees.allocation import borchert_honda, inherit, resource_down, subtree_sums
+from openglcontext_trees.allocation import borchert_honda, inherit, resource_down, subtree_sums
 
 
 def test_the_split_shares_all_of_the_resource():

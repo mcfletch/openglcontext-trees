@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from opengl_trees.skeleton import Buds, Skeleton
+from openglcontext_trees.skeleton import Buds, Skeleton
 
 
 def test_columns_grow_past_their_first_capacity_and_keep_their_rows():

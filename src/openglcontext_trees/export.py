@@ -2,7 +2,7 @@
 
 The file is an ordinary ``.glb``: one node, a mesh of two primitives (bark and
 foliage cards) and their materials, which any glTF reader draws. The document
-(parameters, site, seed) is in the file's ``extras["opengl_trees"]``,
+(parameters, site, seed) is in the file's ``extras["openglcontext_trees"]``,
 which is where glTF puts what an application knows. :func:`read_document` reads
 it back, and growing it again gives the same tree, so a saved tree can be edited
 by changing its parameters.
@@ -21,10 +21,10 @@ from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.unlitmaterial import UnlitMaterial
 from PIL import Image
 
-from opengl_trees.build import GrownTree
-from opengl_trees.document import FORMAT, DocumentError, TreeDocument
-from opengl_trees.drawables import LEAF_CUTOFF, level_meshes, mesh_of, tree_meshes
-from opengl_trees.impostor import (
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.document import FORMAT, DocumentError, TreeDocument
+from openglcontext_trees.drawables import LEAF_CUTOFF, level_meshes, mesh_of, tree_meshes
+from openglcontext_trees.impostor import (
     DEFAULT_SUPERSAMPLE,
     DEFAULT_TILE,
     DEFAULT_VIEWS,
@@ -32,21 +32,23 @@ from opengl_trees.impostor import (
     bake_impostor,
     impostor_card,
 )
-from opengl_trees.lod import LodLevel, lod_levels
+from openglcontext_trees.lod import LodLevel, lod_levels
 
-__all__ = ['tree_meshes', 'write_tree', 'tree_bytes', 'read_document', 'EXTRAS_KEY', 'LOD_KEY',
+__all__ = ['tree_meshes', 'write_tree', 'tree_bytes', 'read_document', 'EXTRAS_KEY', 'EARLIER_EXTRAS_KEY', 'LOD_KEY',
            'tree_lod_bytes', 'write_tree_lod']
 
 #: The key in a glTF document's ``extras`` that holds the tree document.
-EXTRAS_KEY = 'opengl_trees'
+EXTRAS_KEY = 'openglcontext_trees'
+#: The key under which files written before ``openglcontext_trees`` was the package's name hold the tree document.
+EARLIER_EXTRAS_KEY = 'opengl_trees'
 #: The key in a node's ``extras`` that holds what a level of detail is made of.
-LOD_KEY = 'opengl_trees_lod'
+LOD_KEY = 'openglcontext_trees_lod'
 _GLB_MAGIC = 0x46546C67
 _JSON_CHUNK = 0x4E4F534A
 
 
 def _writer(tree: GrownTree) -> GLTFWriter:
-    writer = GLTFWriter(generator='opengl_trees')
+    writer = GLTFWriter(generator='openglcontext_trees')
     writer.extras[EXTRAS_KEY] = tree.document.to_dict()
     writer.add_node(SceneNode(mesh=tree_meshes(tree), name='tree'))
     return writer
@@ -86,7 +88,7 @@ def _lod_writer(tree: GrownTree, levels: list[LodLevel], impostor: Impostor | No
         # only when the tree is near enough to want them.
         for index, node in enumerate(nodes[:-2]):
             node.buffer = '%s.lod%d.bin' % (sidecar_stem, index)
-    writer = GLTFWriter(generator='opengl_trees')
+    writer = GLTFWriter(generator='openglcontext_trees')
     writer.extras[EXTRAS_KEY] = tree.document.to_dict()
     writer.add_lod(nodes, coverage)
     return writer
@@ -103,7 +105,7 @@ def write_tree_lod(tree: GrownTree, path: str, levels: list[LodLevel] | None = N
                    sidecars: bool = False) -> list[str]:
     """Write the tree as a chain of levels of detail ending in an octahedral impostor; the paths written.
 
-    ``levels`` default to :func:`~opengl_trees.lod.lod_levels`. The impostor is baked with ``views`` by
+    ``levels`` default to :func:`~openglcontext_trees.lod.lod_levels`. The impostor is baked with ``views`` by
     ``views`` pictures of ``tile`` pixels, or left out with ``impostor=False``. The file is read by
     readers that know ``MSFT_lod`` as the chain and by the others as its finest level, and it carries
     the tree's document as :func:`write_tree`'s does. With ``sidecars`` the levels but the two coarsest
@@ -134,7 +136,7 @@ def read_document(source: bytes | str | os.PathLike[str], dropped: list[str] | N
                   ) -> TreeDocument:
     """The tree document in a glTF file's ``extras``, from its bytes or its path.
 
-    Raises :class:`~opengl_trees.document.DocumentError` for a file that does
+    Raises :class:`~openglcontext_trees.document.DocumentError` for a file that does
     not carry one.
     """
     if not isinstance(source, bytes):
@@ -145,6 +147,7 @@ def read_document(source: bytes | str | os.PathLike[str], dropped: list[str] | N
     except (ValueError, UnicodeDecodeError) as error:
         raise DocumentError('not a glTF file: %s' % error) from error
     extras = document.get('extras')
-    if not isinstance(extras, dict) or EXTRAS_KEY not in extras:
+    key = next((name for name in (EXTRAS_KEY, EARLIER_EXTRAS_KEY) if isinstance(extras, dict) and name in extras), None)
+    if key is None:
         raise DocumentError('the file carries no %s document (%s)' % (FORMAT, EXTRAS_KEY))
-    return TreeDocument.from_dict(extras[EXTRAS_KEY], dropped=dropped)
+    return TreeDocument.from_dict(extras[key], dropped=dropped)

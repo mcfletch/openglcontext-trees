@@ -18,7 +18,7 @@ The spike follows Chema Guerra, "Growing trees" (brashandplucky.com, 2026-10-15)
 - Offers 12 foliage kinds, each as a single leaf or as a spray card (a twig of up to 9 leaves standing for a clump): broadleaf, heart, three further maple leaves, oak, compound, three needle kinds and scale.
 - Applies a site: 12 regions, 6 biomes, nutrients from bare rock (0) to alluvial soil (1) and a wind exposure.
 - Shows the tree at a time of year (see Seasons).
-- Saves a `.glb` carrying the document in `extras.opengl_trees`. Opening that file grows the same tree again from its seed.
+- Saves a `.glb` carrying the document in `extras.openglcontext_trees`. Opening that file grows the same tree again from its seed.
 
 ## Model
 

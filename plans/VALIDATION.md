@@ -6,7 +6,7 @@ Status: in progress (2026-11-29). 13 of 14 presets have bands. The oak and the s
 
 ## Method
 
-1. Each species has a reference entry in `src/opengl_trees/data/references.json`: bands, the page and quotation behind each band, the measures no source gave a number for, and photographs.
+1. Each species has a reference entry in `src/openglcontext_trees/data/references.json`: bands, the page and quotation behind each band, the measures no source gave a number for, and photographs.
 2. `oglc-trees-validate` grows a preset to the entry's reference height, measures the tree and prints each measure against its band. Exit status 1 if any measure is outside.
 3. `tests/test_validation.py` runs the same check for every validated preset, so a preset change that leaves a band fails the suite.
 4. Photographs are for the eye. A person compares the render (`oglc-trees --species NAME --season autumn`) with the listed photographs. The numbers do not replace that.
@@ -26,7 +26,7 @@ Bands come only from published numbers or from a photograph supplied for the pro
 
 ## Evidence
 
-The research files are in `src/opengl_trees/data/research/`. Each value has a page and a short quotation. The quotations were extracted by a fetch tool and not compared with the page bytes, so check one against its page before citing it.
+The research files are in `src/openglcontext_trees/data/research/`. Each value has a page and a short quotation. The quotations were extracted by a fetch tool and not compared with the page bytes, so check one against its page before citing it.
 
 Missing values (2026-11-29):
 

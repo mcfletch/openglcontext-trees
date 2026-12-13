@@ -4,22 +4,27 @@
     oglc-trees-export mytree.glb --out mytree_lod.glb --views 4 --tile 32
 
 The tree is grown from the options the editor takes (or opened from a ``.glb`` it saved), cut
-into levels (:mod:`opengl_trees.lod`), photographed into an atlas (:mod:`opengl_trees.impostor`)
-and written as one ``MSFT_lod`` glb (:func:`opengl_trees.export.write_tree_lod`). ``--vegetation`` also writes the tree as a species of the engine's
-vegetation field (:mod:`opengl_trees.species`).
+into levels (:mod:`openglcontext_trees.lod`), photographed into an atlas (:mod:`openglcontext_trees.impostor`)
+and written as one ``MSFT_lod`` glb (:func:`openglcontext_trees.export.write_tree_lod`). ``--vegetation`` also writes the tree as a species of the engine's
+vegetation field (:mod:`openglcontext_trees.species`).
 """
 from __future__ import annotations
 
 import argparse
 import sys
 
-from opengl_trees.build import grow
-from opengl_trees.document import DocumentError
-from opengl_trees.editor.app import add_document_arguments, starting_document
-from opengl_trees.export import write_tree_lod
-from opengl_trees.impostor import DEFAULT_SUPERSAMPLE, DEFAULT_TILE, DEFAULT_VIEWS, ImpostorError
-from opengl_trees.lod import DEFAULT_COVERAGE, DEFAULT_SHARES, DEFAULT_SIDES, lod_levels
-from opengl_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import DocumentError
+from openglcontext_trees.editor.app import add_document_arguments, starting_document
+from openglcontext_trees.export import write_tree_lod
+from openglcontext_trees.impostor import (
+    DEFAULT_SUPERSAMPLE,
+    DEFAULT_TILE,
+    DEFAULT_VIEWS,
+    ImpostorError,
+)
+from openglcontext_trees.lod import DEFAULT_COVERAGE, DEFAULT_SHARES, DEFAULT_SIDES, lod_levels
+from openglcontext_trees.species import DEFAULT_NEAR_TRIANGLES, write_species
 
 __all__ = ['build_parser', 'main']
 

@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from opengl_trees.canopy import CanopyShadow, canopy_shadow, card_footprints
-from opengl_trees.foliage import leaf_cards
-from opengl_trees.growth import Grove
-from opengl_trees.mesh import MeshArrays
-from opengl_trees.parameters import TreeParameters
+from openglcontext_trees.canopy import CanopyShadow, canopy_shadow, card_footprints
+from openglcontext_trees.foliage import leaf_cards
+from openglcontext_trees.growth import Grove
+from openglcontext_trees.mesh import MeshArrays
+from openglcontext_trees.parameters import TreeParameters
 
 SUN = (-0.5, -1.0, 0.0)
 

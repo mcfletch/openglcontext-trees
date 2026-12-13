@@ -4,15 +4,15 @@ import time
 import numpy as np
 import pytest
 
-from opengl_trees.build import grow
-from opengl_trees.canopy import canopy_shadow, card_footprints
-from opengl_trees.document import TreeDocument
-from opengl_trees.editor.scene import TreeStage
-from opengl_trees.environment import BIOMES, REGIONS, Environment, resolve
-from opengl_trees.export import read_document, tree_bytes
-from opengl_trees.growth import MAXIMUM_CELLS, Grove
-from opengl_trees.parameters import LEAF_TYPES, PHYLLOTAXIS, controls
-from opengl_trees.presets import PRESETS, preset
+from openglcontext_trees.build import grow
+from openglcontext_trees.canopy import canopy_shadow, card_footprints
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.editor.scene import TreeStage
+from openglcontext_trees.environment import BIOMES, REGIONS, Environment, resolve
+from openglcontext_trees.export import read_document, tree_bytes
+from openglcontext_trees.growth import MAXIMUM_CELLS, Grove
+from openglcontext_trees.parameters import LEAF_TYPES, PHYLLOTAXIS, controls
+from openglcontext_trees.presets import PRESETS, preset
 
 SUN = (-0.45, -0.8, -0.4)
 
@@ -48,7 +48,7 @@ def test_a_seedling_is_a_stub_one_season_old():
 def test_a_tree_of_no_seasons_is_its_seedling_and_is_still_drawn():
     grove = Grove(preset('oak'), seed=1)
     assert grove.skeleton.n == 1
-    from opengl_trees.build import build_meshes
+    from openglcontext_trees.build import build_meshes
     tree = build_meshes(TreeDocument(preset('oak')), grove)
     assert tree.bark.triangles > 0
     TreeStage().show(tree)

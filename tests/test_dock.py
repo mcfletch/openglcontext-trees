@@ -1,5 +1,5 @@
 """Views arranged beside a docked panel."""
-from opengl_trees.editor.dock import docked_rects
+from openglcontext_trees.editor.dock import docked_rects
 
 
 def test_a_single_view_fills_what_the_dock_leaves():

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from opengl_trees.skeleton import Skeleton
+from openglcontext_trees.skeleton import Skeleton
 
 __all__ = ['MeshArrays', 'bark_mesh', 'tapered_ends', 'ROOT_FLARE', 'TWIG_RADIUS', 'WOOD_RADIUS', 'TWIG_COLOUR']
 

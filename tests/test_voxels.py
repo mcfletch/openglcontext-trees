@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from opengl_trees.voxels import LightGrid
+from openglcontext_trees.voxels import LightGrid
 
 
 def grid(**settings):

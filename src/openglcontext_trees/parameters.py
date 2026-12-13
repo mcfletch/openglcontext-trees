@@ -16,11 +16,13 @@ of ``floor(v)`` metamers, at most ``max_shoot``.
 from __future__ import annotations
 
 import dataclasses
+import difflib
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from opengl_trees.seasons import HABITS
+from openglcontext_trees.seasons import HABITS
 
 __all__ = [
     'LEAF_TYPES', 'PHYLLOTAXIS', 'GROUPS', 'Control', 'ParameterError', 'TreeParameters',
@@ -32,7 +34,7 @@ __all__ = [
 #: shoot.
 PHYLLOTAXIS = ('spiral', 'opposite', 'whorl')
 
-#: The foliage kinds the card maker draws (:mod:`opengl_trees.foliage`).
+#: The foliage kinds the card maker draws (:mod:`openglcontext_trees.foliage`).
 LEAF_TYPES = (
     'broadleaf', 'heart', 'maple', 'maple_red', 'maple_silver', 'maple_japanese', 'oak', 'compound',
     'needle_pine', 'needle_spruce', 'needle_flat', 'scale',
@@ -344,6 +346,40 @@ class TreeParameters:
                 value = int(value)
             values[name] = value
         return cls(**values)
+
+
+def parse_assignments(base: TreeParameters, assignments: Sequence[str]) -> TreeParameters:
+    """``base`` with each ``NAME=VALUE`` of ``assignments`` applied, in order, and the result checked.
+
+    The value is read as the kind the parameter is: a whole number, a number or one of the words a
+    choice allows. A name that is no parameter raises :class:`ParameterError` listing the names
+    nearest it.
+    """
+    kinds = {f.name: f.type for f in dataclasses.fields(TreeParameters)}
+    changes: dict[str, Any] = {}
+    for assignment in assignments:
+        name, equals, text = assignment.partition('=')
+        name, text = name.strip(), text.strip()
+        if not equals or not name:
+            raise ParameterError('%r is not NAME=VALUE' % assignment)
+        if name not in kinds:
+            near = difflib.get_close_matches(name, kinds, n=3)
+            raise ParameterError('%s is not a tree parameter%s' % (name, ' (did you mean %s?)' % ', '.join(near) if near else ''))
+        kind = kinds[name]
+        try:
+            if kind in ('int', int):
+                number = float(text)
+                if not number.is_integer():
+                    raise ValueError
+                changes[name] = int(number)
+            elif kind in ('float', float):
+                changes[name] = float(text)
+            else:
+                changes[name] = text
+        except ValueError:
+            raise ParameterError('%s is %s: %r is not' % (name, 'a whole number' if kind in ('int', int) else 'a number',
+                                                           text)) from None
+    return base.changed(**changes)
 
 
 def controls() -> dict[str, Control]:

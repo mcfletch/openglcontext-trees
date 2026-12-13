@@ -5,7 +5,7 @@ the buds that may grow from them. Each property is one NumPy array, so light,
 resource and shedding are read and written for every metamer at once, and a
 metamer is a row index. Rows are only ever appended, and a metamer is appended
 after its parent, which is what lets the walks over the tree in
-:mod:`opengl_trees.allocation` be single passes.
+:mod:`openglcontext_trees.allocation` be single passes.
 """
 from __future__ import annotations
 

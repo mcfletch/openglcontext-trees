@@ -1,6 +1,6 @@
 """Named species: starting points for the parameters of a kind of tree.
 
-A preset is a :class:`~opengl_trees.parameters.TreeParameters` that differs from
+A preset is a :class:`~openglcontext_trees.parameters.TreeParameters` that differs from
 the defaults in what makes the species look as it does: how strongly the leader
 is favoured (``apical_control``), how the buds sit on the stem, the angle the
 branches leave at, whether they droop or rise, how readily shaded branches are
@@ -9,7 +9,7 @@ tree, and every one is free to be edited afterwards.
 """
 from __future__ import annotations
 
-from opengl_trees.parameters import TreeParameters
+from openglcontext_trees.parameters import TreeParameters
 
 __all__ = ['PRESETS', 'preset', 'names']
 

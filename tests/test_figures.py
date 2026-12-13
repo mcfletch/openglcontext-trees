@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from opengl_trees.figures import HUMAN_HEIGHT, human_mesh, ruler_meshes
+from openglcontext_trees.figures import HUMAN_HEIGHT, human_mesh, ruler_meshes
 
 
 def facing_outward(mesh):

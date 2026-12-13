@@ -9,16 +9,16 @@ import pytest
 from OpenGLContext.scenegraph import octahedral
 from OpenGLContext.testing.glcontext import gl_available
 
-from opengl_trees.build import grow
-from opengl_trees.document import TreeDocument
-from opengl_trees.impostor import (
+from openglcontext_trees.build import grow
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.impostor import (
     Impostor,
     bake_card,
     bake_impostor,
     impostor_card,
     view_frames,
 )
-from opengl_trees.presets import preset
+from openglcontext_trees.presets import preset
 
 VIEWS, TILE = 3, 16
 needs_gl = pytest.mark.skipif(not gl_available(), reason='no GL context can be made here')
@@ -88,10 +88,10 @@ def test_the_cards_top_edge_shows_the_pictures_first_row(baked):
 
 
 BOUNDED = textwrap.dedent('''
-    from opengl_trees.build import grow
-    from opengl_trees.document import TreeDocument
-    from opengl_trees.impostor import bake_impostor
-    from opengl_trees.presets import preset
+    from openglcontext_trees.build import grow
+    from openglcontext_trees.document import TreeDocument
+    from openglcontext_trees.impostor import bake_impostor
+    from openglcontext_trees.presets import preset
 
     tree = grow(TreeDocument(preset('linden').changed(seasons=6, height_limit=6.0, crown_limit=3.0), seed=2))
     baked = bake_impostor(tree, views=2, tile=16, supersample=4)

@@ -12,15 +12,17 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from opengl_trees import __version__
-from opengl_trees.environment import Environment, resolve
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.seasons import SEASON_TIMES
+from openglcontext_trees import __version__
+from openglcontext_trees.environment import Environment, resolve
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.seasons import SEASON_TIMES
 
-__all__ = ['FORMAT', 'VERSION', 'DocumentError', 'TreeDocument', 'planting']
+__all__ = ['FORMAT', 'EARLIER_FORMAT', 'VERSION', 'DocumentError', 'TreeDocument', 'planting']
 
 #: The ``format`` a document names itself by, so a reader can tell it from other ``extras``.
-FORMAT = 'opengl_trees'
+FORMAT = 'openglcontext_trees'
+#: The ``format`` of documents written under the name this package had before ``openglcontext_trees``; they are read as well.
+EARLIER_FORMAT = 'opengl_trees'
 #: The layout of the dictionary: raised when a field changes meaning.
 VERSION = 1
 
@@ -45,7 +47,7 @@ class TreeDocument:
     ``species`` names the preset the parameters began as; it is a label and
     changes nothing. ``trees`` trees grow together, ``spacing`` metres apart on
     average, sharing light. ``time_of_year`` (0 to 1, wrapping; see
-    :mod:`opengl_trees.seasons`) is when the tree is seen: it changes the
+    :mod:`openglcontext_trees.seasons`) is when the tree is seen: it changes the
     foliage and not the growth, and so is ``health`` (0 to 1: sick trees keep
     fewer, smaller, yellower leaves).
     """
@@ -89,8 +91,8 @@ class TreeDocument:
         Parameters this version does not have are left out and listed in
         ``dropped`` as ``parameters.<name>``.
         """
-        if data.get('format') != FORMAT:
-            raise DocumentError('not an opengl_trees document (format %r)' % (data.get('format'),))
+        if data.get('format') not in (FORMAT, EARLIER_FORMAT):
+            raise DocumentError('not an openglcontext_trees document (format %r)' % (data.get('format'),))
         if data.get('version', 0) > VERSION:
             raise DocumentError('document version %r is newer than this reads (%d)'
                                 % (data.get('version'), VERSION))

@@ -2,12 +2,12 @@
 import numpy as np
 import pytest
 
-from opengl_trees.allocation import subtree_sums
-from opengl_trees.document import TreeDocument
-from opengl_trees.growth import LINE_RAGGEDNESS, STEM_SHARE, Grove
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.presets import preset
-from opengl_trees.skeleton import AXILLARY, TERMINAL
+from openglcontext_trees.allocation import subtree_sums
+from openglcontext_trees.document import TreeDocument
+from openglcontext_trees.growth import LINE_RAGGEDNESS, STEM_SHARE, Grove
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.presets import preset
+from openglcontext_trees.skeleton import AXILLARY, TERMINAL
 
 SMALL = TreeParameters(seasons=8, height_limit=12.0, crown_limit=5.0, internode_length=0.4)
 
@@ -258,7 +258,7 @@ def test_a_grove_grows_on_after_its_dead_wood_is_removed():
 
 
 def test_dead_wood_is_removed_by_itself_once_there_is_a_lot_of_it(monkeypatch):
-    monkeypatch.setattr('opengl_trees.growth.COMPACT_ABOVE', 50)
+    monkeypatch.setattr('openglcontext_trees.growth.COMPACT_ABOVE', 50)
     grove = grown(SMALL.changed(shed_threshold=0.9, grace_seasons=1), seasons=12)
     assert grove.skeleton['alive'].all() or (~grove.skeleton['alive']).sum() < 50 + 1
 
@@ -488,7 +488,7 @@ def test_a_limb_whorl_of_zero_is_the_trunks_ring():
 @pytest.mark.parametrize('species', ['silver maple', 'sugar maple'])
 def test_a_tree_does_not_lose_most_of_its_wood_in_one_season(species):
     """The clear trunk takes small branches, and a limb that carries the crown is a trunk."""
-    from opengl_trees.environment import Environment
+    from openglcontext_trees.environment import Environment
 
     for seed in (1, 2, 3):
         document = TreeDocument(preset(species), Environment(wind=0.37), seed, species=species)
@@ -502,7 +502,7 @@ def test_a_tree_does_not_lose_most_of_its_wood_in_one_season(species):
 
 def test_a_leader_that_a_limb_overtakes_is_not_shed_with_the_clear_trunk():
     """The silver maple's leader stalls at 4 m while a limb rises past it; the leader stays as a stub."""
-    from opengl_trees.environment import Environment
+    from openglcontext_trees.environment import Environment
 
     document = TreeDocument(preset('silver maple'), Environment(), 1, species='silver maple')
     grove = Grove(document.resolved(), seed=1)

@@ -1,15 +1,15 @@
 """Species presets, and the site a tree grows on."""
 import pytest
 
-from opengl_trees.environment import (
+from openglcontext_trees.environment import (
     BIOMES,
     NUTRIENT_LEVELS,
     REGIONS,
     Environment,
     resolve,
 )
-from opengl_trees.parameters import TreeParameters
-from opengl_trees.presets import PRESETS, preset
+from openglcontext_trees.parameters import TreeParameters
+from openglcontext_trees.presets import PRESETS, preset
 
 REQUIRED = ('pine', 'spruce', 'redwood', 'oak', 'linden', 'acacia', 'birch')
 MAPLES = ('sugar maple', 'red maple', 'silver maple', 'bigleaf maple', 'Norway maple', 'Japanese maple')
@@ -89,7 +89,7 @@ def test_the_major_maples_are_there_each_with_its_own_leaf_habit_and_autumn_colo
     kinds = {PRESETS[name].leaf_type for name in MAPLES}
     assert kinds == {'maple', 'maple_red', 'maple_silver', 'maple_japanese'}
     assert PRESETS['red maple'].fall_tone > PRESETS['sugar maple'].fall_tone > PRESETS['silver maple'].fall_tone
-    from opengl_trees.validation import effective_leaf_length
+    from openglcontext_trees.validation import effective_leaf_length
 
     assert effective_leaf_length(PRESETS['bigleaf maple']) > 1.4 * effective_leaf_length(PRESETS['sugar maple'])
     assert PRESETS['Japanese maple'].height_limit < 10.0 < PRESETS['sugar maple'].height_limit
@@ -107,8 +107,8 @@ def test_a_conifer_leader_stands_straight(species):
     """The tip of the trunk is no more than a tenth of its height off the plumb line from the foot."""
     import numpy as np
 
-    from opengl_trees.build import grow
-    from opengl_trees.document import TreeDocument
+    from openglcontext_trees.build import grow
+    from openglcontext_trees.document import TreeDocument
 
     for seed in (1, 2, 3):
         skeleton = grow(TreeDocument(preset(species), seed=seed)).grove.skeleton
@@ -125,8 +125,8 @@ def test_a_conifer_carries_foliage_up_its_whole_crown(species):
     """
     import numpy as np
 
-    from opengl_trees.build import grow
-    from opengl_trees.document import TreeDocument
+    from openglcontext_trees.build import grow
+    from openglcontext_trees.document import TreeDocument
 
     parameters = preset(species)
     for seed in (1, 2):

@@ -20,11 +20,11 @@ from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from PIL import Image
 
-from opengl_trees.build import GrownTree
-from opengl_trees.canopy import canopy_shadow, card_footprints
-from opengl_trees.export import tree_meshes
-from opengl_trees.figures import human_mesh, ruler_meshes
-from opengl_trees.mesh import MeshArrays
+from openglcontext_trees.build import GrownTree
+from openglcontext_trees.canopy import canopy_shadow, card_footprints
+from openglcontext_trees.export import tree_meshes
+from openglcontext_trees.figures import human_mesh, ruler_meshes
+from openglcontext_trees.mesh import MeshArrays
 
 __all__ = ['TreeStage']
 
@@ -61,7 +61,7 @@ class TreeStage:
     Leaf cards cast no shadow of their own: the engine's shadow maps draw a
     cut-out card as the whole of its quad, which is far darker than leaves are.
     The ground under the crown is shaded instead by a picture worked out from
-    where the leaves are (:func:`~opengl_trees.canopy.canopy_shadow`), while
+    where the leaves are (:func:`~openglcontext_trees.canopy.canopy_shadow`), while
     the bark casts real shadows.
     """
 

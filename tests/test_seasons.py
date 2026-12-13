@@ -1,7 +1,7 @@
 """The time of year a tree is seen at: bare in winter, leafing out, green, turning, dropping its leaves."""
 import pytest
 
-from opengl_trees.seasons import (
+from openglcontext_trees.seasons import (
     AUTUMN,
     SEASON_TIMES,
     SPRING,
@@ -75,7 +75,7 @@ def test_an_unknown_habit_is_refused():
 
 
 def test_a_sick_tree_keeps_fewer_leaves_that_are_smaller_and_yellower():
-    from opengl_trees.seasons import with_health
+    from openglcontext_trees.seasons import with_health
 
     summer = foliage_state(0.42, 'deciduous')
     well = with_health(summer, 1.0)
@@ -86,14 +86,14 @@ def test_a_sick_tree_keeps_fewer_leaves_that_are_smaller_and_yellower():
 
 
 def test_health_leaves_a_bare_tree_bare_and_an_evergreen_ailing_the_same_way():
-    from opengl_trees.seasons import with_health
+    from openglcontext_trees.seasons import with_health
 
     assert with_health(foliage_state(0.0, 'deciduous'), 0.2).cover == 0.0
     assert with_health(foliage_state(0.4, 'evergreen'), 0.2).cover < 1.0
 
 
 def test_health_outside_its_range_is_refused():
-    from opengl_trees.seasons import with_health
+    from openglcontext_trees.seasons import with_health
 
     with pytest.raises(ValueError, match='health'):
         with_health(foliage_state(0.4, 'deciduous'), 1.5)
