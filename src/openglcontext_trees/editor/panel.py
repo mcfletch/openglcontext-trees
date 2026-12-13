@@ -33,9 +33,9 @@ from OpenGLContext.ui.widgets import (
 
 from openglcontext_trees.editor.model import EditorModel
 from openglcontext_trees.environment import BIOMES, NUTRIENT_LEVELS, REGIONS
-from openglcontext_trees.parameters import GROUPS, LEAF_TYPES, PHYLLOTAXIS, controls
+from openglcontext_trees.parameters import CHOICES, GROUPS, controls
 from openglcontext_trees.presets import names as species_names
-from openglcontext_trees.seasons import HABITS, SEASON_TIMES, season_name
+from openglcontext_trees.seasons import SEASON_TIMES, season_name
 
 __all__ = ['DockedPanel', 'ControlPanel', 'REGION_BIOME', 'LOD_CHOICES']
 
@@ -48,8 +48,6 @@ MAXIMUM_SHARE = 0.40
 
 #: The levels of detail the panel offers, finest first.
 LOD_CHOICES = ('Full', 'Level 1', 'Level 2')
-_CHOICES = {'phyllotaxis': PHYLLOTAXIS, 'leaf_type': LEAF_TYPES, 'leaf_habit': HABITS}
-_CHOICE_GROUP = {'phyllotaxis': 'Branching', 'leaf_type': 'Foliage', 'leaf_habit': 'Foliage'}
 
 
 def _titled(text: str) -> str:
@@ -214,10 +212,10 @@ class ControlPanel:
                                   suffix=(' ' + control.unit) if control.unit else '')
             self._sliders[name] = slider
             grouped[control.group].append(self._row(control.label, slider))
-        for name, options in _CHOICES.items():
+        for name, (group, options, _meaning) in CHOICES.items():
             choice = self._select(name, options, functools.partial(self.model.set_parameter, name))
             self._choices[name] = choice
-            grouped[_CHOICE_GROUP[name]].insert(0, self._row(_titled(name), choice))
+            grouped[group].insert(0, self._row(_titled(name), choice))
         for group in GROUPS:
             sections.append(Separator(top=6))
             sections.append(Label(text=group.upper()))

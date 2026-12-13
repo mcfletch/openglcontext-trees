@@ -59,8 +59,8 @@ def _blur(values: np.ndarray, sigma: float) -> np.ndarray:
     kernel /= kernel.sum()
     for axis in (0, 1):
         padded = np.pad(values, [(reach, reach) if a == axis else (0, 0) for a in (0, 1)])
-        values = sum(kernel[i] * np.take(padded, range(i, i + values.shape[axis]), axis=axis)
-                     for i in range(len(kernel)))
+        values = np.sum([kernel[i] * np.take(padded, range(i, i + values.shape[axis]), axis=axis)
+                         for i in range(len(kernel))], axis=0)
     return np.asarray(values)
 
 

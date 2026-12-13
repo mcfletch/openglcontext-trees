@@ -53,6 +53,8 @@ dev = [
 [project.scripts]
 oglc-trees = "openglcontext_trees.editor.app:main"
 oglc-trees-validate = "openglcontext_trees.validate_cli:main"
+oglc-trees-grow = "openglcontext_trees.grow_cli:main"
+oglc-trees-gallery = "openglcontext_trees.gallery:main"
 oglc-trees-export = "openglcontext_trees.export_cli:main"
 oglc-trees-lod = "openglcontext_trees.lod_demo:main"
 oglc-trees-forest = "openglcontext_trees.forest:main"

@@ -147,7 +147,8 @@ def read_document(source: bytes | str | os.PathLike[str], dropped: list[str] | N
     except (ValueError, UnicodeDecodeError) as error:
         raise DocumentError('not a glTF file: %s' % error) from error
     extras = document.get('extras')
-    key = next((name for name in (EXTRAS_KEY, EARLIER_EXTRAS_KEY) if isinstance(extras, dict) and name in extras), None)
-    if key is None:
-        raise DocumentError('the file carries no %s document (%s)' % (FORMAT, EXTRAS_KEY))
-    return TreeDocument.from_dict(extras[key], dropped=dropped)
+    if isinstance(extras, dict):
+        for key in (EXTRAS_KEY, EARLIER_EXTRAS_KEY):
+            if key in extras:
+                return TreeDocument.from_dict(extras[key], dropped=dropped)
+    raise DocumentError('the file carries no %s document (%s)' % (FORMAT, EXTRAS_KEY))

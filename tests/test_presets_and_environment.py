@@ -137,3 +137,16 @@ def test_a_conifer_carries_foliage_up_its_whole_crown(species):
         bins = np.histogram(heights, bins=10, range=(foot, height))[0] / len(heights)
         assert bins[:7].min() > 0.02, (species, seed, np.round(bins, 3))
         assert heights.max() > foot + 0.9 * (height - foot)
+
+
+def test_bare_rock_stunts_every_species_and_does_not_stop_it():
+    from openglcontext_trees.environment import MINIMUM_ALPHA, Environment, resolve
+    from openglcontext_trees.growth import Grove
+    for name in ('pine', 'oak', 'sugar maple', 'spruce'):
+        rock = resolve(preset(name), Environment(nutrients=0.05))
+        assert rock.alpha >= MINIMUM_ALPHA
+        grove = Grove(rock.changed(seasons=40), seed=2)
+        grove.grow(40)
+        sk = grove.skeleton
+        assert sk['alive'].sum() > 10, name
+        assert sk['end'][sk['alive'], 1].max() < 0.6 * preset(name).height_limit

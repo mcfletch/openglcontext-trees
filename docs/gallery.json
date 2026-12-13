@@ -1,0 +1,559 @@
+[
+ {
+  "title": "The species",
+  "intro": "Each species preset grown to the age it is set for (the Seasons value of its preset), in summer, from seed 2. A season is about a year.",
+  "entries": [
+   {
+    "id": "species-pine",
+    "title": "Pine",
+    "args": [
+     "--species",
+     "pine",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-spruce",
+    "title": "Spruce",
+    "args": [
+     "--species",
+     "spruce",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-redwood",
+    "title": "Redwood",
+    "args": [
+     "--species",
+     "redwood",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-oak",
+    "title": "Oak",
+    "args": [
+     "--species",
+     "oak",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-linden",
+    "title": "Linden",
+    "args": [
+     "--species",
+     "linden",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-acacia",
+    "title": "Acacia",
+    "args": [
+     "--species",
+     "acacia",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-birch",
+    "title": "Birch",
+    "args": [
+     "--species",
+     "birch",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-sugar-maple",
+    "title": "Sugar maple",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-red-maple",
+    "title": "Red maple",
+    "args": [
+     "--species",
+     "red maple",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-silver-maple",
+    "title": "Silver maple",
+    "args": [
+     "--species",
+     "silver maple",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-bigleaf-maple",
+    "title": "Bigleaf maple",
+    "args": [
+     "--species",
+     "bigleaf maple",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-norway-maple",
+    "title": "Norway maple",
+    "args": [
+     "--species",
+     "Norway maple",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "species-japanese-maple",
+    "title": "Japanese maple",
+    "args": [
+     "--species",
+     "Japanese maple",
+     "--seed",
+     "2"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "An oak growing up",
+  "intro": "One oak, seed 2, stopped at four ages. Its trunk is 0.9 m across at the base at 50 seasons and 1.8 m at 100.",
+  "entries": [
+   {
+    "id": "oak-30",
+    "title": "Oak at 30 seasons",
+    "args": [
+     "--species",
+     "oak",
+     "--seasons",
+     "30",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "oak-50",
+    "title": "Oak at 50 seasons",
+    "args": [
+     "--species",
+     "oak",
+     "--seasons",
+     "50",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "oak-70",
+    "title": "Oak at 70 seasons",
+    "args": [
+     "--species",
+     "oak",
+     "--seasons",
+     "70",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "oak-100",
+    "title": "Oak at 100 seasons",
+    "args": [
+     "--species",
+     "oak",
+     "--seasons",
+     "100",
+     "--seed",
+     "2"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "The year",
+  "intro": "The same sugar maple at four times of year. Time of year changes the leaves and not the tree.",
+  "entries": [
+   {
+    "id": "maple-spring",
+    "title": "Sugar maple, spring",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--season",
+     "spring",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-summer",
+    "title": "Sugar maple, summer",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--season",
+     "summer",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-autumn",
+    "title": "Sugar maple, autumn",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--season",
+     "autumn",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-winter",
+    "title": "Sugar maple, winter",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--season",
+     "winter",
+     "--seed",
+     "2"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "One parameter at a time",
+  "intro": "Each row is a sugar maple (14 seasons, seed 2) with one parameter changed from the preset and everything else as it was. The middle value of each row is the preset's.",
+  "entries": []
+ },
+ {
+  "title": "Apical control",
+  "intro": "How strongly the leader is favoured over the side branches. Low values give a round, branching crown and high values a tall, narrow one.",
+  "entries": [
+   {
+    "id": "apical-control-035",
+    "title": "Apical control 0.35",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "apical_control=0.35"
+    ]
+   },
+   {
+    "id": "apical-control-052",
+    "title": "Apical control 0.52",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "apical_control=0.52"
+    ]
+   },
+   {
+    "id": "apical-control-07",
+    "title": "Apical control 0.7",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "apical_control=0.7"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Branching angle",
+  "intro": "The angle between a side branch and the branch it leaves, degrees.",
+  "entries": [
+   {
+    "id": "branching-angle-25",
+    "title": "Branching angle 25",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "branching_angle=25"
+    ]
+   },
+   {
+    "id": "branching-angle-42",
+    "title": "Branching angle 42",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "branching_angle=42"
+    ]
+   },
+   {
+    "id": "branching-angle-70",
+    "title": "Branching angle 70",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "branching_angle=70"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Tropism",
+  "intro": "A pull up (positive) or down (negative) on every shoot. Negative values droop.",
+  "entries": [
+   {
+    "id": "tropism-m03",
+    "title": "Tropism -0.3",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "tropism=-0.3"
+    ]
+   },
+   {
+    "id": "tropism-00",
+    "title": "Tropism 0.0",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "tropism=0.0"
+    ]
+   },
+   {
+    "id": "tropism-035",
+    "title": "Tropism 0.35",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "tropism=0.35"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Crown limit",
+  "intro": "How far from the trunk branches may reach, metres.",
+  "entries": [
+   {
+    "id": "crown-limit-5",
+    "title": "Crown limit 5",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "crown_limit=5"
+    ]
+   },
+   {
+    "id": "crown-limit-8",
+    "title": "Crown limit 8",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "crown_limit=8"
+    ]
+   },
+   {
+    "id": "crown-limit-11",
+    "title": "Crown limit 11",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "crown_limit=11"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Light seeking",
+  "intro": "How strongly a shoot turns toward the best-lit space near it.",
+  "entries": [
+   {
+    "id": "light-seeking-00",
+    "title": "Light seeking 0.0",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "light_seeking=0.0"
+    ]
+   },
+   {
+    "id": "light-seeking-09",
+    "title": "Light seeking 0.9",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "light_seeking=0.9"
+    ]
+   },
+   {
+    "id": "light-seeking-16",
+    "title": "Light seeking 1.6",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--seed",
+     "2",
+     "--set",
+     "light_seeking=1.6"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Where it grows",
+  "intro": "The site changes how a species grows without changing the species: poor ground and exposure give the stunted, crooked pine of the shield, a long wet season the tall tree of the rainforest.",
+  "entries": [
+   {
+    "id": "pine-barren-rock",
+    "title": "Pine on barren rock ground",
+    "args": [
+     "--species",
+     "pine",
+     "--soil",
+     "barren rock",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "pine-moderate",
+    "title": "Pine on moderate ground",
+    "args": [
+     "--species",
+     "pine",
+     "--soil",
+     "moderate",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "pine-alluvial",
+    "title": "Pine on alluvial ground",
+    "args": [
+     "--species",
+     "pine",
+     "--soil",
+     "alluvial",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-canadian-shield",
+    "title": "Sugar maple, Canadian Shield",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--region",
+     "Canadian Shield",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-pacific-northwest",
+    "title": "Sugar maple, Pacific Northwest",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--region",
+     "Pacific Northwest",
+     "--seed",
+     "2"
+    ]
+   },
+   {
+    "id": "maple-alpine",
+    "title": "Sugar maple, Alpine",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--region",
+     "Alpine",
+     "--seed",
+     "2"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "A stand",
+  "intro": "Trees planted together share the light and shade each other. `--trees` plants that many on a ring, `--set` and the site apply to all of them.",
+  "entries": [
+   {
+    "id": "stand-maples",
+    "title": "Five sugar maples, 4 m apart",
+    "args": [
+     "--species",
+     "sugar maple",
+     "--trees",
+     "5",
+     "--seasons",
+     "16",
+     "--seed",
+     "2"
+    ]
+   }
+  ]
+ }
+]

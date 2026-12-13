@@ -6,6 +6,14 @@ The growth model is the self-organizing tree model of Palubicki et al. (SIGGRAPH
 
 The project makes assets for games. It does not run inside a game, and it changes nothing in OpenGLContext.
 
+## Documentation
+
+- [docs/gui.md](docs/gui.md) - the editor: the views, every control in the panel and what each does.
+- [docs/command-line.md](docs/command-line.md) - growing, saving and drawing trees without a window, and the other commands.
+- [docs/parameters.md](docs/parameters.md) - every tree parameter: name, default, range, meaning, and the values of each species.
+- [docs/gallery.md](docs/gallery.md) - every species, an oak at four ages, the seasons, the effect of single parameters and of the site, each with the command line that grew it.
+- [docs/format.md](docs/format.md) - the saved file; [docs/game-assets.md](docs/game-assets.md) - levels of detail, impostors, species files and forests.
+
 ## Run
 
 ```bash
@@ -13,26 +21,17 @@ oglc-trees                                   # an oak
 oglc-trees --species "sugar maple" --season autumn
 oglc-trees --species pine --seed 4 --trees 5 --region "Canadian Shield" --soil "barren rock"
 oglc-trees mytree.glb                        # open a tree saved by the editor
+oglc-trees-grow --species oak --seasons 70 --set apical_control=0.6 --out oak.glb --picture oak.png   # no window
 oglc-trees-export --species oak --out oak_lod.glb   # a game asset: levels of detail and an impostor
 oglc-trees-lod --species oak                 # walk a field of one tree at every distance
 oglc-trees-forest --species "sugar maple" --count 230000 --benchmark 120   # a forest of 230 000 trees, timed
 ```
 
-Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1), `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`.
+Options: `--species`, `--seed`, `--seasons`, `--trees`, `--region`, `--soil`, `--season` (winter, spring, summer, early autumn, autumn, late autumn), `--health` (0 to 1) and `--set NAME=VALUE` for any tree parameter, on every command; the editor adds `--immediate` (grow fully before the first frame) and `--size WIDTH HEIGHT`. [docs/command-line.md](docs/command-line.md) has them with the others.
 
 ## The window
 
-Four views fill the left of the window: plan, front and left (orthographic, ruled in metres) and a perspective view in examine mode. The panel down the right holds every control and stays up.
-
-- Right drag turns the perspective view. Middle drag pans. The wheel zooms the view under the pointer.
-- `v` steps through the view arrangements. `x` gives the last clicked view the whole window.
-- Grid and Scale figures switch the grid and the ruler and person off, for judging the tree alone.
-- Time of year and Season show the tree in leaf, turning, bare or leafing out. Health makes a tree keep fewer, smaller, yellower leaves. Changing them does not regrow the tree.
-- Animate growth adds one season every 0.4 s. + Season adds one.
-- Save glTF writes the tree to the file named in the File field. Open reads one. Save LOD writes the tree as a chain of levels of detail ending in an impostor, with `_lod` before the extension.
-- Level of detail shows the tree at the full level or at a coarser one, and the status line lists each level's triangles.
-
-The tree grows a few seasons a frame inside a 30 ms budget, so a slider drag on a large tree does not stall the window.
+Four views (top, front, left and a perspective view) fill the left of the window beside a ruler and a 1.8 m person; the panel down the right holds every control. Right drag turns the perspective view, the wheel zooms, `v` steps through the arrangements of the views and `x` gives one the whole window. Changing a parameter, the site or the seed regrows the tree in front of you; Time of year and Health change only its leaves. [docs/gui.md](docs/gui.md) describes every control.
 
 ## Species
 

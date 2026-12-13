@@ -126,9 +126,9 @@ def _blade(centre: tuple[float, float], angle: float, length: float, width: floa
     half = width * np.sin(math.pi * along ** 0.8) ** 0.9
     sine, cosine = math.sin(angle), math.cos(angle)
     right = [(centre[0] + sine * length * t + cosine * h, centre[1] - cosine * length * t + sine * h)
-             for t, h in zip(along, half, strict=True)]
+             for t, h in zip(along.tolist(), half.tolist(), strict=True)]
     left = [(centre[0] + sine * length * t - cosine * h, centre[1] - cosine * length * t - sine * h)
-            for t, h in zip(along[::-1], half[::-1], strict=True)]
+            for t, h in zip(along[::-1].tolist(), half[::-1].tolist(), strict=True)]
     return right + left
 
 
@@ -158,9 +158,10 @@ def _heart(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, colou
     along = np.linspace(0.0, 1.0, 30)
     half = width * np.sin(math.pi * along ** 0.55) ** 0.8 * (1.0 - 0.25 * along)
     top, bottom = size * 0.05, size * 0.94
-    right = [(size / 2 + h * size, bottom - (bottom - top) * t) for t, h in zip(along, half, strict=True)]
+    right = [(size / 2 + h * size, bottom - (bottom - top) * t)
+             for t, h in zip(along.tolist(), half.tolist(), strict=True)]
     left = [(size / 2 - h * size, bottom - (bottom - top) * t)
-            for t, h in zip(along[::-1], half[::-1], strict=True)]
+            for t, h in zip(along[::-1].tolist(), half[::-1].tolist(), strict=True)]
     notch = [(size / 2, bottom - size * 0.07)]
     draw.polygon(notch + right + left, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
     return lambda veins: _veined(veins, size, colour, 0.08, 0.9, width * 0.9)
@@ -183,7 +184,7 @@ def _palmate(draw: ImageDraw.ImageDraw, size: int, rng: np.random.Generator, col
     teeth = 1.0 + serrate * np.sign(np.sin(angles * 34.0))
     radius = radius_of_leaf * (sinus + (1.0 - sinus) * lobe) * teeth
     points = [(centre[0] + r * math.sin(a), centre[1] - r * math.cos(a))
-              for r, a in zip(radius, angles, strict=True)]
+              for r, a in zip(radius.tolist(), angles.tolist(), strict=True)]
     draw.polygon([centre] + points, fill=_rgb(colour, rng.uniform(0.85, 1.1)) + (255,))
     dark = _rgb(colour, 0.6)
     _line(draw, [centre, (size / 2, size * 0.96)], size * 0.014, dark)

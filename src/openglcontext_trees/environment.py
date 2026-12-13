@@ -21,7 +21,7 @@ from typing import Any, NamedTuple
 
 from openglcontext_trees.parameters import TreeParameters, controls
 
-__all__ = ['REGIONS', 'BIOMES', 'NUTRIENT_LEVELS', 'Region', 'Biome', 'Environment', 'resolve']
+__all__ = ['REGIONS', 'BIOMES', 'NUTRIENT_LEVELS', 'MINIMUM_ALPHA', 'Region', 'Biome', 'Environment', 'resolve']
 
 
 class Region(NamedTuple):
@@ -133,6 +133,11 @@ def _clamp(**wanted: float) -> dict[str, float]:
             for name, value in wanted.items()}
 
 
+#: The least resource per light a site leaves a species: a seedling given less never grows its first shoot, so
+#: bare rock stunts a tree and does not stop it.
+MINIMUM_ALPHA = 1.1
+
+
 def resolve(parameters: TreeParameters, site: Environment) -> TreeParameters:
     """``parameters`` as they grow on ``site``; ``parameters`` itself is not changed.
 
@@ -151,7 +156,7 @@ def resolve(parameters: TreeParameters, site: Environment) -> TreeParameters:
     stunt = max(0.0, _AUTHORED_NUTRIENTS - site.nutrients) / _AUTHORED_NUTRIENTS
     crooked = biome.wander / default_biome.wander * (1.0 + 1.4 * stunt) * (1.0 + 0.8 * max(wind, 0.0))
     changes = _clamp(
-        alpha=parameters.alpha * vigour,
+        alpha=max(parameters.alpha * vigour, min(parameters.alpha, MINIMUM_ALPHA)),
         internode_length=parameters.internode_length * biome.height * (1.0 - 0.45 * stunt),
         height_limit=parameters.height_limit * biome.height * (1.0 - 0.5 * stunt),
         max_shoot=round(parameters.max_shoot * min(1.0, (1.0 - 0.5 * stunt) * biome.height ** 0.5)),

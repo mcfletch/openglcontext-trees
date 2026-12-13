@@ -25,7 +25,7 @@ from typing import Any
 from openglcontext_trees.seasons import HABITS
 
 __all__ = [
-    'LEAF_TYPES', 'PHYLLOTAXIS', 'GROUPS', 'Control', 'ParameterError', 'TreeParameters',
+    'CHOICES', 'LEAF_TYPES', 'PHYLLOTAXIS', 'GROUPS', 'Control', 'ParameterError', 'TreeParameters',
     'controls',
 ]
 
@@ -42,6 +42,22 @@ LEAF_TYPES = (
 
 #: The sections the editor shows, in order.
 GROUPS = ('Growth', 'Light', 'Direction', 'Branching', 'Shedding', 'Girth', 'Foliage', 'Mesh')
+
+
+#: The parameters that pick one of a few words: the group the editor shows each in, its words and what it means.
+CHOICES: dict[str, tuple[str, tuple[str, ...], str]] = {
+    'phyllotaxis': (
+        'Branching', PHYLLOTAXIS,
+        'How buds stand round a stem. spiral: one a node, each turned by the divergence from the last; opposite: two a '
+        'node, on opposite sides; whorl: a ring of Whorl count at the tip of each shoot, as a conifer has.'),
+    'leaf_type': (
+        'Foliage', LEAF_TYPES,
+        'The picture a leaf card carries: a simple leaf (broadleaf, heart), a maple of one of four species, an oak '
+        'leaf, a compound leaf of leaflets, pine or spruce needles, the flat needles of a redwood, or scales.'),
+    'leaf_habit': (
+        'Foliage', HABITS,
+        'deciduous trees turn in autumn and are bare in winter; evergreen trees keep their leaves through it.'),
+}
 
 
 class ParameterError(ValueError):
@@ -222,7 +238,7 @@ class TreeParameters:
         'How fast every branch thickens with age, whatever it carries: its radius is at least the '
         'twig radius plus this times age (in seasons) to the power 0.7.')
     girth_age: float = _number(
-        0.7, 'Girth ageing', 'Growth', 0.4, 1.2, 0.05, '',
+        0.7, 'Girth ageing', 'Girth', 0.4, 1.2, 0.05, '',
         'The power of age a branch thickens by: below 1 a stem thickens ever more slowly, at 1 by the same amount every season.')
     limb_girth: float = _number(
         1.0, 'Limb thickening', 'Girth', 0.0, 1.0, 0.05, '',
