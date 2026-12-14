@@ -23,11 +23,11 @@ from PIL import Image
 from openglcontext_trees.build import GrownTree
 from openglcontext_trees.foliage import bluish, leaf_atlas, tone_colours
 from openglcontext_trees.impostor import DEFAULT_CARD, bake_card
-from openglcontext_trees.lod import level_within
+from openglcontext_trees.lod import LodLevel, level_within
 from openglcontext_trees.mesh import MeshArrays
 from openglcontext_trees.textures import bark_maps
 
-__all__ = ['write_species', 'DEFAULT_NEAR_TRIANGLES']
+__all__ = ['write_species', 'write_level', 'tree_height', 'DEFAULT_NEAR_TRIANGLES']
 
 #: The triangles of a species' near mesh, which the field draws once for every tree within its near radius.
 DEFAULT_NEAR_TRIANGLES = 8000
@@ -52,6 +52,23 @@ def _leaf_picture(tree: GrownTree) -> Image.Image:
     return Image.fromarray(painted.astype(np.uint8), 'RGBA')
 
 
+def tree_height(tree: GrownTree) -> float:
+    """The height in metres of the highest wood or leaf of ``tree``, which a species file's arrays are divided by."""
+    return float(max(tree.bark.positions[:, 1].max(), tree.foliage.positions[:, 1].max(initial=0.0), 1e-3))
+
+
+def write_level(tree: GrownTree, level: LodLevel, path: str) -> None:
+    """Write ``level`` of ``tree`` to the ``.npz`` file ``path`` as a species' mesh: the wood and the leaf cards, one unit tall.
+
+    The arrays are named as :class:`~OpenGLContext.scenegraph.vegetation.field.TreeSpecies` reads them. The height is the
+    whole tree's (:func:`tree_height`), so every level of a tree is the same size.
+    """
+    height = tree_height(tree)
+    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, level.bark, height), **_arrays(FOLIAGE_KEYS, level.foliage, height)}
+    with staged_file(path) as handle:
+        np.savez_compressed(handle, **arrays)
+
+
 def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAULT_CARD,
                   near_triangles: int = DEFAULT_NEAR_TRIANGLES,
                   card_picture: tuple[np.ndarray, float] | None = None) -> TreeSpecies:
@@ -69,11 +86,7 @@ def write_species(tree: GrownTree, directory: str, name: str, card: int = DEFAUL
     """
     os.makedirs(directory, exist_ok=True)
     mesh = '%s.npz' % name
-    near = level_within(tree, near_triangles)
-    height = float(max(tree.bark.positions[:, 1].max(), tree.foliage.positions[:, 1].max(initial=0.0), 1e-3))
-    arrays: dict[str, Any] = {**_arrays(SOLID_KEYS, near.bark, height), **_arrays(FOLIAGE_KEYS, near.foliage, height)}
-    with staged_file(os.path.join(directory, mesh)) as handle:
-        np.savez_compressed(handle, **arrays)
+    write_level(tree, level_within(tree, near_triangles), os.path.join(directory, mesh))
     parameters = tree.grove.parameters
     bark = np.clip(bark_maps(parameters.bark_tone, seed=tree.document.seed).base * 255.0, 0, 255).astype(np.uint8)
     Image.fromarray(bark, 'RGB').save(os.path.join(directory, '%s_bark.png' % name))

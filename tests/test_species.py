@@ -83,3 +83,16 @@ def test_the_near_mesh_is_within_the_triangle_budget_asked(tree, tmp_path):
         top = max(arrays[SOLID_KEYS[0]][:, 1].max(), arrays[FOLIAGE_KEYS[0]][:, 1].max())
     assert 1500 < triangles < 4500, triangles
     assert top == pytest.approx(1.0, abs=0.05), 'the coarser mesh stands as tall as the tree'
+
+
+def test_write_level_writes_one_unit_tall_arrays_of_the_level_it_is_given(tree, tmp_path):
+    from openglcontext_trees.lod import level_within
+    from openglcontext_trees.species import tree_height, write_level
+
+    level = level_within(tree, 400, 3)
+    path = str(tmp_path / 'level.npz')
+    write_level(tree, level, path)
+    with np.load(path) as arrays:
+        assert len(arrays[SOLID_KEYS[3]]) == len(level.bark.indices)
+        assert len(arrays[FOLIAGE_KEYS[3]]) == len(level.foliage.indices)
+        assert arrays[SOLID_KEYS[0]][:, 1].max() == pytest.approx(level.bark.positions[:, 1].max() / tree_height(tree), rel=1e-5)

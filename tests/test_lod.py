@@ -98,3 +98,13 @@ def test_a_budgeted_level_spends_most_of_it_on_leaves(oak):
     level = level_within(oak, 8000)
     assert level.foliage.triangles > 1.2 * level.bark.triangles
     assert level.bark.triangles > 0
+
+
+def test_fewer_outline_sectors_lower_the_floor_under_a_small_levels_wood(oak):
+    from openglcontext_trees.lod import level_within
+
+    wide = level_within(oak, 1200, 4)
+    narrow = level_within(oak, 1200, 4, outline_sectors=2)
+    assert narrow.bark.triangles < 0.75 * wide.bark.triangles
+    top = max(oak.bark.positions[:, 1].max(), oak.foliage.positions[:, 1].max())
+    assert narrow.bark.positions[:, 1].max() > 0.5 * top, 'the highest branch is kept whatever the number of sectors'

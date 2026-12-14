@@ -59,8 +59,8 @@ class LodLevel:
 OUTLINE_SECTORS = 12
 
 
-def _outline(tree: GrownTree) -> np.ndarray:
-    """The live metamers that reach farthest: the highest, and the widest in each compass sector.
+def _outline(tree: GrownTree, sectors: int = OUTLINE_SECTORS) -> np.ndarray:
+    """The live metamers that reach farthest: the highest, and the widest in each of ``sectors`` compass sectors.
 
     A coarse level keeps them however thin they are, so its outline stays the tree's.
     """
@@ -69,18 +69,18 @@ def _outline(tree: GrownTree) -> np.ndarray:
     ends = skeleton['end'][alive].astype(float)
     centre = np.median(ends[:, [0, 2]], axis=0)
     beside = ends[:, [0, 2]] - centre
-    sector = (np.arctan2(beside[:, 1], beside[:, 0]) + np.pi) / (2.0 * np.pi) * OUTLINE_SECTORS
-    sector = np.minimum(sector.astype(int), OUTLINE_SECTORS - 1)
+    sector = (np.arctan2(beside[:, 1], beside[:, 0]) + np.pi) / (2.0 * np.pi) * sectors
+    sector = np.minimum(sector.astype(int), sectors - 1)
     reach = np.hypot(beside[:, 0], beside[:, 1])
     picked = [int(alive[np.argmax(ends[:, 1])])]
-    for index in range(OUTLINE_SECTORS):
+    for index in range(sectors):
         mine = np.flatnonzero(sector == index)
         if mine.size:
             picked.append(int(alive[mine[np.argmax(reach[mine])]]))
     return np.asarray(picked)
 
 
-def _kept_wood(tree: GrownTree, count: int) -> np.ndarray:
+def _kept_wood(tree: GrownTree, count: int, sectors: int = OUTLINE_SECTORS) -> np.ndarray:
     """The ``count`` thickest live metamers, the tree's outline and the wood that joins them to the root, as a mask."""
     skeleton = tree.grove.skeleton
     alive = skeleton['alive'] if tree.wood is None else tree.wood
@@ -88,7 +88,7 @@ def _kept_wood(tree: GrownTree, count: int) -> np.ndarray:
     order = np.argsort(-radii, kind='stable')
     kept = np.zeros(skeleton.n, bool)
     kept[order[:max(1, min(count, int(alive.sum())))]] = True
-    kept[_outline(tree)] = True
+    kept[_outline(tree, sectors)] = True
     kept &= alive
     joined = np.asarray(subtree_sums(skeleton['parent'], kept.astype(float)) > 0.0)
     return np.asarray(joined & alive)
@@ -164,12 +164,12 @@ def merge_cards(foliage: MeshArrays, target: int) -> MeshArrays:
 
 
 def _level(tree: GrownTree, share: float, sides: int, coverage: float,
-           card_share: float | None = None) -> LodLevel:
+           card_share: float | None = None, sectors: int = OUTLINE_SECTORS) -> LodLevel:
     parameters = tree.grove.parameters
     skeleton = tree.grove.skeleton
     live = int((skeleton['alive'] if tree.wood is None else tree.wood).sum())
     target = share * tree.bark.triangles / (2.0 * sides)
-    wood = _kept_wood(tree, int(max(1, min(live, round(target)))))
+    wood = _kept_wood(tree, int(max(1, min(live, round(target)))), sectors)
     bark = bark_mesh(skeleton.masked(wood), tapered_ends(skeleton, tree.radii, parameters.tip_radius, wood), sides, parameters.bark_tile, parameters.twig_darkening,
                      parameters.trunk_flare)
     cards = share if card_share is None else card_share
@@ -196,10 +196,12 @@ def lod_levels(tree: GrownTree, shares: tuple[float, ...] = DEFAULT_SHARES,
     return levels
 
 
-def level_within(tree: GrownTree, triangles: int, sides: int = 5) -> LodLevel:
+def level_within(tree: GrownTree, triangles: int, sides: int = 5, outline_sectors: int = OUTLINE_SECTORS) -> LodLevel:
     """The level of ``tree`` with about ``triangles`` triangles, its branches drawn in ``sides`` sides.
 
-    The budget is spent 30% on wood and 70% on leaf cards. A tree already within ``triangles`` is its own level. This is the level for a draw that cannot
+    The budget is spent 30% on wood and 70% on leaf cards. The wood always includes the highest branch tip and the widest
+    in each of ``outline_sectors`` compass sectors, with the branches that join them to the trunk, which sets a floor under
+    the wood's triangles; a level of a few hundred triangles takes few sectors. A tree already within ``triangles`` is its own level. This is the level for a draw that cannot
     choose among levels, such as a forest's near trees, which are one mesh instanced hundreds of times.
     """
     total = tree.bark.triangles + tree.foliage.triangles
@@ -207,8 +209,8 @@ def level_within(tree: GrownTree, triangles: int, sides: int = 5) -> LodLevel:
     if total <= triangles:
         return LodLevel(tree.bark, tree.foliage, 1.0, parameters.bark_sides, 1.0)
     if not tree.foliage.triangles:
-        return _level(tree, triangles / total, sides, 0.0)
+        return _level(tree, triangles / total, sides, 0.0, sectors=outline_sectors)
     wood = WOOD_BUDGET * triangles / max(tree.bark.triangles, 1)
     leaves = (1.0 - WOOD_BUDGET) * triangles / tree.foliage.triangles
-    level = _level(tree, min(wood, 1.0), sides, 0.0, card_share=min(leaves, 1.0))
+    level = _level(tree, min(wood, 1.0), sides, 0.0, card_share=min(leaves, 1.0), sectors=outline_sectors)
     return dataclasses.replace(level, share=triangles / total)
