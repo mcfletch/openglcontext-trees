@@ -96,6 +96,12 @@ forest by instancing, trees near as meshes and far as cards:
 The field scales a tree by its height, so the arrays are one unit tall and the caller gives each instance's
 height in metres.
 
+`species.write_level(tree, level, path)` writes any `LodLevel` (from `lod_levels` or `level_within`) as such an `.npz`, so a
+game that draws several levels of one tree keeps one file for each, all divided by the same `tree_height(tree)`.
+`level_within(tree, triangles, sides, outline_sectors)` always keeps the highest branch tip and the widest branch in each of
+`outline_sectors` compass sectors (12 by default) with the wood that joins them to the trunk; a level of about a thousand
+triangles takes 2 sectors, which is what lowers the wood's share to a few hundred triangles.
+
 ## A forest of hundreds of thousands
 
 The `MSFT_lod` chain is for trees placed one by one: each copy is its own scene that chooses its own level, so
