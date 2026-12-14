@@ -38,7 +38,7 @@ from openglcontext_trees.build import GrownTree
 from openglcontext_trees.drawables import tree_meshes
 from openglcontext_trees.mesh import MeshArrays
 
-__all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'bake_card', 'impostor_card', 'view_frames',
+__all__ = ['Impostor', 'ImpostorError', 'bake_impostor', 'bake_card', 'bleed_picture', 'impostor_card', 'view_frames',
            'DEFAULT_VIEWS', 'DEFAULT_TILE', 'DEFAULT_SUPERSAMPLE']
 
 #: Views along each side of the atlas.
@@ -124,11 +124,13 @@ def _fit_card(points: np.ndarray, directions: np.ndarray, top: float) -> tuple[f
     return radius, float(rise)
 
 
-def _bleed(colour: np.ndarray, covered: np.ndarray) -> np.ndarray:
-    """``colour`` with the empty texels given the colour of a covered neighbour, in a few steps."""
+def _bleed(colour: np.ndarray, covered: np.ndarray, steps: int = BLEED_STEPS) -> np.ndarray:
+    """``colour`` with the empty texels given the colour of a covered neighbour, in ``steps`` steps."""
     colour = colour.copy()
     known = covered.copy()
-    for _ in range(BLEED_STEPS):
+    for _ in range(steps):
+        if known.all():
+            break
         total = np.zeros_like(colour)
         count = np.zeros(known.shape)
         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -139,6 +141,24 @@ def _bleed(colour: np.ndarray, covered: np.ndarray) -> np.ndarray:
         colour[fill] = total[fill] / count[fill][:, None]
         known |= fill
     return colour
+
+
+def bleed_picture(picture: np.ndarray) -> np.ndarray:
+    """``picture`` (RGBA, uint8) with the colour of every texel less than half covered taken from the nearest texel that is more.
+
+    A texture filter averages a texel with its neighbours, so a transparent texel left black, or an edge texel
+    whose colour is mostly background, darkens the edge of whatever is drawn from the picture, more at each mip
+    level a distant card is drawn from. Alpha is not changed.
+    """
+    solid = picture[..., 3] >= 128
+    if not solid.any():
+        solid = picture[..., 3] > 0
+        if not solid.any():
+            return picture
+    colour = _bleed(picture[..., :3].astype(float), solid, steps=max(picture.shape[:2]))
+    out = picture.copy()
+    out[..., :3] = np.clip(colour, 0, 255).astype(np.uint8)
+    return out
 
 
 def _tile(rgb: np.ndarray, covered: np.ndarray, tile: int, supersample: int) -> np.ndarray:
@@ -246,7 +266,7 @@ def bake_card(tree: GrownTree, size: int = DEFAULT_CARD, supersample: int = 4,
     rows, columns = np.nonzero(picture[..., 3] > 0)
     if not rows.size:
         raise ImpostorError('the tree does not show in its picture')
-    cropped = picture[rows.min():rows.max() + 1, columns.min():columns.max() + 1]
+    cropped = bleed_picture(picture[rows.min():rows.max() + 1, columns.min():columns.max() + 1])
     return cropped, float(cropped.shape[1] / cropped.shape[0])
 
 

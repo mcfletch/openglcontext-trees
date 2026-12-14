@@ -22,7 +22,7 @@ from PIL import Image
 
 from openglcontext_trees.build import GrownTree
 from openglcontext_trees.foliage import bluish, leaf_atlas, tone_colours
-from openglcontext_trees.impostor import DEFAULT_CARD, bake_card
+from openglcontext_trees.impostor import DEFAULT_CARD, bake_card, bleed_picture
 from openglcontext_trees.lod import LodLevel, level_within
 from openglcontext_trees.mesh import MeshArrays
 from openglcontext_trees.textures import bark_maps
@@ -49,7 +49,7 @@ def _leaf_picture(tree: GrownTree) -> Image.Image:
                    0.0, 1.0)
     painted = atlas.copy()
     painted[..., :3] = np.clip(atlas[..., :3] * tint[None, None, :], 0.0, 255.0)
-    return Image.fromarray(painted.astype(np.uint8), 'RGBA')
+    return Image.fromarray(bleed_picture(painted.astype(np.uint8)), 'RGBA')
 
 
 def tree_height(tree: GrownTree) -> float:

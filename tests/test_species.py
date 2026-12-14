@@ -96,3 +96,12 @@ def test_write_level_writes_one_unit_tall_arrays_of_the_level_it_is_given(tree, 
         assert len(arrays[SOLID_KEYS[3]]) == len(level.bark.indices)
         assert len(arrays[FOLIAGE_KEYS[3]]) == len(level.foliage.indices)
         assert arrays[SOLID_KEYS[0]][:, 1].max() == pytest.approx(level.bark.positions[:, 1].max() / tree_height(tree), rel=1e-5)
+
+
+@needs_gl
+def test_the_empty_texels_of_the_leaf_picture_carry_the_leaf_colour(written):
+    species, directory = written
+    picture = np.asarray(Image.open(os.path.join(directory, species.foliageTexture)).convert('RGBA'))
+    empty = picture[..., 3] == 0
+    assert empty.any()
+    assert picture[empty][:, :3].sum(axis=1).min() > 0, 'a texture filter would mix black into every leaf'

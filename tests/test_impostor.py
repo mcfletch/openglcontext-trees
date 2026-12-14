@@ -116,3 +116,23 @@ def test_a_card_is_the_tree_alone_cropped_to_its_edges(tree):
     assert (picture[0, :, 3] > 0).any() and (picture[:, 0, 3] > 0).any(), 'touching the crop on every side'
     assert (picture[-1, :, 3] > 0).any() and (picture[:, -1, 3] > 0).any()
     assert 0.3 < aspect < 3.0
+
+
+def test_bleed_fills_every_empty_texel_with_the_colour_of_a_covered_one():
+    from openglcontext_trees.impostor import _bleed
+
+    colour = np.zeros((9, 9, 3))
+    covered = np.zeros((9, 9), bool)
+    colour[0, 0] = (200.0, 100.0, 50.0)
+    covered[0, 0] = True
+    filled = _bleed(colour, covered, steps=20)
+    assert (filled.sum(axis=2) > 0).all()
+    assert np.allclose(filled, [200.0, 100.0, 50.0])
+
+
+@needs_gl
+def test_the_empty_texels_of_a_card_carry_the_colour_of_the_tree_so_a_texture_filter_does_not_darken_it(tree):
+    picture, _ = bake_card(tree, size=32, supersample=16)
+    empty = picture[..., 3] == 0
+    assert empty.any()
+    assert picture[empty][:, :3].sum(axis=1).min() > 0
