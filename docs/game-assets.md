@@ -93,6 +93,9 @@ forest by instancing, trees near as meshes and far as cards:
 | `<name>_card.png` | the tree from 8 degrees above the horizon, cropped to its outline |
 | `<name>.json` | the species, with `cardWidth` the card's width over its height |
 
+The leaf and card pictures have the colour of the tree in their transparent texels (`impostor.bleed_picture`), so a texture
+filter blends a leaf's edge with leaf colour and a distant card does not darken.
+
 The field scales a tree by its height, so the arrays are one unit tall and the caller gives each instance's
 height in metres.
 
